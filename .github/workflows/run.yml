@@ -1,0 +1,46 @@
+name: run
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: shell command
+        required: true
+        type: string
+      timeout_min:
+        description: job timeout minutes
+        required: false
+        default: "30"
+        type: string
+      artifact:
+        description: artifact path glob (optional)
+        required: false
+        default: ""
+        type: string
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(github.event.inputs.timeout_min) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: _box }
+      - name: exec
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p _box/out
+          cd _box
+          eval "${{ github.event.inputs.cmd }}" 2>&1 | tee _box/out/stdout.txt
+      - name: upload
+        if: always() && github.event.inputs.artifact != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: box-artifact
+          path: ${{ github.event.inputs.artifact }}
+          if-no-files-found: warn
+      - name: summary
+        if: always()
+        run: |
+          echo '### box result' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -80 _box/out/stdout.txt 2>/dev/null >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
