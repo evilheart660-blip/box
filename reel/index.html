@@ -45,7 +45,7 @@
   .hair.strong{stroke-width:2.2}
   .col{position:absolute;top:0;height:100%;transform-origin:50% 50%;will-change:transform}
   #rig{position:absolute;inset:0}
-  #type{position:absolute;inset:0;pointer-events:none}
+  #type{position:absolute;inset:0;pointer-events:none;z-index:30}
   .hero{
     position:absolute;left:90px;right:90px;
     font-family:'Instrument Serif',Georgia,serif;
@@ -137,7 +137,9 @@
     <div id="ribbons"><svg id="ribbonSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
     <div id="instr"><svg id="instrSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
 
-    <div id="type">
+  </div>
+
+  <div id="type">
       <div class="hero" id="h1" style="top:340px">Everything sits<br>on a grid</div>
       <div class="label" id="l1" style="top:250px">01 &nbsp;/&nbsp; measure</div>
 
@@ -159,7 +161,6 @@
         <div class="rule" id="rule1" style="position:relative;left:0;right:0;margin-top:34px"></div>
         <div class="label" id="l8" style="position:relative;left:0;top:0;margin-top:44px;font-size:34px;letter-spacing:.26em">a study in intervals</div>
         <div class="label" id="l9" style="position:relative;left:0;top:0;margin-top:22px;font-size:30px;letter-spacing:.22em">30 fps &nbsp;·&nbsp; 1080 × 1920 &nbsp;·&nbsp; 9:16</div>
-      </div>
     </div>
   </div>
 
