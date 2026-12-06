@@ -1,21 +1,35 @@
 set -uo pipefail
-echo "=== ENV ==="; uname -m; python3 -V; node -v; npm -v
-echo
-echo "=== caliper-eval pypi ==="
+cd /tmp
+echo "=== omh wheel contents (top) ==="
+python3 -c "
+import zipfile
+z=zipfile.ZipFile('/tmp/oh-my-hermes-5.0.3.tgz') if False else None
+" 2>/dev/null
+tar xzf /tmp/oh-my-hermes-5.0.3.tgz -C /tmp
+W=/tmp/package/vendor/oh_my_hermes-5.0.3-py3-none-any.whl
 python3 - <<'PY'
-import json,urllib.request
-d=json.load(urllib.request.urlopen("https://pypi.org/pypi/caliper-eval/json"))
-i=d["info"]
-print("version:",i["version"],"| requires_python:",i["requires_python"],"| license:",(i["license"] or "")[:40])
-print("urls:",i.get("project_urls"))
-for f in d["urls"]:
-    print("  file:",f["filename"],f["size"])
+import zipfile
+z=zipfile.ZipFile('/tmp/package/vendor/oh_my_hermes-5.0.3-py3-none-any.whl')
+names=z.namelist()
+print("total entries:",len(names))
+for pat in ['plugin','hermes','SKILL.md','skills/','entry_points','.json']:
+    hits=[n for n in names if pat.lower() in n.lower()]
+    print(f"--- {pat}: {len(hits)}")
+    for h in hits[:8]: print("   ",h)
+print("=== entry_points.txt ===")
+for n in names:
+    if n.endswith('entry_points.txt'):
+        print(z.read(n).decode()[:600])
 PY
 echo
-echo "=== oh-my-hermes npm ==="
-npm view oh-my-hermes version engines os cpu dist.unpackedSize dist.fileCount license 2>&1 | head -20
-echo
-echo "=== omh: does it ship a hermes plugin? ==="
-npm pack oh-my-hermes --pack-destination /tmp --silent 2>&1 | tail -2
-T=$(ls /tmp/oh-my-hermes-*.tgz 2>/dev/null|head -1); echo "tgz=$T"; ls -la "$T" 2>/dev/null
-tar tzf "$T" 2>/dev/null | grep -iE "plugin|hermes|skills/" | head -25
+echo "=== caliper: hermes adapter present? ==="
+pip3 download --no-deps --quiet -d /tmp/cal caliper-eval==0.25.0 2>&1|tail -2
+ls /tmp/cal
+python3 - <<'PY'
+import zipfile,glob
+f=glob.glob('/tmp/cal/*.whl')[0]
+z=zipfile.ZipFile(f); names=z.namelist()
+print("entries:",len(names))
+for n in names:
+    if 'hermes' in n.lower(): print("  ",n)
+PY
