@@ -41,8 +41,8 @@
   #world{position:absolute;inset:0;transform-origin:50% 46%;will-change:transform}
   #grid{position:absolute;inset:0}
   #grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .hair{stroke:var(--line);stroke-width:1;fill:none}
-  .hair.strong{stroke-width:1.6}
+  .hair{stroke:var(--line);stroke-width:1.5;fill:none}
+  .hair.strong{stroke-width:2.2}
   .col{position:absolute;top:0;height:100%;transform-origin:50% 50%;will-change:transform}
   #rig{position:absolute;inset:0}
   #type{position:absolute;inset:0;pointer-events:none}
@@ -50,18 +50,28 @@
     position:absolute;left:90px;right:90px;
     font-family:'Instrument Serif',Georgia,serif;
     color:var(--fg);font-weight:400;
-    font-size:158px;line-height:.94;letter-spacing:-.028em;
+    font-size:158px;line-height:1.0;letter-spacing:-.028em;
     opacity:0;
-    text-shadow:0 0 34px var(--bg),0 0 18px var(--bg),0 0 8px var(--bg);
+    text-shadow:0 0 8px var(--bg),0 0 22px var(--bg),0 0 52px var(--bg);
+  }
+  .hero::before{
+    content:'';position:absolute;z-index:-1;pointer-events:none;
+    left:-64px;right:-64px;top:-46px;bottom:-46px;
+    background:radial-gradient(closest-side,var(--bg) 62%,color-mix(in srgb,var(--bg) 72%,transparent) 82%,transparent 100%);
   }
   .hero em{font-style:italic}
   .label{
-    position:absolute;font-family:'Archivo',sans-serif;
+    position:absolute;left:90px;right:90px;font-family:'Archivo',sans-serif;
     font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
     color:var(--dim);opacity:0;
     text-shadow:0 0 22px var(--bg),0 0 10px var(--bg);
   }
   #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
+  #void{
+    position:absolute;width:96px;height:96px;opacity:0;
+    border:2px dashed var(--mint);
+    box-shadow:inset 0 0 40px color-mix(in srgb,var(--mint) 14%,transparent);
+  }
   #dotShadow{position:absolute;width:92px;height:92px;background:#000;filter:blur(16px);opacity:0}
   #trail{position:absolute;inset:0}
   #trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -111,6 +121,7 @@
   <div id="world">
     <div id="grid"></div>
 
+    <div id="void"></div>
     <div id="dotShadow"></div>
     <div id="dot"></div>
 
@@ -122,7 +133,7 @@
       <div class="hero" id="h1" style="top:340px">Everything sits<br>on a grid</div>
       <div class="label" id="l1" style="top:250px">01 &nbsp;/&nbsp; measure</div>
 
-      <div class="hero" id="h2" style="top:1190px;font-size:132px">One thing<br><em>leaves</em></div>
+      <div class="hero" id="h2" style="top:1216px;font-size:140px">One thing<br><em>leaves</em></div>
 
       <div class="hero" id="h3" style="top:290px;font-size:142px">The grid bends<br>around it</div>
 
@@ -161,8 +172,9 @@ const W=1080, H=1920, M=90;
 const COLS=12, COLW=(W-M*2)/COLS;          // 75px columns
 const ROWS=16, ROWH=(H-M*2)/ROWS;          // rows
 const CELL_COL=4, CELL_ROW=7;              // home cell
-const HOME_X = M + CELL_COL*COLW + COLW/2;
-const HOME_Y = M + CELL_ROW*ROWH + ROWH/2;
+/* dot sits ON an intersection — the premise is literal */
+const HOME_X = M + CELL_COL*COLW;
+const HOME_Y = M + CELL_ROW*ROWH;
 
 /* ---------- build grid ---------- */
 const gridEl = document.getElementById('grid');
@@ -305,6 +317,7 @@ gsap.set('#ribbons',{opacity:0});
 gsap.set('#instr',{opacity:0});
 gsap.set('#wipe',{opacity:0});
 gsap.set('#roMeta',{opacity:0});
+gsap.set('#void',{x:HOME_X-48, y:HOME_Y-48, opacity:0});
 
 /* ================= TIMELINE ================= */
 const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
@@ -321,8 +334,9 @@ tl.to(colEls, {opacity:1, duration:0.01, stagger:{each:0.008, from:'start'}}, 0.
 /* ---- B2  3.4–7.0  "One thing leaves" ---- */
 tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
   .to('#l1', {opacity:0, duration:0.3}, 3.34)
-  .to('#dot', {y:'-=300', x:'+=70', scale:1.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .to('#dot', {y:'-=250', x:'+=70', scale:1.16, duration:1.05, ease:'power2.out'}, 3.5)
   .to('#dotShadow', {scaleX:2.1, scaleY:1.5, y:'+=170', opacity:.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .fromTo('#void', {opacity:0, scale:.82}, {opacity:1, scale:1, duration:0.62, ease:'power3.out'}, 4.05)
   .to('#h2', {opacity:1, duration:0.55}, 4.15)
   .to(tpath, {attr:{}, strokeDashoffset:0, duration:1.9, ease:'none'}, 4.3)
   .to('#dot', {y:'-=190', x:'+=250', duration:1.6, ease:'power1.inOut'}, 4.9);
@@ -339,10 +353,11 @@ tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
       stagger:{each:0.035, from:'center'}
     }, 7.2)
   .to(tpath, {strokeDashoffset:-260, duration:1.8, ease:'power1.inOut'}, 7.4)
-  .to('#dot', {y:'-=240', x:'-=330', duration:1.9, ease:'power1.inOut'}, 7.4);
+  .to('#dot', {y:'-=150', x:'-=300', duration:1.9, ease:'power1.inOut'}, 7.4);
 
 /* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
 tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
+  .to('#void', {opacity:0, scale:1.16, duration:0.55, ease:'power2.in'}, 10.86)
   .to(colEls, {skewY:0, scaleY:1, duration:1.1, ease:'power2.inOut', stagger:{each:0.02, from:'edges'}}, 10.95)
   .to('#dot', {opacity:0, duration:0.5}, 11.0)
   .to('#dotShadow', {opacity:0, duration:0.5}, 11.0)
