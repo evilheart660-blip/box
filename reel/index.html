@@ -57,16 +57,22 @@
   }
   .hero::before{
     content:'';position:absolute;z-index:-1;pointer-events:none;
-    left:-64px;right:-64px;top:-46px;bottom:-46px;
-    background:radial-gradient(closest-side,var(--bg) 62%,color-mix(in srgb,var(--bg) 72%,transparent) 82%,transparent 100%);
+    left:-52px;right:-52px;top:-38px;bottom:-38px;
+    background:var(--bg);
+    filter:blur(30px);
   }
   .hero em{font-style:italic}
   .label{
     position:absolute;left:90px;right:90px;font-family:'Archivo',sans-serif;
     font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
     color:var(--dim);opacity:0;
-    text-shadow:0 0 22px var(--bg),0 0 10px var(--bg);
+    text-shadow:0 0 18px var(--bg),0 0 6px var(--bg);
     isolation:isolate;
+  }
+  .label::before{
+    content:'';position:absolute;z-index:-1;pointer-events:none;
+    left:-28px;right:-28px;top:-20px;bottom:-20px;
+    background:var(--bg);filter:blur(18px);
   }
   #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
   #void{
@@ -322,6 +328,7 @@ gsap.set('#instr',{opacity:0});
 gsap.set('#wipe',{opacity:0});
 gsap.set('#roMeta',{opacity:0});
 gsap.set('#void',{x:HOME_X-48, y:HOME_Y-48, opacity:0});
+gsap.set('#trail',{opacity:1});
 
 /* ================= TIMELINE ================= */
 const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
@@ -357,7 +364,7 @@ tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
       stagger:{each:0.035, from:'center'}
     }, 7.2)
   .to(tpath, {strokeDashoffset:-260, duration:1.8, ease:'power1.inOut'}, 7.4)
-  .to('#dot', {y:'-=150', x:'-=300', duration:1.9, ease:'power1.inOut'}, 7.4);
+  .to('#dot', {y:'-=112', x:'-=300', duration:1.9, ease:'power1.inOut'}, 7.4);
 
 /* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
 tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
@@ -367,6 +374,8 @@ tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
   .to(colEls, {skewY:0, scaleY:1, duration:1.1, ease:'power2.inOut', stagger:{each:0.02, from:'edges'}}, 10.95)
   .to('#dot', {opacity:0, duration:0.5}, 11.0)
   .to('#dotShadow', {opacity:0, duration:0.5}, 11.0)
+  .to(['#trail','#dotShadow'], {opacity:0, duration:0.55, ease:'power2.in'}, 10.95)
+  .to(tpath, {strokeDashoffset:-820, duration:0.85, ease:'power2.in'}, 10.95)
   .to('#ribbons', {opacity:1, duration:0.5}, 11.05)
   .fromTo(ribbonPaths.map(r=>r.el), {opacity:0}, {opacity:(i)=> i%7===0?0.95:0.55, duration:0.6, stagger:{each:0.012}}, 11.05);
 
