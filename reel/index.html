@@ -52,7 +52,8 @@
     color:var(--fg);font-weight:400;
     font-size:158px;line-height:1.0;letter-spacing:-.028em;
     opacity:0;
-    text-shadow:0 0 8px var(--bg),0 0 22px var(--bg),0 0 52px var(--bg);
+    text-shadow:0 0 8px var(--bg),0 0 22px var(--bg),0 0 56px var(--bg);
+    isolation:isolate;
   }
   .hero::before{
     content:'';position:absolute;z-index:-1;pointer-events:none;
@@ -65,6 +66,7 @@
     font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
     color:var(--dim);opacity:0;
     text-shadow:0 0 22px var(--bg),0 0 10px var(--bg);
+    isolation:isolate;
   }
   #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
   #void{
@@ -138,6 +140,8 @@
       <div class="hero" id="h3" style="top:290px;font-size:142px">The grid bends<br>around it</div>
 
       <div class="hero" id="h5" style="top:1380px;font-size:126px">Measure the<br><em>deviation</em></div>
+
+      <div class="hero" id="h4" style="top:300px;font-size:130px">Nothing<br>to measure</div>
 
       <div class="hero" id="h6" style="top:286px;font-size:136px;line-height:1.06">That gap is<br>the design</div>
 
@@ -228,9 +232,9 @@ tpath.setAttribute('stroke-width','4');
 tpath.setAttribute('stroke-linecap','round');
 /* the escape route: home cell -> lift -> sweep right -> curl -> settle high */
 const TR = `M ${HOME_X} ${HOME_Y}
-            C ${HOME_X+40} ${HOME_Y-260}, ${HOME_X+250} ${HOME_Y-430}, ${HOME_X+320} ${HOME_Y-620}
-            C ${HOME_X+380} ${HOME_Y-780}, ${HOME_X-120} ${HOME_Y-820}, ${HOME_X-210} ${HOME_Y-560}
-            C ${HOME_X-290} ${HOME_Y-330}, ${HOME_X-60} ${HOME_Y-150}, ${HOME_X-20} ${HOME_Y-250}`;
+            C ${HOME_X+40} ${HOME_Y-230}, ${HOME_X+230} ${HOME_Y-370}, ${HOME_X+300} ${HOME_Y-500}
+            C ${HOME_X+352} ${HOME_Y-612}, ${HOME_X-110} ${HOME_Y-648}, ${HOME_X-196} ${HOME_Y-452}
+            C ${HOME_X-268} ${HOME_Y-288}, ${HOME_X-60} ${HOME_Y-140}, ${HOME_X-22} ${HOME_Y-232}`;
 tpath.setAttribute('d',TR);
 tpath.setAttribute('stroke-dasharray','2400');
 tpath.setAttribute('stroke-dashoffset','2400');
@@ -357,7 +361,9 @@ tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
 
 /* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
 tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
+  .fromTo('#h4', {opacity:0, y:44}, {opacity:1, y:0, duration:0.80, ease:'power3.out'}, 11.30)
   .to('#void', {opacity:0, scale:1.16, duration:0.55, ease:'power2.in'}, 10.86)
+  .to('#h4', {opacity:0, y:-26, duration:0.44, ease:'power2.in'}, 15.16)
   .to(colEls, {skewY:0, scaleY:1, duration:1.1, ease:'power2.inOut', stagger:{each:0.02, from:'edges'}}, 10.95)
   .to('#dot', {opacity:0, duration:0.5}, 11.0)
   .to('#dotShadow', {opacity:0, duration:0.5}, 11.0)
