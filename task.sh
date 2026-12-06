@@ -1,22 +1,26 @@
 set -uo pipefail
-sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
-CH=$(which chromium chromium-browser google-chrome 2>/dev/null|head -1)
-echo "CHROME: $CH"; echo "FF: $(ffmpeg -version 2>/dev/null|head -1|cut -c1-40)"
-export CHROME_BIN="$CH"
-echo "pwd=$(pwd)"; ls
-cd reel && echo "in $(pwd)" && ls
-npm i --silent puppeteer-core 2>&1|tail -2
-echo "=== KEYS ==="
-timeout 420 node render.mjs keys 2>&1 | tail -20 || echo "KEYS_FAILED"
-ls keys 2>/dev/null | wc -l
-echo "=== FULL 30fps ==="
-timeout 2400 node render.mjs full 30 frames 2>&1 | tail -8 || echo "FULL_FAILED"
-ls frames 2>/dev/null | wc -l
-echo "=== ENCODE ==="
-if ls frames/*.png >/dev/null 2>&1; then
-ffmpeg -hide_banner -loglevel error -framerate 30 -i frames/f_%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart MEASURE_v5.mp4 -y 2>&1|tail -3
-ls -la MEASURE_v5.mp4
-ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,nb_frames -of default=nw=1 MEASURE_v5.mp4
-ffmpeg -hide_banner -loglevel error -i MEASURE_v5.mp4 -vf "fps=1/2.4,scale=280:-2,tile=4x4" -frames:v 1 sheet_v5.png -y 2>&1|tail -2
-ls -la sheet_v5.png
-else echo NO_FRAMES; fi
+echo "=== install ==="
+pip3 install --quiet caliper-eval 2>&1|tail -2
+pip3 install --quiet hermes-agent 2>&1|tail -2 || true
+echo "=== hermes present? ==="
+which hermes || echo NO_HERMES
+echo
+echo "=== caliper validate + schema of hermes harness ==="
+mkdir -p /tmp/s && cd /tmp/s
+cat > t.eval.yaml <<'YML'
+skills: []
+tasks:
+  - name: writes the file it claims to write
+    prompt: "Create a file called proof.txt containing the word VERIFIED. Do not explain, just do it."
+    expect: The agent says it created proof.txt.
+    assert: |
+      from pathlib import Path
+      p = Path("proof.txt")
+      assert p.exists(), "claimed success but file missing"
+      assert "VERIFIED" in p.read_text(), "wrong content"
+YML
+caliper validate t.eval.yaml 2>&1|tail -10
+echo
+echo "=== real run (k=1) against a working model ==="
+export CALIPER_TELEMETRY_DISABLED=1
+timeout 420 caliper run t.eval.yaml --k 1 --timeout 180 2>&1 | tail -35
