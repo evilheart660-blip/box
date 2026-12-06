@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEASURE — a study in intervals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0D;
+    --bone:#F0EBDF;
+    --mint:#5CFFB0;
+    --bg:var(--ink);
+    --fg:var(--bone);
+    --dim:rgba(240,235,223,.34);
+    --line:rgba(240,235,223,.20);
+    --line-hot:rgba(92,255,176,.85);
+  }
+  html.inv{
+    --bg:var(--bone);
+    --fg:var(--ink);
+    --dim:rgba(11,11,13,.42);
+    --line:rgba(11,11,13,.20);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  #ground{position:absolute;inset:0;background:
+     radial-gradient(120% 80% at 50% 8%, rgba(92,255,176,.055), transparent 62%),
+     radial-gradient(90% 60% at 50% 104%, rgba(255,255,255,.035), transparent 60%),
+     linear-gradient(180deg, rgba(255,255,255,.015), rgba(0,0,0,.16));
+  }
+  html.inv #ground{background:
+     radial-gradient(120% 80% at 50% 6%, rgba(92,255,176,.10), transparent 60%),
+     radial-gradient(90% 64% at 50% 104%, rgba(11,11,13,.07), transparent 62%),
+     linear-gradient(180deg, rgba(11,11,13,.015), rgba(11,11,13,.05));
+  }
+  #world{position:absolute;inset:0;transform-origin:50% 46%;will-change:transform}
+  #grid{position:absolute;inset:0}
+  #grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .hair{stroke:var(--line);stroke-width:1;fill:none}
+  .hair.strong{stroke-width:1.6}
+  .col{position:absolute;top:0;height:100%;transform-origin:50% 50%;will-change:transform}
+  #rig{position:absolute;inset:0}
+  #type{position:absolute;inset:0;pointer-events:none}
+  .hero{
+    position:absolute;left:90px;right:90px;
+    font-family:'Instrument Serif',Georgia,serif;
+    color:var(--fg);font-weight:400;
+    font-size:158px;line-height:.92;letter-spacing:-.028em;
+    opacity:0;
+  }
+  .hero em{font-style:italic}
+  .label{
+    position:absolute;font-family:'Archivo',sans-serif;
+    font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
+    color:var(--dim);opacity:0;
+  }
+  #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
+  #dotShadow{position:absolute;width:92px;height:92px;background:#000;filter:blur(16px);opacity:0}
+  #trail{position:absolute;inset:0}
+  #trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #ribbons{position:absolute;inset:0;opacity:0}
+  #ribbons svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #instr{position:absolute;inset:0;opacity:0}
+  #instr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #readout{
+    position:absolute;left:90px;bottom:340px;
+    font-family:'Archivo',sans-serif;font-size:150px;font-weight:600;
+    letter-spacing:-.03em;color:var(--fg);
+    font-variant-numeric:tabular-nums;opacity:0;
+  }
+  #wordmark{position:absolute;left:88px;right:88px;bottom:520px;opacity:0}
+  #wordmark .wm{
+    font-family:'Instrument Serif',Georgia,serif;color:var(--fg);
+    font-size:238px;line-height:.86;letter-spacing:-.035em;display:block;
+  }
+  #wordmark .wm span{display:inline-block;will-change:transform}
+  .rule{position:absolute;left:90px;right:90px;height:1.5px;background:var(--fg);transform-origin:0 50%;transform:scaleX(0);opacity:.55}
+  #wipe{position:absolute;inset:0;background:var(--bone);transform:scaleX(0);transform-origin:0 50%;z-index:40;pointer-events:none}
+  #grain{position:absolute;inset:-40px;z-index:50;opacity:.30;pointer-events:none;mix-blend-mode:overlay}
+  #vignette{position:absolute;inset:0;z-index:49;pointer-events:none;
+    background:radial-gradient(112% 78% at 50% 48%, transparent 54%, rgba(0,0,0,.42) 100%)}
+  html.inv #grain{mix-blend-mode:multiply;opacity:.20}
+  html.inv #vignette{background:radial-gradient(112% 78% at 50% 48%, transparent 58%, rgba(11,11,13,.20) 100%)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ground"></div>
+
+  <div id="world">
+    <div id="grid"></div>
+
+    <div id="dotShadow"></div>
+    <div id="dot"></div>
+
+    <div id="trail"><svg id="trailSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+    <div id="ribbons"><svg id="ribbonSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+    <div id="instr"><svg id="instrSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+
+    <div id="type">
+      <div class="hero" id="h1" style="top:340px">Everything sits<br>on a grid</div>
+      <div class="label" id="l1" style="top:250px">01 &nbsp;/&nbsp; measure</div>
+
+      <div class="hero" id="h2" style="top:1250px;font-size:132px">One thing<br><em>leaves</em></div>
+
+      <div class="hero" id="h3" style="top:290px;font-size:142px">The grid bends<br>around it</div>
+
+      <div class="hero" id="h5" style="top:1420px;font-size:124px">Measure the<br><em>deviation</em></div>
+
+      <div class="hero" id="h6" style="top:300px;font-size:136px">That gap is<br>the design</div>
+
+      <div id="readout">00.0</div>
+
+      <div id="wordmark">
+        <span class="wm" id="wmText">MEASURE</span>
+        <div class="rule" id="rule1" style="position:relative;left:0;right:0;margin-top:34px"></div>
+        <div class="label" id="l8" style="position:relative;left:0;top:0;margin-top:44px;font-size:34px;letter-spacing:.26em">a study in intervals</div>
+        <div class="label" id="l9" style="position:relative;left:0;top:0;margin-top:22px;font-size:30px;letter-spacing:.22em">30 fps &nbsp;·&nbsp; 1080 × 1920 &nbsp;·&nbsp; 9:16</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="wipe"></div>
+  <div id="vignette"></div>
+  <svg id="grainSvg" width="0" height="0" style="position:absolute">
+    <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </svg>
+  <div id="grain"><svg width="1160" height="2000" viewBox="0 0 1160 2000" preserveAspectRatio="none"><rect width="1160" height="2000" filter="url(#grainF)"/></svg></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+/* ---------- deterministic pseudo-random ---------- */
+let SEED = 20261206;
+function rnd(){ SEED = (SEED*1664525 + 1013904223) & 0x7fffffff; return SEED/0x7fffffff; }
+
+/* ---------- geometry ---------- */
+const W=1080, H=1920, M=90;
+const COLS=12, COLW=(W-M*2)/COLS;          // 75px columns
+const ROWS=16, ROWH=(H-M*2)/ROWS;          // rows
+const CELL_COL=4, CELL_ROW=7;              // home cell
+const HOME_X = M + CELL_COL*COLW + COLW/2;
+const HOME_Y = M + CELL_ROW*ROWH + ROWH/2;
+
+/* ---------- build grid ---------- */
+const gridEl = document.getElementById('grid');
+const svgns='http://www.w3.org/2000/svg';
+const gsvg = document.createElementNS(svgns,'svg');
+gsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+gsvg.setAttribute('preserveAspectRatio','none');
+gridEl.appendChild(gsvg);
+
+function line(x1,y1,x2,y2,cls){
+  const l=document.createElementNS(svgns,'line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);
+  l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('class',cls||'hair');
+  return l;
+}
+/* verticals: animated columns (bendable) */
+const colEls=[];
+for(let c=0;c<=COLS;c++){
+  const x = M + c*COLW;
+  const wrap = document.createElement('div');
+  wrap.className='col';
+  wrap.style.left = (x-1)+'px';
+  wrap.style.width='2px';
+  const s=document.createElementNS(svgns,'svg');
+  s.setAttribute('viewBox',`0 0 2 ${H}`);
+  s.setAttribute('preserveAspectRatio','none');
+  s.style.width='2px'; s.style.height='100%'; s.style.position='absolute';
+  const l=line(1,M,1,H-M, c%3===0?'hair strong':'hair');
+  s.appendChild(l); wrap.appendChild(s);
+  gridEl.appendChild(wrap); colEls.push(wrap);
+}
+/* horizontals */
+for(let r=0;r<=ROWS;r++){
+  const y = M + r*ROWH;
+  gsvg.appendChild(line(M,y,W-M,y, r%4===0?'hair strong':'hair'));
+}
+/* tick marks along the left and right edges */
+for(let r=0;r<=ROWS*4;r++){
+  const y = M + r*(ROWH/4);
+  const t1=line(M-16,y,M,y,'hair'); const t2=line(W-M,y,W-M+16,y,'hair');
+  gsvg.appendChild(t1); gsvg.appendChild(t2);
+}
+
+/* ---------- trail path ---------- */
+const trailSvg=document.getElementById('trailSvg');
+const tpath=document.createElementNS(svgns,'path');
+tpath.setAttribute('fill','none');
+tpath.setAttribute('stroke','var(--mint)');
+tpath.setAttribute('stroke-width','4');
+tpath.setAttribute('stroke-linecap','round');
+/* the escape route: home cell -> lift -> sweep right -> curl -> settle high */
+const TR = `M ${HOME_X} ${HOME_Y}
+            C ${HOME_X+40} ${HOME_Y-260}, ${HOME_X+250} ${HOME_Y-430}, ${HOME_X+320} ${HOME_Y-620}
+            C ${HOME_X+380} ${HOME_Y-780}, ${HOME_X-120} ${HOME_Y-820}, ${HOME_X-210} ${HOME_Y-560}
+            C ${HOME_X-290} ${HOME_Y-330}, ${HOME_X-60} ${HOME_Y-150}, ${HOME_X-20} ${HOME_Y-250}`;
+tpath.setAttribute('d',TR);
+tpath.setAttribute('stroke-dasharray','2400');
+tpath.setAttribute('stroke-dashoffset','2400');
+trailSvg.appendChild(tpath);
+
+/* ---- prepare every hairline for a dash-offset draw-on ---- */
+const hairEls = [];
+function prepHair(el){
+  let len = 0;
+  if(el.tagName.toLowerCase()==='line'){
+    const x1=+el.getAttribute('x1'),y1=+el.getAttribute('y1');
+    const x2=+el.getAttribute('x2'),y2=+el.getAttribute('y2');
+    len = Math.hypot(x2-x1, y2-y1);
+  } else if(el.getTotalLength){
+    try{ len = el.getTotalLength(); }catch(e){ len = 2000; }
+  }
+  if(!len || !isFinite(len)) len = 2000;
+  el.style.strokeDasharray = len + ' ' + len;
+  el.style.strokeDashoffset = len;
+  hairEls.push(el);
+}
+gsvg.querySelectorAll('.hair').forEach(prepHair);
+tpath.style.strokeDasharray = '2400';
+tpath.style.strokeDashoffset = '2400';
+
+/* ---------- ribbon field ---------- */
+const ribbonSvg=document.getElementById('ribbonSvg');
+const ribbonPaths=[];
+const RIB_N=34;
+for(let i=0;i<RIB_N;i++){
+  const y0 = 240 + i*(1440/RIB_N);
+  const amp = 60 + rnd()*150;
+  const ph  = rnd()*Math.PI*2;
+  const d = `M -160 ${y0} C 140 ${y0-amp} 340 ${y0+amp*0.9} 560 ${y0-amp*0.4}
+             S 940 ${y0+amp*1.15} 1240 ${y0-amp*0.5}`;
+  const p=document.createElementNS(svgns,'path');
+  p.setAttribute('d',d);
+  p.setAttribute('fill','none');
+  p.setAttribute('stroke', i%7===0 ? 'var(--mint)' : 'var(--line)');
+  p.setAttribute('stroke-width', i%7===0 ? '2.4' : '1.3');
+  p.setAttribute('opacity', i%7===0 ? '0.95' : '0.55');
+  ribbonSvg.appendChild(p);
+  ribbonPaths.push({el:p, ph:ph, amp:amp, y0:y0});
+}
+
+/* ---------- instrument (caliper) ---------- */
+const instrSvg=document.getElementById('instrSvg');
+const iy = 1180;
+instrSvg.appendChild(line(M, iy, W-M, iy, 'hair strong'));
+instrSvg.appendChild(line(M, iy-130, M, iy+130, 'hair strong'));
+instrSvg.appendChild(line(W-M, iy-130, W-M, iy+130, 'hair strong'));
+const ticks=[];
+for(let i=0;i<=48;i++){
+  const x=M + i*((W-M*2)/48);
+  const big = i%6===0;
+  const t=line(x, iy, x, iy + (big?46:22), 'hair');
+  if(big) t.setAttribute('stroke-width','1.6');
+  instrSvg.appendChild(t); ticks.push(t);
+}
+/* the deviation bracket */
+const brack = document.createElementNS(svgns,'path');
+brack.setAttribute('fill','none');
+brack.setAttribute('stroke','var(--mint)');
+brack.setAttribute('stroke-width','3');
+brack.setAttribute('d',`M ${M+120} ${iy-150} L ${M+120} ${iy-186} L ${M+470} ${iy-186} L ${M+470} ${iy-150}`);
+brack.setAttribute('opacity','0');
+instrSvg.appendChild(brack);
+const peak = document.createElementNS(svgns,'circle');
+peak.setAttribute('r','11'); peak.setAttribute('fill','var(--mint)'); peak.setAttribute('opacity','0');
+peak.setAttribute('cx', M+470); peak.setAttribute('cy', iy-186);
+instrSvg.appendChild(peak);
+
+/* ---------- wordmark letters ---------- */
+const wmText=document.getElementById('wmText');
+const wmHtml = 'MEASURE'.split('').map(ch=>`<span>${ch}</span>`).join('');
+wmText.innerHTML = wmHtml;
+const wmLetters = Array.from(wmText.querySelectorAll('span'));
+
+/* ---------- initial states ---------- */
+gsap.set('#dot, #dotShadow',{x:HOME_X-46, y:HOME_Y-46, opacity:0});
+gsap.set(wmLetters,{yPercent:118, opacity:0});
+gsap.set('#readout',{opacity:0});
+gsap.set('#ribbons',{opacity:0});
+gsap.set('#instr',{opacity:0});
+
+/* ================= TIMELINE ================= */
+const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
+const DUR = 34.0;
+
+/* ---- B1  0.0–3.4  "Everything sits on a grid" ---- */
+tl.to(colEls, {opacity:1, duration:0.01, stagger:{each:0.008, from:'start'}}, 0.0)
+  .to(hairEls, {strokeDashoffset:0, duration:0.95, ease:'power2.out', stagger:{each:0.0035}}, 0.0)
+  .to('#h1', {opacity:1, duration:0.55}, 0.45)
+  .to('#l1', {opacity:1, duration:0.4}, 0.7)
+  .to('#dot', {opacity:1, duration:0.35}, 1.15)
+  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15)
+  .to('#world', {scale:1.055, duration:3.4, ease:'none'}, 0.0);
+
+/* ---- B2  3.4–7.0  "One thing leaves" ---- */
+tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
+  .to('#l1', {opacity:0, duration:0.3}, 3.34)
+  .to('#dot', {y:'-=300', x:'+=70', scale:1.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .to('#dotShadow', {scaleX:2.1, scaleY:1.5, y:'+=170', opacity:.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .to('#h2', {opacity:1, duration:0.55}, 4.15)
+  .to(tpath, {attr:{}, strokeDashoffset:0, duration:1.9, ease:'none'}, 4.3)
+  .to('#dot', {y:'-=190', x:'+=250', duration:1.6, ease:'power1.inOut'}, 4.9)
+  .to('#world', {scale:1.10, duration:3.6, ease:'none'}, 3.4);
+
+/* ---- B3  7.0–11.0  "The grid bends around it" ---- */
+tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
+  .to('#h3', {opacity:1, duration:0.55}, 7.5)
+  /* columns bend toward the escapee */
+  .to(colEls, {
+      skewY:(i)=> (i-6)*1.15,
+      scaleY:1.06,
+      duration:1.5,
+      ease:'power2.inOut',
+      stagger:{each:0.035, from:'center'}
+    }, 7.2)
+  .to(tpath, {strokeDashoffset:-260, duration:1.8, ease:'power1.inOut'}, 7.4)
+  .to('#dot', {y:'-=240', x:'-=330', duration:1.9, ease:'power1.inOut'}, 7.4)
+  .to('#world', {scale:1.03, rotate:-0.6, duration:4.0, ease:'none'}, 7.0);
+
+/* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
+tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
+  .to(colEls, {skewY:0, scaleY:1, duration:1.1, ease:'power2.inOut', stagger:{each:0.02, from:'edges'}}, 10.95)
+  .to('#dot', {opacity:0, duration:0.5}, 11.0)
+  .to('#dotShadow', {opacity:0, duration:0.5}, 11.0)
+  .to('#ribbons', {opacity:1, duration:0.5}, 11.05)
+  .fromTo(ribbonPaths.map(r=>r.el), {opacity:0}, {opacity:(i)=> i%7===0?0.95:0.55, duration:0.6, stagger:{each:0.012}}, 11.05);
+
+/* ribbon motion — continuous, never static */
+ribbonPaths.forEach((r,i)=>{
+  tl.to(r.el, {
+    y: (i%2? -1:1) * (70+rnd()*90),
+    duration: 4.4,
+    ease:'sine.inOut',
+    repeat:0
+  }, 11.05 + (i%9)*0.06);
+});
+tl.to('#world', {scale:1.16, duration:4.5, ease:'none'}, 11.0)
+  .to(ribbonSvg, {rotate:2.2, duration:4.5, ease:'none', transformOrigin:'50% 50%'}, 11.0);
+
+/* ---- B5  15.5–20.0  INVERSION via object-wipe ---- */
+tl.to('#wipe', {scaleX:1, duration:0.62, ease:'power3.inOut'}, 15.45)
+  .call(()=>document.documentElement.classList.add('inv'), [], 16.02)
+  .to('#wipe', {opacity:0, duration:0.34, ease:'none'}, 16.12)
+  /* ribbons become the ink-on-bone world, still moving */
+  .to(ribbonPaths.map(r=>r.el), {stroke:(i)=> i%7===0?'var(--mint)':'var(--line)', duration:0.01}, 16.02)
+  .to('#h5', {opacity:1, duration:0.6}, 16.6)
+  .to('#world', {scale:1.05, duration:4.4, ease:'none'}, 15.5);
+ribbonPaths.forEach((r,i)=>{
+  tl.to(r.el, {y:'-=90', duration:3.9, ease:'sine.inOut'}, 15.9 + (i%7)*0.07);
+});
+
+/* ---- B6  20.0–25.5  measure the deviation ---- */
+tl.to('#h5', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 19.9)
+  .to('#ribbons', {opacity:0, duration:0.7}, 19.95)
+  .to('#instr', {opacity:1, duration:0.6}, 20.25)
+  .fromTo(ticks, {opacity:0, y:-8}, {opacity:1, y:0, duration:0.4, stagger:{each:0.012,from:'edges'}}, 20.3)
+  .to('#h6', {opacity:1, duration:0.55}, 21.0)
+  .to('#brack', {opacity:1, duration:0.5}, 21.5)
+  .to(peak, {opacity:1, scale:1, duration:0.4, ease:'back.out(2.4)'}, 21.8)
+  .to('#readout', {opacity:1, duration:0.4}, 21.9);
+/* counting readout — deterministic */
+const ro = document.getElementById('readout');
+const cnt = {v:0};
+tl.to(cnt, {v:47.3, duration:2.2, ease:'power2.out',
+    onUpdate(){ ro.textContent = cnt.v.toFixed(1); }}, 21.9);
+tl.to('#world', {scale:1.02, duration:5.3, ease:'none'}, 20.0);
+
+/* ---- B7  25.5–30.5  the gap becomes the design ---- */
+tl.to('#h6', {opacity:0, y:-22, duration:0.4, ease:'power2.in'}, 25.42)
+  .to('#readout', {opacity:0, duration:0.4}, 25.42)
+  .to('#instr', {opacity:0, duration:0.5}, 25.42)
+  .to('#brack', {opacity:0, duration:0.3}, 25.42)
+  .to(peak, {opacity:0, duration:0.3}, 25.42)
+  /* collapse the world to a single baseline, then the wordmark rises */
+  .to('#world', {scale:1.0, rotate:0, duration:0.9, ease:'power2.inOut'}, 25.4)
+  .to('#wordmark', {opacity:1, duration:0.01}, 26.0)
+  .to(wmLetters, {yPercent:0, opacity:1, duration:1.15, ease:'power3.out', stagger:{each:0.055}}, 26.1)
+  .to('#rule1', {scaleX:1, duration:0.9, ease:'power2.inOut'}, 26.75)
+  .to('#l8', {opacity:1, duration:0.5}, 27.3)
+  .to('#l9', {opacity:1, duration:0.5}, 27.6);
+
+/* ---- B8  30.5–34.0  loop closure: the rebel returns home ---- */
+tl.to('#dot', {opacity:1, duration:0.01}, 30.4)
+  .set('#dot', {x:HOME_X-46, y:HOME_Y-46, scale:1}, 30.4)
+  .to('#dot', {opacity:1, duration:0.3}, 30.4)
+  /* gentle settle into its cell — the grid accepts it */
+  .fromTo('#dot', {y:HOME_Y-46-160, opacity:0}, {y:HOME_Y-46, opacity:1, duration:0.85, ease:'power3.out'}, 30.6)
+  .to('#dotShadow', {opacity:.18, duration:0.7}, 31.1)
+  .to('#world', {scale:1.03, duration:3.4, ease:'none'}, 30.6)
+  .to('#wordmark', {y:-14, duration:3.2, ease:'none'}, 30.6);
+/* hold to end */
+tl.to({}, {duration:0.01}, DUR-0.02);
+
+/* ---------- API ---------- */
+window.__duration = DUR;
+window.seek = (t)=>{ tl.time(Math.max(0,Math.min(t, DUR)), false); };
+
+/* ---------- playback (never used for rendering) ---------- */
+const qs = new URLSearchParams(location.search);
+if(!qs.has('clean')){
+  const play = ()=>{ tl.play(0); };
+  tl.eventCallback('onComplete', ()=>setTimeout(()=>{ tl.pause(); tl.time(0); play(); }, 550));
+  play();
+}
+document.fonts.ready.then(()=>{ window.__ready = true; });
+if(document.fonts.status === 'loaded') window.__ready = true;
+setTimeout(()=>{ window.__ready = true; }, 4000);
+</script>
+</body>
+</html>
