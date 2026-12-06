@@ -1,35 +1,25 @@
 set -uo pipefail
-cd /tmp
-echo "=== omh wheel contents (top) ==="
-python3 -c "
-import zipfile
-z=zipfile.ZipFile('/tmp/oh-my-hermes-5.0.3.tgz') if False else None
-" 2>/dev/null
-tar xzf /tmp/oh-my-hermes-5.0.3.tgz -C /tmp
-W=/tmp/package/vendor/oh_my_hermes-5.0.3-py3-none-any.whl
+echo "=== omh wheel: what does it actually install? ==="
+cd /tmp && npm pack oh-my-hermes --silent >/dev/null 2>&1
+tar xzf /tmp/oh-my-hermes-*.tgz -C /tmp
+W=$(ls /tmp/package/vendor/*.whl | head -1); echo "whl=$W"
 python3 - <<'PY'
 import zipfile
-z=zipfile.ZipFile('/tmp/package/vendor/oh_my_hermes-5.0.3-py3-none-any.whl')
-names=z.namelist()
-print("total entries:",len(names))
-for pat in ['plugin','hermes','SKILL.md','skills/','entry_points','.json']:
-    hits=[n for n in names if pat.lower() in n.lower()]
-    print(f"--- {pat}: {len(hits)}")
-    for h in hits[:8]: print("   ",h)
-print("=== entry_points.txt ===")
-for n in names:
-    if n.endswith('entry_points.txt'):
-        print(z.read(n).decode()[:600])
+z=zipfile.ZipFile([__import__('glob').glob('/tmp/package/vendor/*.whl')[0]][0])
+n=z.namelist(); print("entries:",len(n))
+for pat in ['plugin','entry_points','SKILL.md','hermes_plugin','.yaml']:
+    hits=[x for x in n if pat.lower() in x.lower()]
+    print(f"--{pat}: {len(hits)}")
+    for h in hits[:6]: print("   ",h)
+for x in n:
+    if x.endswith('entry_points.txt'): print(z.read(x).decode()[:800])
 PY
 echo
-echo "=== caliper: hermes adapter present? ==="
-pip3 download --no-deps --quiet -d /tmp/cal caliper-eval==0.25.0 2>&1|tail -2
-ls /tmp/cal
-python3 - <<'PY'
-import zipfile,glob
-f=glob.glob('/tmp/cal/*.whl')[0]
-z=zipfile.ZipFile(f); names=z.namelist()
-print("entries:",len(names))
-for n in names:
-    if 'hermes' in n.lower(): print("  ",n)
-PY
+echo "=== install caliper + smoke test ==="
+pip3 install --quiet caliper-eval==0.25.0 2>&1 | tail -3
+python3 -c "import caliper,os;print('caliper ok', os.path.dirname(caliper.__file__))"
+which caliper; caliper --version 2>&1 | head -3
+caliper --help 2>&1 | head -25
+echo
+echo "=== caliper hermes harness source ==="
+sed -n '1,40p' $(python3 -c "import caliper,os;print(os.path.dirname(caliper.__file__))")/harness/hermes.py
