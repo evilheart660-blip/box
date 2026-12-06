@@ -1,15 +1,21 @@
-set -e
-echo "=== PySceneDetect ==="
-pip3 install --quiet --break-system-packages scenedetect 2>&1 | tail -2
-python3 -c "import scenedetect; print('scenedetect', scenedetect.__version__)"
+set -uo pipefail
+echo "=== ENV ==="; uname -m; python3 -V; node -v; npm -v
 echo
-mkdir -p refs && cd refs
-BASE=https://github.com/evilheart660-blip/box/releases/download/refs
-for f in premium.motion.mp4 2nd.premium.motion.mp4; do curl -sL -o "$f" "$BASE/$f"; done
-ls -la *.mp4
+echo "=== caliper-eval pypi ==="
+python3 - <<'PY'
+import json,urllib.request
+d=json.load(urllib.request.urlopen("https://pypi.org/pypi/caliper-eval/json"))
+i=d["info"]
+print("version:",i["version"],"| requires_python:",i["requires_python"],"| license:",(i["license"] or "")[:40])
+print("urls:",i.get("project_urls"))
+for f in d["urls"]:
+    print("  file:",f["filename"],f["size"])
+PY
 echo
-for f in *.mp4; do
-  echo "########## $f ##########"
-  scenedetect -i "$f" detect-adaptive list-scenes 2>&1 | grep -vE "^\s*$" | head -40
-  echo
-done
+echo "=== oh-my-hermes npm ==="
+npm view oh-my-hermes version engines os cpu dist.unpackedSize dist.fileCount license 2>&1 | head -20
+echo
+echo "=== omh: does it ship a hermes plugin? ==="
+npm pack oh-my-hermes --pack-destination /tmp --silent 2>&1 | tail -2
+T=$(ls /tmp/oh-my-hermes-*.tgz 2>/dev/null|head -1); echo "tgz=$T"; ls -la "$T" 2>/dev/null
+tar tzf "$T" 2>/dev/null | grep -iE "plugin|hermes|skills/" | head -25
