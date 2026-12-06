@@ -2,7 +2,7 @@ name: run
 on:
   workflow_dispatch:
     inputs:
-      cmd: {description: shell command, required: true, type: string}
+      cmd: {description: inline shell command (used only when task.sh is absent), required: false, default: "", type: string}
       timeout_min: {description: job timeout minutes, required: false, default: "30", type: string}
       artifact: {description: artifact path glob (optional), required: false, default: "", type: string}
 jobs:
@@ -19,7 +19,13 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/logs"
           cd "$GITHUB_WORKSPACE/work"
           export BOX_ROOT="$GITHUB_WORKSPACE/work"
-          eval "${{ github.event.inputs.cmd }}" 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+          if [ -f task.sh ]; then
+            echo "+ running task.sh"
+            bash task.sh
+          else
+            echo "+ running inline cmd"
+            eval "${{ github.event.inputs.cmd }}"
+          fi 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
       - name: upload
         if: always() && github.event.inputs.artifact != ''
         uses: actions/upload-artifact@v4
