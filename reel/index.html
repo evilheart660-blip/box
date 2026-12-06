@@ -20,8 +20,10 @@
   html.inv{
     --bg:var(--bone);
     --fg:var(--ink);
-    --dim:rgba(11,11,13,.42);
-    --line:rgba(11,11,13,.20);
+    --dim:rgba(11,11,13,.55);
+    --line:rgba(11,11,13,.30);
+    --line-hot:rgba(14,156,94,.92);
+    --mint:#0E9C5E;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
@@ -48,14 +50,16 @@
     position:absolute;left:90px;right:90px;
     font-family:'Instrument Serif',Georgia,serif;
     color:var(--fg);font-weight:400;
-    font-size:158px;line-height:.92;letter-spacing:-.028em;
+    font-size:158px;line-height:.94;letter-spacing:-.028em;
     opacity:0;
+    text-shadow:0 0 34px var(--bg),0 0 18px var(--bg),0 0 8px var(--bg);
   }
   .hero em{font-style:italic}
   .label{
     position:absolute;font-family:'Archivo',sans-serif;
     font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
     color:var(--dim);opacity:0;
+    text-shadow:0 0 22px var(--bg),0 0 10px var(--bg);
   }
   #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
   #dotShadow{position:absolute;width:92px;height:92px;background:#000;filter:blur(16px);opacity:0}
@@ -70,6 +74,13 @@
     font-family:'Archivo',sans-serif;font-size:150px;font-weight:600;
     letter-spacing:-.03em;color:var(--fg);
     font-variant-numeric:tabular-nums;opacity:0;
+    text-shadow:0 0 30px var(--bg),0 0 14px var(--bg);
+  }
+  #roMeta{
+    position:absolute;left:94px;bottom:300px;
+    font-family:'Archivo',sans-serif;font-size:32px;font-weight:500;
+    letter-spacing:.20em;text-transform:uppercase;color:var(--dim);opacity:0;
+    text-shadow:0 0 20px var(--bg),0 0 10px var(--bg);
   }
   #wordmark{position:absolute;left:88px;right:88px;bottom:520px;opacity:0}
   #wordmark .wm{
@@ -78,7 +89,14 @@
   }
   #wordmark .wm span{display:inline-block;will-change:transform}
   .rule{position:absolute;left:90px;right:90px;height:1.5px;background:var(--fg);transform-origin:0 50%;transform:scaleX(0);opacity:.55}
-  #wipe{position:absolute;inset:0;background:var(--bone);transform:scaleX(0);transform-origin:0 50%;z-index:40;pointer-events:none}
+  #wipe{position:absolute;inset:0;z-index:40;pointer-events:none;perspective:1500px;perspective-origin:50% 50%}
+  #wipe .card{
+    position:absolute;left:-8%;top:-8%;width:116%;height:116%;
+    background:linear-gradient(96deg,#5CFFB0 0%,#F0EBDF 58%,#FFFFFF 100%);
+    transform-origin:104% 50%;transform:rotateY(-82deg);
+    box-shadow:-50px 0 90px rgba(0,0,0,.42), inset -22px 0 46px rgba(0,0,0,.16), inset 14px 0 30px rgba(255,255,255,.55);
+    opacity:0;will-change:transform,opacity;
+  }
   #grain{position:absolute;inset:-40px;z-index:50;opacity:.30;pointer-events:none;mix-blend-mode:overlay}
   #vignette{position:absolute;inset:0;z-index:49;pointer-events:none;
     background:radial-gradient(112% 78% at 50% 48%, transparent 54%, rgba(0,0,0,.42) 100%)}
@@ -104,15 +122,16 @@
       <div class="hero" id="h1" style="top:340px">Everything sits<br>on a grid</div>
       <div class="label" id="l1" style="top:250px">01 &nbsp;/&nbsp; measure</div>
 
-      <div class="hero" id="h2" style="top:1250px;font-size:132px">One thing<br><em>leaves</em></div>
+      <div class="hero" id="h2" style="top:1190px;font-size:132px">One thing<br><em>leaves</em></div>
 
       <div class="hero" id="h3" style="top:290px;font-size:142px">The grid bends<br>around it</div>
 
-      <div class="hero" id="h5" style="top:1420px;font-size:124px">Measure the<br><em>deviation</em></div>
+      <div class="hero" id="h5" style="top:1380px;font-size:126px">Measure the<br><em>deviation</em></div>
 
-      <div class="hero" id="h6" style="top:300px;font-size:136px">That gap is<br>the design</div>
+      <div class="hero" id="h6" style="top:286px;font-size:136px;line-height:1.06">That gap is<br>the design</div>
 
       <div id="readout">00.0</div>
+      <div id="roMeta">px &nbsp;·&nbsp; from grid line</div>
 
       <div id="wordmark">
         <span class="wm" id="wmText">MEASURE</span>
@@ -123,7 +142,7 @@
     </div>
   </div>
 
-  <div id="wipe"></div>
+  <div id="wipe"><div class="card" id="wipeCard"></div></div>
   <div id="vignette"></div>
   <svg id="grainSvg" width="0" height="0" style="position:absolute">
     <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
@@ -284,6 +303,8 @@ gsap.set(wmLetters,{yPercent:118, opacity:0});
 gsap.set('#readout',{opacity:0});
 gsap.set('#ribbons',{opacity:0});
 gsap.set('#instr',{opacity:0});
+gsap.set('#wipe',{opacity:0});
+gsap.set('#roMeta',{opacity:0});
 
 /* ================= TIMELINE ================= */
 const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
@@ -295,8 +316,7 @@ tl.to(colEls, {opacity:1, duration:0.01, stagger:{each:0.008, from:'start'}}, 0.
   .to('#h1', {opacity:1, duration:0.55}, 0.45)
   .to('#l1', {opacity:1, duration:0.4}, 0.7)
   .to('#dot', {opacity:1, duration:0.35}, 1.15)
-  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15)
-  .to('#world', {scale:1.055, duration:3.4, ease:'none'}, 0.0);
+  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15);
 
 /* ---- B2  3.4–7.0  "One thing leaves" ---- */
 tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
@@ -305,8 +325,7 @@ tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
   .to('#dotShadow', {scaleX:2.1, scaleY:1.5, y:'+=170', opacity:.16, duration:1.05, ease:'power2.out'}, 3.5)
   .to('#h2', {opacity:1, duration:0.55}, 4.15)
   .to(tpath, {attr:{}, strokeDashoffset:0, duration:1.9, ease:'none'}, 4.3)
-  .to('#dot', {y:'-=190', x:'+=250', duration:1.6, ease:'power1.inOut'}, 4.9)
-  .to('#world', {scale:1.10, duration:3.6, ease:'none'}, 3.4);
+  .to('#dot', {y:'-=190', x:'+=250', duration:1.6, ease:'power1.inOut'}, 4.9);
 
 /* ---- B3  7.0–11.0  "The grid bends around it" ---- */
 tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
@@ -320,8 +339,7 @@ tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
       stagger:{each:0.035, from:'center'}
     }, 7.2)
   .to(tpath, {strokeDashoffset:-260, duration:1.8, ease:'power1.inOut'}, 7.4)
-  .to('#dot', {y:'-=240', x:'-=330', duration:1.9, ease:'power1.inOut'}, 7.4)
-  .to('#world', {scale:1.03, rotate:-0.6, duration:4.0, ease:'none'}, 7.0);
+  .to('#dot', {y:'-=240', x:'-=330', duration:1.9, ease:'power1.inOut'}, 7.4);
 
 /* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
 tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
@@ -340,45 +358,54 @@ ribbonPaths.forEach((r,i)=>{
     repeat:0
   }, 11.05 + (i%9)*0.06);
 });
-tl.to('#world', {scale:1.16, duration:4.5, ease:'none'}, 11.0)
-  .to(ribbonSvg, {rotate:2.2, duration:4.5, ease:'none', transformOrigin:'50% 50%'}, 11.0);
+tl.to(ribbonSvg, {rotate:2.2, duration:4.5, ease:'none', transformOrigin:'50% 50%'}, 11.0);
 
-/* ---- B5  15.5–20.0  INVERSION via object-wipe ---- */
-tl.to('#wipe', {scaleX:1, duration:0.62, ease:'power3.inOut'}, 15.45)
-  .call(()=>document.documentElement.classList.add('inv'), [], 16.02)
-  .to('#wipe', {opacity:0, duration:0.34, ease:'none'}, 16.12)
-  /* ribbons become the ink-on-bone world, still moving */
-  .to(ribbonPaths.map(r=>r.el), {stroke:(i)=> i%7===0?'var(--mint)':'var(--line)', duration:0.01}, 16.02)
-  .to('#h5', {opacity:1, duration:0.6}, 16.6)
-  .to('#world', {scale:1.05, duration:4.4, ease:'none'}, 15.5);
-ribbonPaths.forEach((r,i)=>{
-  tl.to(r.el, {y:'-=90', duration:3.9, ease:'sine.inOut'}, 15.9 + (i%7)*0.07);
-});
-
-/* ---- B6  20.0–25.5  measure the deviation ---- */
-tl.to('#h5', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 19.9)
-  .to('#ribbons', {opacity:0, duration:0.7}, 19.95)
-  .to('#instr', {opacity:1, duration:0.6}, 20.25)
-  .fromTo(ticks, {opacity:0, y:-8}, {opacity:1, y:0, duration:0.4, stagger:{each:0.012,from:'edges'}}, 20.3)
-  .to('#h6', {opacity:1, duration:0.55}, 21.0)
-  .to('#brack', {opacity:1, duration:0.5}, 21.5)
-  .to(peak, {opacity:1, scale:1, duration:0.4, ease:'back.out(2.4)'}, 21.8)
-  .to('#readout', {opacity:1, duration:0.4}, 21.9);
-/* counting readout — deterministic */
+/* ---- B5  15.4–20.2  INVERSION carried by a card sweeping THROUGH the lens ---- */
+tl.set('#wipe', {opacity:1}, 15.32)
+  .fromTo('#wipeCard',
+     {rotateY:-84, scale:1.06, opacity:0},
+     {rotateY:0, scale:1.10, opacity:1, duration:0.50, ease:'power2.in'}, 15.32)
+  .call(()=>document.documentElement.classList.add('inv'), [], 15.86)
+  .to('#wipeCard', {rotateY:76, scale:1.16, duration:0.56, ease:'power3.out'}, 15.90)
+  .set('#wipe', {opacity:0}, 16.46)
+  /* ribbons become ink-on-bone, still breathing */
+  .to(ribbonPaths.map(r=>r.el), {stroke:(i)=> i%7===0?'var(--mint)':'var(--line)', duration:0.01}, 15.86)
+  /* claim arrives as the world flips */
+  .fromTo('#h5', {opacity:0, y:46}, {opacity:1, y:0, duration:0.78, ease:'power3.out'}, 16.26)
+  /* ribbons recede; the instrument takes the floor */
+  .to('#ribbons', {opacity:0, duration:0.90, ease:'power2.inOut'}, 17.36)
+  .to('#instr', {opacity:1, duration:0.55}, 17.52)
+  .fromTo(ticks, {opacity:0, y:-10}, {opacity:1, y:0, duration:0.42, ease:'power2.out', stagger:{each:0.011, from:'edges'}}, 17.57)
+  /* the caliper bites */
+  .fromTo('#brack', {opacity:0, scaleY:.4}, {opacity:1, scaleY:1, duration:0.58, ease:'power2.out', transformOrigin:'50% 100%'}, 18.12)
+  .fromTo(peak, {opacity:0, scale:.2}, {opacity:1, scale:1, duration:0.44, ease:'back.out(2.6)'}, 18.48)
+  .to('#readout', {opacity:1, duration:0.36}, 18.60)
+  .to('#roMeta', {opacity:1, duration:0.42}, 18.90);
 const ro = document.getElementById('readout');
 const cnt = {v:0};
-tl.to(cnt, {v:47.3, duration:2.2, ease:'power2.out',
-    onUpdate(){ ro.textContent = cnt.v.toFixed(1); }}, 21.9);
-tl.to('#world', {scale:1.02, duration:5.3, ease:'none'}, 20.0);
+tl.to(cnt, {v:47.3, duration:1.5, ease:'power2.out',
+    onUpdate(){ ro.textContent = cnt.v.toFixed(1); }}, 18.60);
+ribbonPaths.forEach((r,i)=>{
+  tl.to(r.el, {y:'-=90', duration:3.9, ease:'sine.inOut'}, 15.86 + (i%7)*0.07);
+});
+
+/* ---- B6  20.2–25.3  the gap becomes the design (camera closes on it) ---- */
+tl.to('#h5', {opacity:0, y:-24, duration:0.40, ease:'power2.in'}, 20.24)
+  .fromTo('#h6', {opacity:0, y:38}, {opacity:1, y:0, duration:0.72, ease:'power3.out'}, 20.92)
+  /* the measured number and its bracket lock together */
+  .to(peak, {scale:1.40, duration:0.34, ease:'power2.out'}, 21.66)
+  .to(peak, {scale:1, duration:0.48, ease:'power2.inOut'}, 22.00)
+  .to('#readout', {scale:1.10, duration:0.46, ease:'power2.out', transformOrigin:'0% 100%'}, 21.66)
+  .to('#readout', {scale:1, duration:0.48, ease:'power2.inOut', transformOrigin:'0% 100%'}, 22.12);
 
 /* ---- B7  25.5–30.5  the gap becomes the design ---- */
 tl.to('#h6', {opacity:0, y:-22, duration:0.4, ease:'power2.in'}, 25.42)
-  .to('#readout', {opacity:0, duration:0.4}, 25.42)
+  .to('#readout', {opacity:0, duration:0.4}, 25.30)
+  .to('#roMeta', {opacity:0, duration:0.4}, 25.30)
   .to('#instr', {opacity:0, duration:0.5}, 25.42)
   .to('#brack', {opacity:0, duration:0.3}, 25.42)
   .to(peak, {opacity:0, duration:0.3}, 25.42)
   /* collapse the world to a single baseline, then the wordmark rises */
-  .to('#world', {scale:1.0, rotate:0, duration:0.9, ease:'power2.inOut'}, 25.4)
   .to('#wordmark', {opacity:1, duration:0.01}, 26.0)
   .to(wmLetters, {yPercent:0, opacity:1, duration:1.15, ease:'power3.out', stagger:{each:0.055}}, 26.1)
   .to('#rule1', {scaleX:1, duration:0.9, ease:'power2.inOut'}, 26.75)
@@ -392,14 +419,33 @@ tl.to('#dot', {opacity:1, duration:0.01}, 30.4)
   /* gentle settle into its cell — the grid accepts it */
   .fromTo('#dot', {y:HOME_Y-46-160, opacity:0}, {y:HOME_Y-46, opacity:1, duration:0.85, ease:'power3.out'}, 30.6)
   .to('#dotShadow', {opacity:.18, duration:0.7}, 31.1)
-  .to('#world', {scale:1.03, duration:3.4, ease:'none'}, 30.6)
   .to('#wordmark', {y:-14, duration:3.2, ease:'none'}, 30.6);
+/* ---------- CAMERA — one rig, shot sizes per techniques §3b ---------- */
+tl.to('#world', {scale:1.055, duration:3.4, ease:'sine.inOut'}, 0.0)
+  .to('#world', {scale:1.105, duration:3.6, ease:'sine.inOut'}, 3.4)
+  .to('#world', {scale:1.030, duration:4.0, ease:'sine.inOut'}, 7.0)
+  .to('#world', {scale:1.150, duration:4.4, ease:'sine.inOut'}, 11.0)
+  .to('#world', {scale:1.055, duration:4.4, ease:'sine.inOut'}, 15.4)
+  /* close-up on the gap */
+  .to('#world', {scale:1.26, x:-34, y:-104, duration:1.5, ease:'power2.inOut'}, 20.2)
+  .to('#world', {scale:1.33, x:-44, y:-124, duration:3.1, ease:'none'}, 21.7)
+  /* pull back to wide for the wordmark */
+  .to('#world', {scale:1.0, x:0, y:0, rotate:0, duration:1.2, ease:'power2.inOut'}, 25.25)
+  .to('#world', {scale:1.035, x:0, y:0, duration:3.2, ease:'sine.inOut'}, 30.6)
+  /* slow drift, never snapped */
+  .to('#world', {rotate:-0.55, duration:2.6, ease:'sine.inOut'}, 3.6)
+  .to('#world', {rotate:0, duration:2.2, ease:'sine.inOut'}, 9.6);
+
 /* hold to end */
 tl.to({}, {duration:0.01}, DUR-0.02);
 
 /* ---------- API ---------- */
 window.__duration = DUR;
-window.seek = (t)=>{ tl.time(Math.max(0,Math.min(t, DUR)), false); };
+window.seek = (t)=>{
+  tl.pause();
+  tl.time(Math.max(0, Math.min(t, DUR)), false);
+  if (window.gsap && gsap.ticker) gsap.ticker.tick();
+};
 
 /* ---------- playback (never used for rendering) ---------- */
 const qs = new URLSearchParams(location.search);

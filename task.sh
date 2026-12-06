@@ -10,11 +10,11 @@ from PIL import Image
 fs = sorted(glob.glob('keys/*.png'))
 print('frames', len(fs))
 if not fs: raise SystemExit('NO FRAMES')
-ims = [Image.open(f).convert('RGB').resize((270,480)) for f in fs]
+ims = [Image.open(f).convert('RGB').resize((300,533)) for f in fs]
 COLS=5; ROWS=(len(ims)+COLS-1)//COLS
-sheet = Image.new('RGB',(COLS*272, ROWS*482),(20,20,20))
+sheet = Image.new('RGB',(COLS*302, ROWS*535),(16,16,16))
 for i,im in enumerate(ims):
-    sheet.paste(im, ((i%COLS)*272+1, (i//COLS)*482+1))
+    sheet.paste(im, ((i%COLS)*302+1, (i//COLS)*535+1))
 sheet.save('sheet_keys.png')
 print('SHEET', os.path.getsize('sheet_keys.png'), sheet.size)
 PY

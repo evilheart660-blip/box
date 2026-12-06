@@ -51,7 +51,7 @@ async function shot(t, file) {
 }
 
 if (mode === 'keys') {
-  const KEY_T = [0.6, 2.4, 4.6, 6.6, 9.2, 12.8, 15.9, 17.4, 19.4, 22.6, 25.0, 27.4, 29.6, 32.4];
+  const KEY_T = [1.2, 3.0, 5.0, 7.6, 10.2, 13.6, 15.62, 16.10, 17.9, 19.2, 21.0, 23.4, 26.9, 29.4, 32.2];
   const dir = 'keys'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   for (const t of KEY_T) {
     const f = path.join(dir, `k_${t.toFixed(1).padStart(4,'0')}.png`);
