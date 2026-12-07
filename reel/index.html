@@ -164,6 +164,16 @@
 
   #grain{position:absolute;inset:-40px;z-index:50;opacity:.34;pointer-events:none;mix-blend-mode:overlay}
   html.dawn #grain{mix-blend-mode:multiply;opacity:.22}
+  /* two specular sweeps travel the frame for the whole film — light is never still.
+     This is the reference's "light as material", not a decorative overlay. */
+  #sweepA,#sweepB{position:absolute;left:-90%;top:-40%;width:280%;height:180%;
+    z-index:45;pointer-events:none;mix-blend-mode:screen;will-change:transform}
+  #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(255,246,232,.055) 46%,
+      rgba(255,255,255,.13) 50%,rgba(255,246,232,.055) 54%,transparent 60%)}
+  #sweepB{background:linear-gradient(78deg,transparent 44%,rgba(159,182,212,.05) 48%,
+      rgba(255,255,255,.075) 50%,rgba(159,182,212,.05) 52%,transparent 56%)}
+  html.dawn #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(184,115,51,.055) 46%,
+      rgba(255,255,255,.10) 50%,rgba(184,115,51,.055) 54%,transparent 60%)}
   #vig{position:absolute;inset:0;z-index:49;pointer-events:none;
     background:radial-gradient(114% 80% at 46% 42%, transparent 56%, rgba(0,0,0,.50) 100%)}
   html.dawn #vig{background:radial-gradient(114% 80% at 46% 42%, transparent 62%, rgba(21,22,26,.10) 100%)}
@@ -210,6 +220,8 @@
 
   <div id="flood"></div>
   <div id="flare"></div>
+  <div id="sweepA"></div>
+  <div id="sweepB"></div>
   <div id="vig"></div>
   <svg id="grainSvg" width="0" height="0" style="position:absolute">
     <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
@@ -384,8 +396,8 @@ tl.to(colEls,{opacity:1,duration:0.01,stagger:{each:0.007}},0)
   .fromTo('#halo',{scale:.14,opacity:0},{scale:1,opacity:1,duration:1.6,ease:'power2.out'},1.05)
   .fromTo('#bloom',{scale:.18,opacity:0},{scale:1,opacity:1,duration:2.0,ease:'power2.out'},1.2)
   /* type keeps settling — never a held slide */
-  .fromTo('#h1',{scale:1.0,y:0},{scale:1.032,y:-16,duration:3.0,ease:'none'},0.7)
-  .fromTo('#c0',{y:0},{y:-8,duration:2.8,ease:'none'},0.6);
+  .fromTo('#h1',{scale:1.0,y:0},{scale:1.055,y:-46,duration:3.0,ease:'none'},0.7)
+  .fromTo('#c0',{y:0},{y:-26,duration:2.8,ease:'none'},0.6);
 
 /* ---- B2  3.2–6.8  one thing leaves ---- */
 tl.to('#h1',{opacity:0,y:-30,duration:0.46,ease:'power2.in'},3.16)
@@ -396,13 +408,13 @@ tl.to('#h1',{opacity:0,y:-30,duration:0.46,ease:'power2.in'},3.16)
   .to(tpath,{strokeDashoffset:0,duration:2.0,ease:'none'},4.2)
   .fromTo('#void',{opacity:0,scale:.80},{opacity:1,scale:1,duration:.7,ease:'power3.out'},4.0)
   .to('#h2',{opacity:1,duration:.62},4.2)
-  .fromTo('#h2',{scale:1.0,y:0},{scale:1.028,y:-14,duration:2.4,ease:'none'},4.26)
+  .fromTo('#h2',{scale:1.0,y:0},{scale:1.06,y:-44,duration:2.4,ease:'none'},4.26)
   .to(['#core','#halo'],{y:'-=196',x:'+=252',duration:1.9,ease:'power1.inOut'},5.05);
 
 /* ---- B3  6.8–10.8  the grid bends around it ---- */
 tl.to('#h2',{opacity:0,y:-24,duration:.42,ease:'power2.in'},6.78)
   .to('#h3',{opacity:1,duration:.6},7.34)
-  .fromTo('#h3',{scale:1.0,y:0},{scale:1.036,y:-12,duration:3.4,ease:'none'},7.4)
+  .fromTo('#h3',{scale:1.0,y:0},{scale:1.058,y:-40,duration:3.4,ease:'none'},7.4)
   /* the headline leans with the grid it describes */
   .fromTo('#h3',{rotate:0,x:0},{rotate:-1.2,x:-16,duration:1.5,ease:'power2.inOut'},7.4)
   .fromTo('#h3',{rotate:-1.2,x:-16},{rotate:0,x:0,duration:2.1,ease:'power2.inOut'},8.9)
@@ -421,7 +433,7 @@ tl.to('#h2',{opacity:0,y:-24,duration:.42,ease:'power2.in'},6.78)
 /* ---- B4  10.8–15.2  escalation: the light multiplies ---- */
 tl.to('#h3',{opacity:0,y:-26,duration:.42,ease:'power2.in'},10.72)
   .fromTo('#h4',{opacity:0,y:46},{opacity:1,y:0,duration:.84,ease:'power3.out'},11.10)
-  .fromTo('#h4',{scale:1.0,y:0},{scale:1.03,y:-12,duration:3.4,ease:'none'},11.2)
+  .fromTo('#h4',{scale:1.0,y:0},{scale:1.062,y:-48,duration:3.4,ease:'none'},11.2)
   .to('#void',{opacity:0,scale:1.18,duration:.6,ease:'power2.in'},10.66)
   .to('#h4',{opacity:0,y:-28,duration:.46,ease:'power2.in'},14.98)
   .to(colEls,{skewY:0,scaleY:1,x:0,duration:1.2,ease:'power2.inOut',stagger:{each:.018,from:'edges'}},10.7)
@@ -449,7 +461,7 @@ tl.to('#h4',{opacity:0,duration:.2},15.0)
   .to('#flare',{opacity:0,duration:.55,ease:'power2.out'},15.78)
   .to('#field',{opacity:.30,duration:.9,ease:'power2.inOut'},15.8)
   .fromTo('#h5',{opacity:0,y:52},{opacity:1,y:0,duration:.84,ease:'power3.out'},16.05)
-  .fromTo('#h5',{scale:1.0,y:0},{scale:1.046,y:-14,duration:5.4,ease:'none'},16.12)
+  .fromTo('#h5',{scale:1.0,y:0},{scale:1.075,y:-54,duration:5.4,ease:'none'},16.12)
   .to('#field',{opacity:0,duration:.95,ease:'power2.inOut'},17.0)
   .to(calSvg,{opacity:1,duration:.55},17.18)
   .fromTo(ticks,{opacity:0,y:-12},{opacity:1,y:0,duration:.44,ease:'power2.out',stagger:{each:.010,from:'edges'}},17.22)
@@ -464,12 +476,17 @@ tl.to(cnt,{v:47.3,duration:1.6,ease:'power2.out',onUpdate(){ro.textContent=cnt.v
 /* ---- B6  19.6–24.4  the gap is measured ---- */
 tl.to('#h5',{opacity:0,y:-26,duration:.44,ease:'power2.in'},19.42)
   .fromTo('#h6',{opacity:0,y:42},{opacity:1,y:0,duration:.78,ease:'power3.out'},20.10)
-  .fromTo('#h6',{scale:1.0,y:0},{scale:1.052,y:-16,duration:4.2,ease:'none'},20.16)
+  .fromTo('#h6',{scale:1.0,y:0},{scale:1.078,y:-56,duration:4.2,ease:'none'},20.16)
   .to(peak,{scale:1.5,duration:.36,ease:'power2.out'},20.86)
   .to(peak,{scale:1,duration:.5,ease:'power2.inOut'},21.22)
   .to('#readout',{scale:1.09,duration:.5,ease:'power2.out',transformOrigin:'0% 100%'},20.86)
   .to('#readout',{scale:1,duration:.5,ease:'power2.inOut',transformOrigin:'0% 100%'},21.36)
-  .to(calSvg,{y:-30,duration:3.4,ease:'none'},20.2);
+  .to(calSvg,{y:-30,duration:3.4,ease:'none'},20.2)
+  /* the whole instrument slides through frame — it is measuring, not sitting */
+  .fromTo(calSvg,{x:0},{x:-88,duration:4.6,ease:'none'},17.2)
+  .fromTo(brack,{x:0},{x:132,duration:2.4,ease:'none'},18.0)
+  .fromTo(peak,{x:0},{x:132,duration:2.4,ease:'none'},18.0)
+  .fromTo('#readout',{y:0},{y:-22,duration:3.0,ease:'none'},18.2);
 
 /* ---- B7  24.4–29.2  the wordmark lands ---- */
 tl.to('#h6',{opacity:0,y:-24,duration:.42,ease:'power2.in'},24.2)
@@ -481,10 +498,12 @@ tl.to('#h6',{opacity:0,y:-24,duration:.42,ease:'power2.in'},24.2)
   .to('#rule',{scaleX:1,duration:.95,ease:'power2.inOut'},25.6)
   .to('#wmSub',{opacity:1,duration:.5},26.1)
   /* the card keeps measuring itself — scanline + optical creep + letter ripple */
-  .fromTo('#rule',{x:0},{x:56,duration:4.0,ease:'none'},26.4)
-  .fromTo('#wmText',{scale:1.0},{scale:1.05,duration:4.4,ease:'none'},25.4)
-  .to(wmLetters,{y:'-=8',duration:.5,ease:'sine.inOut',stagger:{each:.14,repeat:1,yoyo:true}},26.9)
-  .fromTo('#wmSub',{y:'+=6'},{y:'-=6',duration:2.6,ease:'none'},26.2);
+  .fromTo('#rule',{x:0,scaleX:1},{x:96,scaleX:.72,duration:4.4,ease:'none'},26.2)
+  .fromTo('#wmText',{scale:1.0,x:0},{scale:1.085,x:-26,duration:4.6,ease:'none'},25.3)
+  /* a real travelling wave: each letter lifts 26px, staggered, twice */
+  .to(wmLetters,{y:-26,duration:.62,ease:'sine.inOut',stagger:{each:.155,repeat:1,yoyo:true}},26.6)
+  .fromTo('#wmSub',{y:'+=30',opacity:.35},{y:'-=18',opacity:1,duration:3.0,ease:'none'},26.0)
+  .fromTo('#wordmark',{x:0},{x:-34,duration:4.4,ease:'none'},25.4);
 
 /* ---- B8  29.2–34.0  the light goes home — loop closure ---- */
 tl.to(['#core','#halo'],{opacity:1,duration:.01},29.2)
@@ -495,10 +514,24 @@ tl.to(['#core','#halo'],{opacity:1,duration:.01},29.2)
   .to('#wordmark',{y:-16,duration:3.4,ease:'none'},29.6)
   .to('#core',{scale:1.16,duration:1.1,ease:'sine.inOut',yoyo:true,repeat:3},30.9);
 
-/* ================= LIVING WORLD =================
-   Nothing is ever truly still. Measured, not assumed:
-   sine easing zeroes velocity at both ends and 0.001/frame
-   deltas fall under perception. So drive continuous motion. */
+/* ================= THE SWEEPS — nothing is ever still =================
+   A 3s scale tween of 1.0→1.032 on 132px type is 0.03px/frame: under the
+   perception threshold. That is why "internal life" still measured dead.
+   Real motion means displacement big enough to change pixels every frame. */
+tl.fromTo('#sweepA',{xPercent:-58,yPercent:-22},
+   {xPercent:52,yPercent:30,duration:11,ease:'none'},0)
+  .fromTo('#sweepA',{xPercent:52,yPercent:30},
+   {xPercent:-58,yPercent:-22,duration:12,ease:'none'},11)
+  .fromTo('#sweepA',{xPercent:-58,yPercent:-22},
+   {xPercent:52,yPercent:30,duration:11,ease:'none'},23)
+  .fromTo('#sweepB',{xPercent:46,yPercent:26},
+   {xPercent:-64,yPercent:-18,duration:14,ease:'none'},0)
+  .fromTo('#sweepB',{xPercent:-64,yPercent:-18},
+   {xPercent:46,yPercent:26,duration:14,ease:'none'},14)
+  .fromTo('#sweepB',{xPercent:46,yPercent:26},
+   {xPercent:-64,yPercent:-18,duration:6,ease:'none'},28);
+
+/* ================= LIVING WORLD ================= */
 tl.fromTo('#grid',{scale:1.0,x:0,y:0},{scale:1.042,x:-14,y:-10,duration:DUR,ease:'none'},0)
   .fromTo('#grid',{rotate:0},{rotate:0.5,duration:DUR,ease:'none'},0)
   .fromTo('#atmos',{backgroundPosition:'0% 0%'},{backgroundPosition:'100% 70%',duration:DUR,ease:'none'},0);
