@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEASURE — a study in intervals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0B0D;
+    --bone:#F0EBDF;
+    --mint:#5CFFB0;
+    --bg:var(--ink);
+    --fg:var(--bone);
+    --dim:rgba(240,235,223,.34);
+    --line:rgba(240,235,223,.20);
+    --line-hot:rgba(92,255,176,.85);
+  }
+  html.inv{
+    --bg:var(--bone);
+    --fg:var(--ink);
+    --dim:rgba(11,11,13,.55);
+    --line:rgba(11,11,13,.30);
+    --line-hot:rgba(14,156,94,.92);
+    --mint:#0E9C5E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+  #ground{position:absolute;inset:0;background:
+     radial-gradient(120% 80% at 50% 8%, rgba(92,255,176,.055), transparent 62%),
+     radial-gradient(90% 60% at 50% 104%, rgba(255,255,255,.035), transparent 60%),
+     linear-gradient(180deg, rgba(255,255,255,.015), rgba(0,0,0,.16));
+  }
+  html.inv #ground{background:
+     radial-gradient(120% 80% at 50% 6%, rgba(92,255,176,.10), transparent 60%),
+     radial-gradient(90% 64% at 50% 104%, rgba(11,11,13,.07), transparent 62%),
+     linear-gradient(180deg, rgba(11,11,13,.015), rgba(11,11,13,.05));
+  }
+  #world{position:absolute;inset:0;transform-origin:50% 46%;will-change:transform}
+  #grid{position:absolute;inset:0}
+  #grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .hair{stroke:var(--line);stroke-width:1.5;fill:none}
+  .hair.strong{stroke-width:2.2}
+  .col{position:absolute;top:0;height:100%;transform-origin:50% 50%;will-change:transform}
+  #rig{position:absolute;inset:0}
+  #type{position:absolute;inset:0;pointer-events:none;z-index:30}
+  .hero{
+    position:absolute;left:90px;right:90px;
+    font-family:'Instrument Serif',Georgia,serif;
+    color:var(--fg);font-weight:400;
+    font-size:158px;line-height:1.0;letter-spacing:-.028em;
+    opacity:0;
+    text-shadow:0 0 8px var(--bg),0 0 22px var(--bg),0 0 56px var(--bg);
+    isolation:isolate;
+  }
+  .hero::before{
+    content:'';position:absolute;z-index:-1;pointer-events:none;
+    left:-52px;right:-52px;top:-38px;bottom:-38px;
+    background:var(--bg);
+    filter:blur(30px);
+  }
+  .hero em{font-style:italic}
+  .label{
+    position:absolute;left:90px;right:90px;font-family:'Archivo',sans-serif;
+    font-size:36px;font-weight:500;letter-spacing:.20em;text-transform:uppercase;
+    color:var(--dim);opacity:0;
+    text-shadow:0 0 18px var(--bg),0 0 6px var(--bg);
+    isolation:isolate;
+  }
+  .label::before{
+    content:'';position:absolute;z-index:-1;pointer-events:none;
+    left:-28px;right:-28px;top:-20px;bottom:-20px;
+    background:var(--bg);filter:blur(18px);
+  }
+  #dot{position:absolute;width:92px;height:92px;background:var(--mint);will-change:transform;opacity:0}
+  #void{
+    position:absolute;width:96px;height:96px;opacity:0;
+    border:2px dashed var(--mint);
+    box-shadow:inset 0 0 40px color-mix(in srgb,var(--mint) 14%,transparent);
+  }
+  #dotShadow{position:absolute;width:92px;height:92px;background:#000;filter:blur(16px);opacity:0}
+  #trail{position:absolute;inset:0}
+  #trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #ribbons{position:absolute;inset:0;opacity:0}
+  #ribbons svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #instr{position:absolute;inset:0;opacity:0}
+  #instr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #readout{
+    position:absolute;left:90px;bottom:340px;
+    font-family:'Archivo',sans-serif;font-size:150px;font-weight:600;
+    letter-spacing:-.03em;color:var(--fg);
+    font-variant-numeric:tabular-nums;opacity:0;
+    text-shadow:0 0 30px var(--bg),0 0 14px var(--bg);
+  }
+  #roMeta{
+    position:absolute;left:94px;bottom:300px;
+    font-family:'Archivo',sans-serif;font-size:32px;font-weight:500;
+    letter-spacing:.20em;text-transform:uppercase;color:var(--dim);opacity:0;
+    text-shadow:0 0 20px var(--bg),0 0 10px var(--bg);
+  }
+  #wordmark{position:absolute;left:88px;right:88px;bottom:520px;opacity:0}
+  #wordmark .wm{
+    font-family:'Instrument Serif',Georgia,serif;color:var(--fg);
+    font-size:238px;line-height:.86;letter-spacing:-.035em;display:block;
+  }
+  #wordmark .wm span{display:inline-block;will-change:transform}
+  .rule{position:absolute;left:90px;right:90px;height:1.5px;background:var(--fg);transform-origin:0 50%;transform:scaleX(0);opacity:.55}
+  #wipe{position:absolute;inset:0;z-index:40;pointer-events:none;perspective:1500px;perspective-origin:50% 50%}
+  #wipe .card{
+    position:absolute;left:-8%;top:-8%;width:116%;height:116%;
+    background:linear-gradient(96deg,#5CFFB0 0%,#F0EBDF 58%,#FFFFFF 100%);
+    transform-origin:104% 50%;transform:rotateY(-82deg);
+    box-shadow:-50px 0 90px rgba(0,0,0,.42), inset -22px 0 46px rgba(0,0,0,.16), inset 14px 0 30px rgba(255,255,255,.55);
+    opacity:0;will-change:transform,opacity;
+  }
+  #grain{position:absolute;inset:-40px;z-index:50;opacity:.30;pointer-events:none;mix-blend-mode:overlay}
+  #vignette{position:absolute;inset:0;z-index:49;pointer-events:none;
+    background:radial-gradient(112% 78% at 50% 48%, transparent 54%, rgba(0,0,0,.42) 100%)}
+  html.inv #grain{mix-blend-mode:multiply;opacity:.20}
+  html.inv #vignette{background:radial-gradient(112% 78% at 50% 48%, transparent 58%, rgba(11,11,13,.20) 100%)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ground"></div>
+
+  <div id="world">
+    <div id="grid"></div>
+
+    <div id="void"></div>
+    <div id="dotShadow"></div>
+    <div id="dot"></div>
+
+    <div id="trail"><svg id="trailSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+    <div id="ribbons"><svg id="ribbonSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+    <div id="instr"><svg id="instrSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
+
+  </div>
+
+  <div id="type">
+      <div class="hero" id="h1" style="top:340px">Everything sits<br>on a grid</div>
+      <div class="label" id="l1" style="top:250px">01 &nbsp;/&nbsp; measure</div>
+
+      <div class="hero" id="h2" style="top:1216px;font-size:140px">One thing<br><em>leaves</em></div>
+
+      <div class="hero" id="h3" style="top:290px;font-size:142px">The grid bends<br>around it</div>
+
+      <div class="hero" id="h5" style="top:1380px;font-size:126px">Measure the<br><em>deviation</em></div>
+
+      <div class="hero" id="h4" style="top:300px;font-size:130px">Nothing<br>to measure</div>
+
+      <div class="hero" id="h6" style="top:286px;font-size:136px;line-height:1.06">That gap is<br>the design</div>
+
+      <div id="readout">00.0</div>
+      <div id="roMeta">px &nbsp;·&nbsp; from grid line</div>
+
+      <div id="wordmark">
+        <span class="wm" id="wmText">MEASURE</span>
+        <div class="rule" id="rule1" style="position:relative;left:0;right:0;margin-top:34px"></div>
+        <div class="label" id="l8" style="position:relative;left:0;top:0;margin-top:44px;font-size:34px;letter-spacing:.26em">a study in intervals</div>
+        <div class="label" id="l9" style="position:relative;left:0;top:0;margin-top:22px;font-size:30px;letter-spacing:.22em">30 fps &nbsp;·&nbsp; 1080 × 1920 &nbsp;·&nbsp; 9:16</div>
+    </div>
+  </div>
+
+  <div id="wipe"><div class="card" id="wipeCard"></div></div>
+  <div id="vignette"></div>
+  <svg id="grainSvg" width="0" height="0" style="position:absolute">
+    <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </svg>
+  <div id="grain"><svg width="1160" height="2000" viewBox="0 0 1160 2000" preserveAspectRatio="none"><rect width="1160" height="2000" filter="url(#grainF)"/></svg></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+/* ---------- deterministic pseudo-random ---------- */
+let SEED = 20261206;
+function rnd(){ SEED = (SEED*1664525 + 1013904223) & 0x7fffffff; return SEED/0x7fffffff; }
+
+/* ---------- geometry ---------- */
+const W=1080, H=1920, M=90;
+const COLS=12, COLW=(W-M*2)/COLS;          // 75px columns
+const ROWS=16, ROWH=(H-M*2)/ROWS;          // rows
+const CELL_COL=4, CELL_ROW=7;              // home cell
+/* dot sits ON an intersection — the premise is literal */
+const HOME_X = M + CELL_COL*COLW;
+const HOME_Y = M + CELL_ROW*ROWH;
+
+/* ---------- build grid ---------- */
+const gridEl = document.getElementById('grid');
+const svgns='http://www.w3.org/2000/svg';
+const gsvg = document.createElementNS(svgns,'svg');
+gsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+gsvg.setAttribute('preserveAspectRatio','none');
+gridEl.appendChild(gsvg);
+
+function line(x1,y1,x2,y2,cls){
+  const l=document.createElementNS(svgns,'line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);
+  l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('class',cls||'hair');
+  return l;
+}
+/* verticals: animated columns (bendable) */
+const colEls=[];
+for(let c=0;c<=COLS;c++){
+  const x = M + c*COLW;
+  const wrap = document.createElement('div');
+  wrap.className='col';
+  wrap.style.left = (x-1)+'px';
+  wrap.style.width='2px';
+  const s=document.createElementNS(svgns,'svg');
+  s.setAttribute('viewBox',`0 0 2 ${H}`);
+  s.setAttribute('preserveAspectRatio','none');
+  s.style.width='2px'; s.style.height='100%'; s.style.position='absolute';
+  const l=line(1,M,1,H-M, c%3===0?'hair strong':'hair');
+  s.appendChild(l); wrap.appendChild(s);
+  gridEl.appendChild(wrap); colEls.push(wrap);
+}
+/* horizontals */
+for(let r=0;r<=ROWS;r++){
+  const y = M + r*ROWH;
+  gsvg.appendChild(line(M,y,W-M,y, r%4===0?'hair strong':'hair'));
+}
+/* tick marks along the left and right edges */
+for(let r=0;r<=ROWS*4;r++){
+  const y = M + r*(ROWH/4);
+  const t1=line(M-16,y,M,y,'hair'); const t2=line(W-M,y,W-M+16,y,'hair');
+  gsvg.appendChild(t1); gsvg.appendChild(t2);
+}
+
+/* ---------- trail path ---------- */
+const trailSvg=document.getElementById('trailSvg');
+const tpath=document.createElementNS(svgns,'path');
+tpath.setAttribute('fill','none');
+tpath.setAttribute('stroke','var(--mint)');
+tpath.setAttribute('stroke-width','4');
+tpath.setAttribute('stroke-linecap','round');
+/* the escape route: home cell -> lift -> sweep right -> curl -> settle high */
+const TR = `M ${HOME_X} ${HOME_Y}
+            C ${HOME_X+40} ${HOME_Y-230}, ${HOME_X+230} ${HOME_Y-370}, ${HOME_X+300} ${HOME_Y-500}
+            C ${HOME_X+352} ${HOME_Y-612}, ${HOME_X-110} ${HOME_Y-648}, ${HOME_X-196} ${HOME_Y-452}
+            C ${HOME_X-268} ${HOME_Y-288}, ${HOME_X-60} ${HOME_Y-140}, ${HOME_X-22} ${HOME_Y-232}`;
+tpath.setAttribute('d',TR);
+tpath.setAttribute('stroke-dasharray','2400');
+tpath.setAttribute('stroke-dashoffset','2400');
+trailSvg.appendChild(tpath);
+
+/* ---- prepare every hairline for a dash-offset draw-on ---- */
+const hairEls = [];
+function prepHair(el){
+  let len = 0;
+  if(el.tagName.toLowerCase()==='line'){
+    const x1=+el.getAttribute('x1'),y1=+el.getAttribute('y1');
+    const x2=+el.getAttribute('x2'),y2=+el.getAttribute('y2');
+    len = Math.hypot(x2-x1, y2-y1);
+  } else if(el.getTotalLength){
+    try{ len = el.getTotalLength(); }catch(e){ len = 2000; }
+  }
+  if(!len || !isFinite(len)) len = 2000;
+  el.style.strokeDasharray = len + ' ' + len;
+  el.style.strokeDashoffset = len;
+  hairEls.push(el);
+}
+gsvg.querySelectorAll('.hair').forEach(prepHair);
+tpath.style.strokeDasharray = '2400';
+tpath.style.strokeDashoffset = '2400';
+
+/* ---------- ribbon field ---------- */
+const ribbonSvg=document.getElementById('ribbonSvg');
+const ribbonPaths=[];
+const RIB_N=34;
+for(let i=0;i<RIB_N;i++){
+  const y0 = 240 + i*(1440/RIB_N);
+  const amp = 60 + rnd()*150;
+  const ph  = rnd()*Math.PI*2;
+  const d = `M -160 ${y0} C 140 ${y0-amp} 340 ${y0+amp*0.9} 560 ${y0-amp*0.4}
+             S 940 ${y0+amp*1.15} 1240 ${y0-amp*0.5}`;
+  const p=document.createElementNS(svgns,'path');
+  p.setAttribute('d',d);
+  p.setAttribute('fill','none');
+  p.setAttribute('stroke', i%7===0 ? 'var(--mint)' : 'var(--line)');
+  p.setAttribute('stroke-width', i%7===0 ? '2.4' : '1.3');
+  p.setAttribute('opacity', i%7===0 ? '0.95' : '0.55');
+  ribbonSvg.appendChild(p);
+  ribbonPaths.push({el:p, ph:ph, amp:amp, y0:y0});
+}
+
+/* ---------- instrument (caliper) ---------- */
+const instrSvg=document.getElementById('instrSvg');
+const iy = 1180;
+instrSvg.appendChild(line(M, iy, W-M, iy, 'hair strong'));
+instrSvg.appendChild(line(M, iy-130, M, iy+130, 'hair strong'));
+instrSvg.appendChild(line(W-M, iy-130, W-M, iy+130, 'hair strong'));
+const ticks=[];
+for(let i=0;i<=48;i++){
+  const x=M + i*((W-M*2)/48);
+  const big = i%6===0;
+  const t=line(x, iy, x, iy + (big?46:22), 'hair');
+  if(big) t.setAttribute('stroke-width','1.6');
+  instrSvg.appendChild(t); ticks.push(t);
+}
+/* the deviation bracket */
+const brack = document.createElementNS(svgns,'path');
+brack.setAttribute('fill','none');
+brack.setAttribute('stroke','var(--mint)');
+brack.setAttribute('stroke-width','3');
+brack.setAttribute('d',`M ${M+120} ${iy-150} L ${M+120} ${iy-186} L ${M+470} ${iy-186} L ${M+470} ${iy-150}`);
+brack.setAttribute('opacity','0');
+instrSvg.appendChild(brack);
+const peak = document.createElementNS(svgns,'circle');
+peak.setAttribute('r','11'); peak.setAttribute('fill','var(--mint)'); peak.setAttribute('opacity','0');
+peak.setAttribute('cx', M+470); peak.setAttribute('cy', iy-186);
+instrSvg.appendChild(peak);
+
+/* ---------- wordmark letters ---------- */
+const wmText=document.getElementById('wmText');
+const wmHtml = 'MEASURE'.split('').map(ch=>`<span>${ch}</span>`).join('');
+wmText.innerHTML = wmHtml;
+const wmLetters = Array.from(wmText.querySelectorAll('span'));
+
+/* ---------- initial states ---------- */
+gsap.set('#dot, #dotShadow',{x:HOME_X-46, y:HOME_Y-46, opacity:0});
+gsap.set(wmLetters,{yPercent:118, opacity:0});
+gsap.set('#readout',{opacity:0});
+gsap.set('#ribbons',{opacity:0});
+gsap.set('#instr',{opacity:0});
+gsap.set('#wipe',{opacity:0});
+gsap.set('#roMeta',{opacity:0});
+gsap.set('#void',{x:HOME_X-48, y:HOME_Y-48, opacity:0});
+gsap.set('#trail',{opacity:1});
+
+/* ================= TIMELINE ================= */
+const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
+const DUR = 34.0;
+
+/* ---- B1  0.0–3.4  "Everything sits on a grid" ---- */
+tl.to(colEls, {opacity:1, duration:0.01, stagger:{each:0.008, from:'start'}}, 0.0)
+  .to(hairEls, {strokeDashoffset:0, duration:0.95, ease:'power2.out', stagger:{each:0.0035}}, 0.0)
+  .to('#h1', {opacity:1, duration:0.55}, 0.45)
+  .to('#l1', {opacity:1, duration:0.4}, 0.7)
+  .to('#dot', {opacity:1, duration:0.35}, 1.15)
+  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15);
+
+/* ---- B2  3.4–7.0  "One thing leaves" ---- */
+tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
+  .to('#l1', {opacity:0, duration:0.3}, 3.34)
+  .to('#dot', {y:'-=250', x:'+=70', scale:1.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .to('#dotShadow', {scaleX:2.1, scaleY:1.5, y:'+=170', opacity:.16, duration:1.05, ease:'power2.out'}, 3.5)
+  .fromTo('#void', {opacity:0, scale:.82}, {opacity:1, scale:1, duration:0.62, ease:'power3.out'}, 4.05)
+  .to('#h2', {opacity:1, duration:0.55}, 4.15)
+  .to(tpath, {attr:{}, strokeDashoffset:0, duration:1.9, ease:'none'}, 4.3)
+  .to('#dot', {y:'-=190', x:'+=250', duration:1.6, ease:'power1.inOut'}, 4.9);
+
+/* ---- B3  7.0–11.0  "The grid bends around it" ---- */
+tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
+  .to('#h3', {opacity:1, duration:0.55}, 7.5)
+  /* columns bend toward the escapee */
+  .to(colEls, {
+      skewY:(i)=> (i-6)*1.15,
+      scaleY:1.06,
+      duration:1.5,
+      ease:'power2.inOut',
+      stagger:{each:0.035, from:'center'}
+    }, 7.2)
+  .to(tpath, {strokeDashoffset:-260, duration:1.8, ease:'power1.inOut'}, 7.4)
+  .to('#dot', {y:'-=112', x:'-=300', duration:1.9, ease:'power1.inOut'}, 7.4);
+
+/* ---- B4  11.0–15.5  pure escalation: ribbon field ---- */
+tl.to('#h3', {opacity:0, y:-24, duration:0.4, ease:'power2.in'}, 10.92)
+  .fromTo('#h4', {opacity:0, y:44}, {opacity:1, y:0, duration:0.80, ease:'power3.out'}, 11.30)
+  .to('#void', {opacity:0, scale:1.16, duration:0.55, ease:'power2.in'}, 10.86)
+  .to('#h4', {opacity:0, y:-26, duration:0.44, ease:'power2.in'}, 15.16)
+  .to(colEls, {skewY:0, scaleY:1, duration:1.1, ease:'power2.inOut', stagger:{each:0.02, from:'edges'}}, 10.95)
+  .to('#dot', {opacity:0, duration:0.5}, 11.0)
+  .to('#dotShadow', {opacity:0, duration:0.5}, 11.0)
+  .to(['#trail','#dotShadow'], {opacity:0, duration:0.55, ease:'power2.in'}, 10.95)
+  .to(tpath, {strokeDashoffset:-820, duration:0.85, ease:'power2.in'}, 10.95)
+  .to('#ribbons', {opacity:1, duration:0.5}, 11.05)
+  .fromTo(ribbonPaths.map(r=>r.el), {opacity:0}, {opacity:(i)=> i%7===0?0.95:0.55, duration:0.6, stagger:{each:0.012}}, 11.05);
+
+/* ribbon motion — continuous, never static */
+ribbonPaths.forEach((r,i)=>{
+  tl.to(r.el, {
+    y: (i%2? -1:1) * (70+rnd()*90),
+    duration: 4.4,
+    ease:'sine.inOut',
+    repeat:0
+  }, 11.05 + (i%9)*0.06);
+});
+tl.to(ribbonSvg, {rotate:2.2, duration:4.5, ease:'none', transformOrigin:'50% 50%'}, 11.0);
+
+/* ---- B5  15.4–20.2  INVERSION carried by a card sweeping THROUGH the lens ---- */
+tl.set('#wipe', {opacity:1}, 15.32)
+  .fromTo('#wipeCard',
+     {rotateY:-84, scale:1.06, opacity:0},
+     {rotateY:0, scale:1.10, opacity:1, duration:0.50, ease:'power2.in'}, 15.32)
+  .call(()=>document.documentElement.classList.add('inv'), [], 15.86)
+  .to('#wipeCard', {rotateY:76, scale:1.16, duration:0.56, ease:'power3.out'}, 15.90)
+  .set('#wipe', {opacity:0}, 16.46)
+  /* ribbons become ink-on-bone, still breathing */
+  .to(ribbonPaths.map(r=>r.el), {stroke:(i)=> i%7===0?'var(--mint)':'var(--line)', duration:0.01}, 15.86)
+  /* claim arrives as the world flips */
+  .fromTo('#h5', {opacity:0, y:46}, {opacity:1, y:0, duration:0.78, ease:'power3.out'}, 16.26)
+  /* ribbons recede; the instrument takes the floor */
+  .to('#ribbons', {opacity:0, duration:0.90, ease:'power2.inOut'}, 17.36)
+  .to('#instr', {opacity:1, duration:0.55}, 17.52)
+  .fromTo(ticks, {opacity:0, y:-10}, {opacity:1, y:0, duration:0.42, ease:'power2.out', stagger:{each:0.011, from:'edges'}}, 17.57)
+  /* the caliper bites */
+  .fromTo('#brack', {opacity:0, scaleY:.4}, {opacity:1, scaleY:1, duration:0.58, ease:'power2.out', transformOrigin:'50% 100%'}, 18.12)
+  .fromTo(peak, {opacity:0, scale:.2}, {opacity:1, scale:1, duration:0.44, ease:'back.out(2.6)'}, 18.48)
+  .to('#readout', {opacity:1, duration:0.36}, 18.60)
+  .to('#roMeta', {opacity:1, duration:0.42}, 18.90);
+const ro = document.getElementById('readout');
+const cnt = {v:0};
+tl.to(cnt, {v:47.3, duration:1.5, ease:'power2.out',
+    onUpdate(){ ro.textContent = cnt.v.toFixed(1); }}, 18.60);
+ribbonPaths.forEach((r,i)=>{
+  tl.to(r.el, {y:'-=90', duration:3.9, ease:'sine.inOut'}, 15.86 + (i%7)*0.07);
+});
+
+/* ---- B6  20.2–25.3  the gap becomes the design (camera closes on it) ---- */
+tl.to('#h5', {opacity:0, y:-24, duration:0.40, ease:'power2.in'}, 20.24)
+  .fromTo('#h6', {opacity:0, y:38}, {opacity:1, y:0, duration:0.72, ease:'power3.out'}, 20.92)
+  /* the measured number and its bracket lock together */
+  .to(peak, {scale:1.40, duration:0.34, ease:'power2.out'}, 21.66)
+  .to(peak, {scale:1, duration:0.48, ease:'power2.inOut'}, 22.00)
+  .to('#readout', {scale:1.10, duration:0.46, ease:'power2.out', transformOrigin:'0% 100%'}, 21.66)
+  .to('#readout', {scale:1, duration:0.48, ease:'power2.inOut', transformOrigin:'0% 100%'}, 22.12);
+
+/* ---- B7  25.5–30.5  the gap becomes the design ---- */
+tl.to('#h6', {opacity:0, y:-22, duration:0.4, ease:'power2.in'}, 25.42)
+  .to('#readout', {opacity:0, duration:0.4}, 25.30)
+  .to('#roMeta', {opacity:0, duration:0.4}, 25.30)
+  .to('#instr', {opacity:0, duration:0.5}, 25.42)
+  .to('#brack', {opacity:0, duration:0.3}, 25.42)
+  .to(peak, {opacity:0, duration:0.3}, 25.42)
+  /* collapse the world to a single baseline, then the wordmark rises */
+  .to('#wordmark', {opacity:1, duration:0.01}, 26.0)
+  .to(wmLetters, {yPercent:0, opacity:1, duration:1.15, ease:'power3.out', stagger:{each:0.055}}, 26.1)
+  .to('#rule1', {scaleX:1, duration:0.9, ease:'power2.inOut'}, 26.75)
+  .to('#l8', {opacity:1, duration:0.5}, 27.3)
+  .to('#l9', {opacity:1, duration:0.5}, 27.6);
+
+/* ---- B8  30.5–34.0  loop closure: the rebel returns home ---- */
+tl.to('#dot', {opacity:1, duration:0.01}, 30.4)
+  .set('#dot', {x:HOME_X-46, y:HOME_Y-46, scale:1}, 30.4)
+  .to('#dot', {opacity:1, duration:0.3}, 30.4)
+  /* gentle settle into its cell — the grid accepts it */
+  .fromTo('#dot', {y:HOME_Y-46-160, opacity:0}, {y:HOME_Y-46, opacity:1, duration:0.85, ease:'power3.out'}, 30.6)
+  .to('#dotShadow', {opacity:.18, duration:0.7}, 31.1)
+  .to('#wordmark', {y:-14, duration:3.2, ease:'none'}, 30.6);
+/* ---------- CAMERA — one rig, shot sizes per techniques §3b ---------- */
+tl.to('#world', {scale:1.055, duration:3.4, ease:'sine.inOut'}, 0.0)
+  .to('#world', {scale:1.105, duration:3.6, ease:'sine.inOut'}, 3.4)
+  .to('#world', {scale:1.030, duration:4.0, ease:'sine.inOut'}, 7.0)
+  .to('#world', {scale:1.150, duration:4.4, ease:'sine.inOut'}, 11.0)
+  .to('#world', {scale:1.055, duration:4.4, ease:'sine.inOut'}, 15.4)
+  /* close-up on the gap */
+  .to('#world', {scale:1.26, x:-34, y:-104, duration:1.5, ease:'power2.inOut'}, 20.2)
+  .to('#world', {scale:1.33, x:-44, y:-124, duration:3.1, ease:'none'}, 21.7)
+  /* pull back to wide for the wordmark */
+  .to('#world', {scale:1.0, x:0, y:0, rotate:0, duration:1.2, ease:'power2.inOut'}, 25.25)
+  .to('#world', {scale:1.035, x:0, y:0, duration:3.2, ease:'sine.inOut'}, 30.6)
+  /* slow drift, never snapped */
+  .to('#world', {rotate:-0.55, duration:2.6, ease:'sine.inOut'}, 3.6)
+  .to('#world', {rotate:0, duration:2.2, ease:'sine.inOut'}, 9.6);
+
+/* hold to end */
+tl.to({}, {duration:0.01}, DUR-0.02);
+
+/* ---------- API ---------- */
+window.__duration = DUR;
+window.seek = (t)=>{
+  tl.pause();
+  tl.time(Math.max(0, Math.min(t, DUR)), false);
+  if (window.gsap && gsap.ticker) gsap.ticker.tick();
+};
+
+/* ---------- playback (never used for rendering) ---------- */
+const qs = new URLSearchParams(location.search);
+if(!qs.has('clean')){
+  const play = ()=>{ tl.play(0); };
+  tl.eventCallback('onComplete', ()=>setTimeout(()=>{ tl.pause(); tl.time(0); play(); }, 550));
+  play();
+}
+document.fonts.ready.then(()=>{ window.__ready = true; });
+if(document.fonts.status === 'loaded') window.__ready = true;
+setTimeout(()=>{ window.__ready = true; }, 4000);
+</script>
+</body>
+</html>

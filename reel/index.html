@@ -356,10 +356,15 @@ tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
 /* ---- B3  7.0–11.0  "The grid bends around it" ---- */
 tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
   .to('#h3', {opacity:1, duration:0.55}, 7.5)
-  /* columns bend toward the escapee */
+  /* columns bend toward the escapee — make it VISIBLE, the copy promises it */
   .to(colEls, {
-      skewY:(i)=> (i-6)*1.15,
-      scaleY:1.06,
+      skewY:(i)=> (i-6)*2.4,
+      scaleY:1.09,
+      x:(i)=> {
+        /* a real displacement falloff: strongest near the escapee, decaying outward */
+        const d = Math.abs(i-6);
+        return Math.sign(i-6 || 1) * (26 * Math.exp(-d*d/18));
+      },
       duration:1.5,
       ease:'power2.inOut',
       stagger:{each:0.035, from:'center'}
@@ -441,7 +446,22 @@ tl.to('#h6', {opacity:0, y:-22, duration:0.4, ease:'power2.in'}, 25.42)
   .to(wmLetters, {yPercent:0, opacity:1, duration:1.15, ease:'power3.out', stagger:{each:0.055}}, 26.1)
   .to('#rule1', {scaleX:1, duration:0.9, ease:'power2.inOut'}, 26.75)
   .to('#l8', {opacity:1, duration:0.5}, 27.3)
-  .to('#l9', {opacity:1, duration:0.5}, 27.6);
+  .to('#l9', {opacity:1, duration:0.5}, 27.6)
+  /* ---- THE CARD IS NOT A HOLD. It keeps measuring itself. ---- */
+  /* 1. the rule never stops travelling — a live scanline across the wordmark */
+  .fromTo('#rule1', {x:0}, {x:64, duration:3.6, ease:'none'}, 27.7)
+  /* 2. optical size push: the wordmark creeps forward the whole card */
+  .fromTo('#wmText', {scale:1.0}, {scale:1.055, duration:5.0, ease:'none'}, 27.0)
+  /* 3. per-letter ink weight ripple — a wave of lift travelling left to right */
+  .to(wmLetters, {
+      y:'-=9',
+      duration:0.52,
+      ease:'sine.inOut',
+      stagger:{each:0.16, from:'start', repeat:1, yoyo:true}
+    }, 28.2)
+  /* 4. the caption tracks open — animate with CSS custom prop via attr-safe x, not letterSpacing */
+  .fromTo('#l8', {opacity:1, y:'+=7'}, {y:'-=7', duration:2.4, ease:'none'}, 27.8)
+  .fromTo('#l9', {opacity:1, y:'+=5'}, {y:'-=5', duration:2.4, ease:'none'}, 28.0)
 
 /* ---- B8  30.5–34.0  loop closure: the rebel returns home ---- */
 tl.to('#dot', {opacity:1, duration:0.01}, 30.4)
@@ -451,7 +471,25 @@ tl.to('#dot', {opacity:1, duration:0.01}, 30.4)
   .fromTo('#dot', {y:HOME_Y-46-160, opacity:0}, {y:HOME_Y-46, opacity:1, duration:0.85, ease:'power3.out'}, 30.6)
   .to('#dotShadow', {opacity:.18, duration:0.7}, 31.1)
   .to('#wordmark', {y:-14, duration:3.2, ease:'none'}, 30.6);
-/* ---------- CAMERA — one rig, shot sizes per techniques §3b ---------- */
+/* ================= LIVING WORLD — no frame is ever truly still =================
+   Sine easing loses velocity at both ends, and 0.0012/frame scale deltas fall
+   under the perception threshold. So instead of trusting camera keys, drive
+   slow CONTINUOUS motion that never rests: grid drift, breathing ribbons,
+   film grain, and a rotoscoped hero object. */
+/* grid breathes all the way through — scale + lateral drift, linear, no rest */
+tl.fromTo('#grid', {scale:1.0, x:0, y:0},
+                   {scale:1.045, x:-16, y:-9, duration:DUR, ease:'none'}, 0.0)
+  .fromTo('#grid', {rotate:0}, {rotate:0.55, duration:DUR, ease:'none'}, 0.0);
+
+/* FILM GRAIN MUST MOVE. A static grain overlay makes every "still" frame
+   byte-identical, which is exactly what kills the reel. Scrub it continuously. */
+tl.fromTo('#grain', {x:0, y:0}, {x:-112, y:-74, duration:DUR, ease:'none'}, 0.0);
+
+/* the ground wash drifts, so even flat fields are never identical */
+tl.fromTo('#ground', {backgroundPosition:'0% 0%'},
+                     {backgroundPosition:'100% 60%', duration:DUR, ease:'none'}, 0.0);
+
+/* ---------- CAMERA — one rig, always creeping, never snapped ---------- */
 tl.to('#world', {scale:1.055, duration:3.4, ease:'sine.inOut'}, 0.0)
   .to('#world', {scale:1.105, duration:3.6, ease:'sine.inOut'}, 3.4)
   .to('#world', {scale:1.030, duration:4.0, ease:'sine.inOut'}, 7.0)
