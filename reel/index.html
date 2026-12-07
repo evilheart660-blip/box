@@ -174,8 +174,24 @@
       rgba(255,255,255,.075) 50%,rgba(159,182,212,.05) 52%,transparent 56%)}
   #sweepC{background:linear-gradient(128deg,transparent 46%,rgba(255,246,232,.04) 48%,
       rgba(255,255,255,.085) 50%,rgba(255,246,232,.04) 52%,transparent 54%)}
-  html.dawn #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(184,115,51,.055) 46%,
-      rgba(255,255,255,.10) 50%,rgba(184,115,51,.055) 54%,transparent 60%)}
+  /* On paper, `screen` is a no-op — white over white changes nothing.
+     Invert the material: the same bands become SHADOWS (multiply). */
+  html.dawn #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(120,74,34,.05) 46%,
+      rgba(92,58,28,.13) 50%,rgba(120,74,34,.05) 54%,transparent 60%);
+      mix-blend-mode:multiply}
+  html.dawn #sweepB{background:linear-gradient(78deg,transparent 44%,rgba(140,120,96,.045) 48%,
+      rgba(104,90,72,.11) 50%,rgba(140,120,96,.045) 52%,transparent 56%);
+      mix-blend-mode:multiply}
+  html.dawn #sweepC{background:linear-gradient(128deg,transparent 46%,rgba(112,80,44,.04) 48%,
+      rgba(88,62,34,.10) 50%,rgba(112,80,44,.04) 52%,transparent 54%);
+      mix-blend-mode:multiply}
+  /* blend-independent travelling band — works on ink AND paper */
+  #band{position:absolute;left:-120%;top:-50%;width:340%;height:200%;z-index:46;
+    pointer-events:none;opacity:0;will-change:transform;
+    background:linear-gradient(96deg,transparent 43%,rgba(255,255,255,.14) 48%,
+      rgba(255,255,255,.30) 50%,rgba(255,255,255,.14) 52%,transparent 57%)}
+  html.dawn #band{background:linear-gradient(96deg,transparent 43%,rgba(60,44,26,.05) 48%,
+      rgba(48,34,20,.13) 50%,rgba(60,44,26,.05) 52%,transparent 57%)}
   #vig{position:absolute;inset:0;z-index:49;pointer-events:none;
     background:radial-gradient(114% 80% at 46% 42%, transparent 56%, rgba(0,0,0,.50) 100%)}
   html.dawn #vig{background:radial-gradient(114% 80% at 46% 42%, transparent 62%, rgba(21,22,26,.10) 100%)}
@@ -225,6 +241,7 @@
   <div id="sweepA"></div>
   <div id="sweepB"></div>
   <div id="sweepC"></div>
+  <div id="band"></div>
   <div id="vig"></div>
   <svg id="grainSvg" width="0" height="0" style="position:absolute">
     <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
@@ -546,7 +563,7 @@ const sA=document.getElementById('sweepA'), sB=document.getElementById('sweepB')
       sC=document.getElementById('sweepC');
 const gridEl2=document.getElementById('grid'), atmosEl=document.getElementById('atmos'),
       bloomEl=document.getElementById('bloom'), haloEl=document.getElementById('halo'),
-      coreEl=document.getElementById('core');
+      coreEl=document.getElementById('core'), bandEl=document.getElementById('band');
 const sin=(p,ph=0)=>Math.sin((p+ph)*Math.PI*2);
 
 function liveAt(t){
@@ -562,6 +579,13 @@ function liveAt(t){
   if(bloomEl) bloomEl.style.filter=`blur(${(46+sin(t/1.9)*7).toFixed(1)}px)`;
   if(haloEl)  haloEl.style.opacity=`${(0.82+sin(t/1.5+0.3)*0.14).toFixed(3)}`;
   if(coreEl)  coreEl.style.filter=`blur(${(5+sin(t/1.1)*2.2).toFixed(1)}px)`;
+  /* a wide band crosses the whole frame on an 8.6s cycle; opacity is modulated
+     so it never becomes a static stripe */
+  if(bandEl){
+    const ph=t/8.6;
+    bandEl.style.transform=`translate3d(${(-46+ph*96).toFixed(2)}%,${(sin(t/3.7)*9).toFixed(2)}%,0) rotate(${(sin(t/5.3)*2.5).toFixed(2)}deg)`;
+    bandEl.style.opacity=`${(0.55+sin(t/2.2)*0.45).toFixed(3)}`;
+  }
   /* columns are owned by the bend tween — do not touch their transform here */
 }
 
