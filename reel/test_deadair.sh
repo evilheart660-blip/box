@@ -9,7 +9,7 @@ node render.mjs full "$FPS" /tmp/td_frames >/dev/null 2>&1
 N=$(ls /tmp/td_frames/*.png 2>/dev/null | wc -l)
 [ "$N" -lt 10 ] && { echo "RENDER_FAIL frames=$N"; exit 2; }
 ffmpeg -hide_banner -loglevel error -framerate "$FPS" -i /tmp/td_frames/f_%05d.png \
-  -vf "scale=270:480,tblend=all_mode=difference,signalstats,metadata=print:file=/tmp/td_diff.txt" \
+  -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=/tmp/td_diff.txt" \
   -f null - 2>/dev/null
 python3 - "$FPS" <<'PY'
 import re,sys

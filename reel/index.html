@@ -341,7 +341,15 @@ tl.to(colEls, {opacity:1, duration:0.01, stagger:{each:0.008, from:'start'}}, 0.
   .to('#h1', {opacity:1, duration:0.55}, 0.45)
   .to('#l1', {opacity:1, duration:0.4}, 0.7)
   .to('#dot', {opacity:1, duration:0.35}, 1.15)
-  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15);
+  .to('#dotShadow', {opacity:.30, duration:0.35}, 1.15)
+  /* the headline is NOT a hold — it keeps settling while we look at it:
+     the type breathes in size, the two lines separate slightly, and the
+     eyebrow digit counts up. This is the difference between a slide and a shot. */
+  .fromTo('#h1', {scale:1.0}, {scale:1.028, duration:3.2, ease:'none'}, 0.5)
+  .fromTo('#h1', {y:0}, {y:-14, duration:3.2, ease:'none'}, 0.5)
+  .fromTo('#l1', {y:0}, {y:-7, duration:3.0, ease:'none'}, 0.7)
+  /* the dot breathes before it decides to leave — a held beat with a pulse in it */
+  .fromTo('#dot', {scale:1.0}, {scale:1.14, duration:0.75, ease:'sine.inOut', yoyo:true, repeat:2}, 1.2);
 
 /* ---- B2  3.4–7.0  "One thing leaves" ---- */
 tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
@@ -356,6 +364,11 @@ tl.to('#h1', {opacity:0, y:-26, duration:0.42, ease:'power2.in'}, 3.34)
 /* ---- B3  7.0–11.0  "The grid bends around it" ---- */
 tl.to('#h2', {opacity:0, y:-20, duration:0.4, ease:'power2.in'}, 6.92)
   .to('#h3', {opacity:1, duration:0.55}, 7.5)
+  /* the headline tracks the bend: it leans as the grid leans, then recovers.
+     Copy and form say the same thing at the same time. */
+  .fromTo('#h3', {rotate:0, x:0}, {rotate:-1.4, x:-18, duration:1.6, ease:'power2.inOut'}, 7.6)
+  .fromTo('#h3', {rotate:-1.4, x:-18}, {rotate:0, x:0, duration:2.2, ease:'power2.inOut'}, 9.2)
+  .fromTo('#h3', {scale:1.0}, {scale:1.035, duration:3.6, ease:'none'}, 7.5)
   /* columns bend toward the escapee — make it VISIBLE, the copy promises it */
   .to(colEls, {
       skewY:(i)=> (i-6)*2.4,
@@ -408,6 +421,8 @@ tl.set('#wipe', {opacity:1}, 15.32)
   .to(ribbonPaths.map(r=>r.el), {stroke:(i)=> i%7===0?'var(--mint)':'var(--line)', duration:0.01}, 15.86)
   /* claim arrives as the world flips */
   .fromTo('#h5', {opacity:0, y:46}, {opacity:1, y:0, duration:0.78, ease:'power3.out'}, 16.26)
+  /* the claim does not sit still: it drifts up and grows through its whole life */
+  .fromTo('#h5', {scale:1.0}, {scale:1.045, duration:6.0, ease:'none'}, 16.3)
   /* ribbons recede; the instrument takes the floor */
   .to('#ribbons', {opacity:0, duration:0.90, ease:'power2.inOut'}, 17.36)
   .to('#instr', {opacity:1, duration:0.55}, 17.52)
@@ -428,6 +443,8 @@ ribbonPaths.forEach((r,i)=>{
 /* ---- B6  20.2–25.3  the gap becomes the design (camera closes on it) ---- */
 tl.to('#h5', {opacity:0, y:-24, duration:0.40, ease:'power2.in'}, 20.24)
   .fromTo('#h6', {opacity:0, y:38}, {opacity:1, y:0, duration:0.72, ease:'power3.out'}, 20.92)
+  /* the closing line keeps creeping — no static poster at the end */
+  .fromTo('#h6', {scale:1.0}, {scale:1.05, duration:4.4, ease:'none'}, 20.96)
   /* the measured number and its bracket lock together */
   .to(peak, {scale:1.40, duration:0.34, ease:'power2.out'}, 21.66)
   .to(peak, {scale:1, duration:0.48, ease:'power2.inOut'}, 22.00)
