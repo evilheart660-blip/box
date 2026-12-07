@@ -94,6 +94,43 @@ body{font-family:'Inter',system-ui,sans-serif;
    ============================================================ */
 #stars{position:absolute;inset:0 0 62% 0;z-index:2;opacity:.85}
 
+
+/* ============================================================
+   ATMOSPHERE — the living hold. The reference never freezes: light
+   keeps crossing the panel while the composition holds. These are
+   the layers that make a "hold" read as alive rather than dead.
+   Cyclic periods 1.2-2.6s so every frame genuinely differs.
+   ============================================================ */
+#atm{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.sw{position:absolute;left:-40%;width:180%;height:22%;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(102deg,
+    rgba(183,199,222,0) 0%, rgba(183,199,222,.05) 24%,
+    rgba(221,231,245,.30) 46%, rgba(221,231,245,.52) 52%,
+    rgba(183,199,222,.20) 62%, rgba(183,199,222,0) 86%);
+  filter:blur(18px)}
+#sw1{top:16%;height:26%}
+#sw2{top:44%;height:19%;opacity:.78}
+#sw3{top:68%;height:23%;opacity:.6}
+/* the cross — a full-frame band that travels, not a static stripe */
+#band{position:absolute;inset:-20% -40%;z-index:3;pointer-events:none;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(96deg,
+    rgba(94,115,150,0) 0%, rgba(183,199,222,.10) 38%,
+    rgba(221,231,245,.28) 50%, rgba(183,199,222,.10) 62%,
+    rgba(94,115,150,0) 100%);
+  filter:blur(30px)}
+/* specular rim shimmer — the panel's edge catches light unevenly */
+#rim{position:absolute;inset:0;z-index:21;pointer-events:none;border-radius:86px;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(122deg,
+    rgba(255,255,255,0) 30%, rgba(221,231,245,.22) 46%,
+    rgba(255,255,255,.34) 50%, rgba(221,231,245,.20) 55%,
+    rgba(255,255,255,0) 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  padding:1.5px}
+
 /* ============================================================
    VIGNETTE — asymmetric, weighted lower-left, corners near-black.
    A radial preset is the tell; this is hand-placed.
@@ -220,7 +257,7 @@ body{font-family:'Inter',system-ui,sans-serif;
    GRAIN — global, post-blur, single size, never scaled.
    ============================================================ */
 #grain{position:absolute;inset:-40px;z-index:50;pointer-events:none;
-  opacity:.30;mix-blend-mode:overlay}
+  opacity:.40;mix-blend-mode:overlay}
 #grain::before{content:'';position:absolute;inset:0;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='224' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='224' height='160' filter='url(%23n)' opacity='.62'/></svg>");
   background-size:224px 160px}
@@ -237,6 +274,12 @@ body{font-family:'Inter',system-ui,sans-serif;
   <div class="trou tr1"></div>
   <div class="trou tr2"></div>
   <div class="trou tr3"></div>
+  <div id="atm">
+    <div class="sw" id="sw1"></div>
+    <div class="sw" id="sw2"></div>
+    <div class="sw" id="sw3"></div>
+  </div>
+  <div id="band"></div>
   <svg id="stars" viewBox="0 0 1080 700" preserveAspectRatio="none"></svg>
 
   <div id="panel">
@@ -248,6 +291,7 @@ body{font-family:'Inter',system-ui,sans-serif;
       <div id="rows"></div>
       <div id="hair"><span class="dot"></span><span class="ln"></span><span id="hairT">tracked across 9 sessions</span></div>
     </div>
+    <div id="rim"></div>
   </div>
 
   <svg id="cur" viewBox="0 0 24 24">
@@ -405,6 +449,10 @@ const silkEl=document.getElementById('silk'),
       starsEl=document.getElementById('stars'),
       grainEl=document.getElementById('grain');
 const bands=[...document.querySelectorAll('.silk-band')];
+const swEls=[...document.querySelectorAll('.sw')];
+const bandEl=document.getElementById('band');
+const rimEl=document.getElementById('rim');
+const panelEl=document.getElementById('panel');
 
 const GR_STEP=7, GR_X=224, GR_Y=160;
 function liveAt(t){
@@ -432,9 +480,37 @@ function liveAt(t){
         (0.45+sin(t/(3.1+i%9),i*0.17)*0.42).toFixed(3));
     }
   }
+  /* SWEEPS — cyclic 1.2/1.5/1.9s. A 34s linear travel is 0.12px/frame and
+     reads as frozen; a 1.5s cycle is ~1.5px/frame and reads as light. */
+  for(let i=0;i<swEls.length;i++){
+    const P=[1.24,1.52,1.88][i] || 1.6;
+    const ph=[0,.37,.71][i] || 0;
+    const u=((t/P+ph)%1);
+    const yoyo=u<.5 ? u*2 : (1-u)*2;
+    const el=swEls[i];
+    el.style.transform=`translate3d(${(-38+yoyo*76).toFixed(2)}%,0,0) skewY(${(yoyo*2.4-1.2).toFixed(2)}deg)`;
+    el.style.opacity=(0.30+Math.sin(u*Math.PI)*0.62).toFixed(3);
+  }
+  /* BAND — 8.4s cross, modulated so it is never a static stripe */
+  if(bandEl){
+    const u=(t/8.4)%1, tri=u<.5?u*2:(1-u)*2;
+    bandEl.style.transform=`translate3d(${(-42+tri*84).toFixed(2)}%,${(Math.sin(t/5.1)*6).toFixed(2)}%,0) rotate(${(tri*5.2-2.6).toFixed(2)}deg)`;
+    bandEl.style.opacity=(0.16+Math.sin(u*Math.PI)*0.42).toFixed(3);
+  }
+  /* RIM — specular wander along the panel edge, 2.1s */
+  if(rimEl){
+    const u=(t/2.1)%1, tri=u<.5?u*2:(1-u)*2;
+    rimEl.style.transform=`translate3d(${(tri*3.2-1.6).toFixed(3)}%,${(Math.sin(t/1.7)*0.24).toFixed(3)}%,0)`;
+    rimEl.style.opacity=(0.55+Math.sin(u*Math.PI)*0.45).toFixed(3);
+  }
   if(grainEl){
     const acc=Math.floor(t*15)*GR_STEP;
     grainEl.style.transform=`translate(${-(acc%GR_X)}px,${-((acc*.61)%GR_Y)}px)`;
+  }
+  /* RIM brightness breathes with the sweeps so light reads as ONE source */
+  if(panelEl){
+    const b=(0.30+Math.sin(t/1.24)*0.10+Math.sin(t/1.88+1.1)*0.06);
+    panelEl.style.setProperty('--rimA', b.toFixed(3));
   }
 }
 window.__duration = DUR;
