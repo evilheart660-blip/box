@@ -30,7 +30,7 @@ if cur: runs.append((start,cur))
 runs.sort(key=lambda r:-r[1])
 print(f"frames={len(vals)} fps={fps} dead={dead} ({pct:.1f}%)")
 print("WORST DEAD ZONES (start -> end):")
-for st,ln in runs[:8]:
+for st,ln in runs[:5]:
     print(f"  {st/fps:6.2f}s -> {(st+ln)/fps:6.2f}s   ({ln/fps:.2f}s)")
 print("VERDICT:", "FAIL" if pct>30 else "PASS")
 sys.exit(3 if pct>30 else 0)
