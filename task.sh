@@ -1,9 +1,19 @@
 set -uo pipefail
-(sudo apt-get install -y -qq ffmpeg zip) >/dev/null 2>&1
-export PATH=/usr/local/bin:$PATH
+echo "=== ffmpeg: static build (reliable) ==="
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz
+  mkdir -p /tmp/ffx && tar xf /tmp/ff.tar.xz -C /tmp/ffx --strip-components=1
+  sudo cp /tmp/ffx/ffmpeg /tmp/ffx/ffprobe /usr/local/bin/
+  export PATH=/usr/local/bin:$PATH
+fi
+echo "FF=$(command -v ffmpeg)"; ffmpeg -version 2>&1|head -1|cut -c1-45
+command -v ffmpeg >/dev/null || { echo "FFMPEG_FAIL_ABORT"; exit 1; }
+
 export CHROME_BIN=$(which chromium chromium-browser google-chrome 2>/dev/null|head -1)
-cd reel
-npm i --silent puppeteer-core 2>&1|tail -1
+cd reel && npm i --silent puppeteer-core 2>&1|tail -1
 node render.mjs full 30 frames 2>&1|tail -2
 node render.mjs keys 2>&1|tail -1
 W=/home/runner/work/box/box/work
