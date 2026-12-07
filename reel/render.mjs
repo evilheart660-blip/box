@@ -34,9 +34,10 @@ const info = await page.evaluate(() => ({
   hasSeek: typeof window.seek === 'function',
   dur: window.__duration,
   heads: Array.from(document.querySelectorAll('.head')).map(e => getComputedStyle(e).fontSize),
-  manropeOK: document.fonts.check('500 100px "Manrope"'),
+  manropeOK: document.fonts.check('500 100px "Inter"'),
   wmBox: (()=>{const w=document.getElementById('wmText'); if(!w) return null; const r=w.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];})(),
-  wmFont: (()=>{const w=document.getElementById('wmText'); return w?getComputedStyle(w).fontFamily:null;})(),
+  wmFont: (()=>{const w=document.getElementById('wmLetters'); return w?getComputedStyle(w).fontFamily:null;})(),
+  panelBox: (()=>{const p=document.getElementById('panel'); if(!p) return null; const r=p.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];})(),
   h1Box: (()=>{const w=document.getElementById('h1'); if(!w) return null; const r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];})(),
 }));
 console.log('INFO', JSON.stringify(info));

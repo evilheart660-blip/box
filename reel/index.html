@@ -2,629 +2,448 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Measure — a study in intervals</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<title>MEASURE</title>
 <style>
-  /* ============================================================
-     ART DIRECTION
-     A dark studio with ONE warm light source. Then daylight paper.
-     No serif. No uppercase. No plate behind type. No coloured ball.
-     Light is the only material; every graphic is made of it.
-     ============================================================ */
-  :root{
-    --field:#0A0B0E;            /* blue-cast black, never #000 */
-    --paper:#F6F4F0;
-    --ink:#15161A;
-    --light-core:#FFF8EC;
-    --light-warm:#FFD9A0;
-    --light-cool:#9FB6D4;
-    --copper:#B87333;
-    --fg:rgba(255,252,246,.96);
-    --fg-dim:rgba(255,252,246,.42);
-    --hair:rgba(255,255,255,.085);
-    --hair-strong:rgba(255,255,255,.16);
-    --accent:var(--light-warm);
-    --bg:var(--field);
-  }
-  html.dawn{
-    --bg:var(--paper);
-    --fg:rgba(21,22,26,.95);
-    --fg-dim:rgba(21,22,26,.48);
-    --hair:rgba(21,22,26,.11);
-    --hair-strong:rgba(21,22,26,.22);
-    --accent:var(--copper);
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
-  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+@font-face{
+  font-family:'Inter';
+  src:url('fonts/InterVariable.woff2') format('woff2-variations');
+  font-weight:100 900; font-style:normal; font-display:block;
+}
 
-  /* ---------- the studio atmosphere ---------- */
-  #atmos{position:absolute;inset:0;
-    background:
-      radial-gradient(78% 54% at 46% 38%, rgba(255,217,160,.075), transparent 66%),
-      radial-gradient(120% 90% at 80% 92%, rgba(159,182,212,.045), transparent 62%),
-      linear-gradient(180deg, rgba(255,255,255,.014), rgba(0,0,0,.28));
-  }
-  html.dawn #atmos{background:
-      radial-gradient(78% 54% at 46% 38%, rgba(184,115,51,.052), transparent 68%),
-      radial-gradient(120% 90% at 80% 8%, rgba(159,182,212,.075), transparent 60%),
-      linear-gradient(180deg, rgba(21,22,26,.02), rgba(21,22,26,.06));
-  }
+/* ============================================================
+   PALETTE — sampled from the reference with ffmpeg, not invented.
+   Field #0A101E : R10 G16 B30, hue 222, sat .67 — a BLUE-CAST
+   charcoal, not neutral black. That cast is half the expense.
+   Silk runs 4 stops: #141E33 -> #5E7396 -> #B7C7DE -> #DDE7F5
+   One hue family 220-235. No second colour anywhere.
+   ============================================================ */
+:root{
+  --void:#05070D;
+  --field:#0A101E;
+  --field-hi:#16233F;
+  --silk-trough:#141E33;
+  --silk-mid:#5E7396;
+  --silk-crest:#B7C7DE;
+  --silk-peak:#DDE7F5;
+  --glass:#2B3852;
+  --row:#42536F;
+  --text:#FFFFFF;
+  --text-2:#96A3B8;
+  --text-3:#B4BFD0;
+  --edge:255,255,255;
+}
 
-  #world{position:absolute;inset:0;transform-origin:46% 40%;will-change:transform}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--void)}
+body{font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:var(--void);isolation:isolate}
 
-  /* ---------- the light grid ---------- */
-  #grid{position:absolute;inset:0}
-  #grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .hair{stroke:var(--hair);stroke-width:1.2;fill:none}
-  .hair.strong{stroke:var(--hair-strong);stroke-width:1.6}
-  .col{position:absolute;top:0;height:100%;transform-origin:50% 50%;will-change:transform}
+/* ============================================================
+   FIELD — layered gradients, no flat fill anywhere. Blue lifts at
+   the horizon (~40%) and falls to near-black at the bottom 10%.
+   ============================================================ */
+#sky{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(120% 62% at 50% 34%,
+      rgba(70,96,150,.42) 0%, rgba(34,50,84,.30) 38%, rgba(10,16,30,0) 72%),
+    linear-gradient(180deg,
+      #070B16 0%, #0A101E 26%, #16233F 40%, #0C1424 62%, #070C18 88%, #05070D 100%);
+}
 
-  /* ---------- LIGHT: the only material ---------- */
-  #bloom{position:absolute;width:760px;height:760px;left:-380px;top:-380px;
-    border-radius:50%;
-    background:radial-gradient(circle,
-      rgba(255,248,236,.62) 0%,
-      rgba(255,217,160,.30) 24%,
-      rgba(255,190,120,.10) 46%,
-      transparent 68%);
-    filter:blur(46px);opacity:0;will-change:transform,opacity;
-  }
-  #halo{position:absolute;width:300px;height:300px;left:-150px;top:-150px;
-    border-radius:50%;
-    background:radial-gradient(circle,
-      rgba(255,248,236,.95) 0%,
-      rgba(255,217,160,.42) 30%,
-      transparent 62%);
-    filter:blur(26px);opacity:0;will-change:transform,opacity;
-  }
-  #core{position:absolute;width:96px;height:96px;left:-48px;top:-48px;
-    border-radius:50%;
-    background:radial-gradient(circle,#FFFFFF 0%,var(--light-core) 38%,var(--light-warm) 68%,transparent 78%);
-    filter:blur(5px);opacity:0;will-change:transform,opacity;
-  }
-  html.dawn #bloom{background:radial-gradient(circle,
-      rgba(255,255,255,.90) 0%, rgba(184,115,51,.22) 34%, transparent 66%);}
-  html.dawn #core{background:radial-gradient(circle,#FFFFFF 0%,#FFF3E0 40%,var(--copper) 72%,transparent 82%);}
+/* ============================================================
+   SILK — the material. A folded satin surface lit by ONE broad
+   source above-left. Light lands on a SURFACE, never a ball.
+   Crest peaks at #DDE7F5, falls fast to trough #141E33.
+   ============================================================ */
+#silk{position:absolute;inset:-14% -10%;z-index:1;opacity:.96;
+  filter:blur(26px) saturate(1.06);will-change:transform}
 
-  /* the vacated cell — a ring of light, not a dashed box */
-  #void{position:absolute;width:104px;height:104px;
-    border:1px solid rgba(255,217,160,.46);border-radius:10px;
-    box-shadow:0 0 34px rgba(255,217,160,.22), inset 0 0 26px rgba(255,217,160,.10);
-    opacity:0;will-change:transform,opacity;
-  }
-  html.dawn #void{border-color:rgba(184,115,51,.44);box-shadow:0 0 30px rgba(184,115,51,.16);}
+.silk-band{position:absolute;left:-30%;width:160%;
+  background-repeat:no-repeat;mix-blend-mode:screen}
+.s1{border-radius:48% 52% 46% 54% / 62% 58% 42% 38%;
+  top:26%;height:44%;
+  background:
+    radial-gradient(58% 44% at 30% 42%, rgba(221,231,245,.62) 0%,
+      rgba(183,199,222,.34) 26%, rgba(94,115,150,.13) 52%, rgba(20,30,51,0) 78%),
+    radial-gradient(42% 36% at 62% 58%, rgba(183,199,222,.20) 0%,
+      rgba(94,115,150,.08) 40%, rgba(20,30,51,0) 74%);}
+.s2{border-radius:54% 46% 58% 42% / 44% 56% 44% 56%;
+  top:52%;height:40%;
+  background:
+    radial-gradient(46% 38% at 18% 46%, rgba(183,199,222,.24) 0%,
+      rgba(94,115,150,.10) 44%, rgba(20,30,51,0) 76%),
+    radial-gradient(50% 40% at 74% 40%, rgba(221,231,245,.14) 0%,
+      rgba(94,115,150,.06) 46%, rgba(20,30,51,0) 78%);}
+.s3{border-radius:44% 56% 50% 50% / 56% 44% 58% 42%;
+  top:70%;height:34%;
+  background:
+    radial-gradient(52% 40% at 46% 52%, rgba(94,115,150,.18) 0%,
+      rgba(20,30,51,0) 68%);}
+/* trough shadows — these make the crests read as folds rather than haze */
+.trou{position:absolute;z-index:2;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,
+    rgba(5,7,13,.85) 0%, rgba(5,7,13,.42) 44%, rgba(5,7,13,0) 76%)}
+.tr1{left:-18%;top:44%;width:78%;height:34%}
+.tr2{left:52%;top:64%;width:82%;height:38%}
+.tr3{left:24%;top:20%;width:62%;height:22%;opacity:.7}
 
-  /* filaments of light — the trail and the escalation field */
-  #trail{position:absolute;inset:0}
-  #trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  #field{position:absolute;inset:0;opacity:0}
-  #field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* ============================================================
+   STARS — 1-2px, upper third, thinning toward the panel.
+   ============================================================ */
+#stars{position:absolute;inset:0 0 62% 0;z-index:2;opacity:.85}
 
-  /* ---------- type: sans, sentence case, on the field ---------- */
-  #type{position:absolute;inset:0;pointer-events:none;z-index:30}
-  .head{
-    position:absolute;left:96px;right:96px;
-    font-family:'Manrope',system-ui,sans-serif;
-    color:var(--fg);
-    font-weight:500;
-    font-size:132px;
-    line-height:1.02;
-    letter-spacing:-.032em;
-    opacity:0;
-    will-change:transform,opacity;
-  }
-  .head em{font-style:normal;color:var(--accent);font-weight:400}
-  .cap{
-    position:absolute;left:98px;right:98px;
-    font-family:'Manrope',system-ui,sans-serif;
-    font-size:29px;font-weight:500;
-    letter-spacing:.02em;
-    color:var(--fg-dim);
-    opacity:0;
-  }
-  #readout{
-    position:absolute;left:96px;bottom:376px;
-    font-family:'Manrope',system-ui,sans-serif;
-    font-size:186px;font-weight:400;
-    letter-spacing:-.045em;
-    color:var(--fg);
-    font-variant-numeric:tabular-nums;
-    opacity:0;will-change:transform,opacity;
-  }
-  #roCap{
-    position:absolute;left:100px;bottom:332px;
-    font-family:'Manrope',system-ui,sans-serif;
-    font-size:27px;font-weight:500;letter-spacing:.04em;
-    color:var(--fg-dim);opacity:0;
-  }
-  #wordmark{position:absolute;left:94px;right:94px;bottom:560px;opacity:0}
-  #wordmark .wm{
-    font-family:'Manrope',system-ui,sans-serif;
-    color:var(--fg);font-weight:500;
-    font-size:196px;line-height:.94;letter-spacing:-.042em;display:block;
-    will-change:transform;
-  }
-  #wordmark .wm span{display:inline-block;will-change:transform}
-  #rule{position:relative;left:0;right:0;height:1px;background:var(--fg);opacity:.30;
-    margin-top:44px;transform-origin:0 50%;transform:scaleX(0)}
-  #wmSub{position:relative;left:0;top:0;margin-top:40px}
+/* ============================================================
+   VIGNETTE — asymmetric, weighted lower-left, corners near-black.
+   A radial preset is the tell; this is hand-placed.
+   ============================================================ */
+#vig{position:absolute;inset:0;z-index:40;pointer-events:none;
+  background:
+    radial-gradient(120% 84% at 42% 46%, transparent 40%, rgba(3,5,11,.52) 82%, rgba(3,5,11,.80) 100%),
+    linear-gradient(180deg, rgba(3,5,11,.34) 0%, transparent 22%,
+      transparent 74%, rgba(3,5,11,.46) 100%);
+}
+#vig2{position:absolute;inset:0;z-index:41;pointer-events:none;
+  background:radial-gradient(78% 52% at 24% 78%, rgba(3,5,11,.34), transparent 66%)}
 
-  /* ---------- the flood: inversion as light, not a card flip ---------- */
-  #flood{position:absolute;inset:0;z-index:38;pointer-events:none;
-    background:radial-gradient(circle at 46% 40%, #FFFFFF 0%, #F6F4F0 46%, #EFECE6 100%);
-    opacity:0;transform:scale(.04);transform-origin:46% 40%;will-change:transform,opacity;
-  }
-  #flare{position:absolute;inset:0;z-index:39;pointer-events:none;
-    background:radial-gradient(circle at 46% 40%, rgba(255,255,255,1) 0%, rgba(255,250,240,.55) 26%, transparent 58%);
-    opacity:0;mix-blend-mode:screen;
-  }
+/* ============================================================
+   GLASS PANEL — 14.5%->86% x, 27%->74% y. Fill white @ 7% over the
+   blurred silk, 1px rim bright at TOP (32%) fading to bottom (7%),
+   squircle radius 86px = 8% of width. Contact shadow + caustic.
+   ============================================================ */
+#panel{position:absolute;left:14.5%;top:27%;width:71.5%;height:47%;
+  z-index:20;border-radius:86px;
+  transform-origin:50% 50%;will-change:transform,opacity;
+  background:linear-gradient(158deg,
+    rgba(255,255,255,.085) 0%, rgba(255,255,255,.062) 40%, rgba(255,255,255,.042) 100%);
+  border:1px solid rgba(var(--edge),.085);
+  box-shadow:
+    0 -1px 0 rgba(var(--edge),.30) inset,
+    0 1px 0 rgba(var(--edge),.07) inset,
+    1px 0 0 rgba(var(--edge),.10) inset,
+    -1px 0 0 rgba(var(--edge),.04) inset,
+    0 46px 90px -18px rgba(3,5,11,.78),
+    0 12px 34px -8px rgba(3,5,11,.55);
+  backdrop-filter:blur(34px) saturate(1.14);
+  -webkit-backdrop-filter:blur(34px) saturate(1.14);
+  overflow:hidden;
+}
+#panel::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(58% 42% at 34% 52%, rgba(183,199,222,.16), transparent 72%),
+             radial-gradient(44% 34% at 78% 30%, rgba(221,231,245,.09), transparent 76%);}
+#panel::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg, rgba(3,5,11,.30) 0%, transparent 26%),
+             radial-gradient(70% 40% at 50% 100%, rgba(3,5,11,.26), transparent 72%);}
 
-  #grain{position:absolute;inset:-40px;z-index:50;opacity:.34;pointer-events:none;mix-blend-mode:overlay}
-  html.dawn #grain{mix-blend-mode:multiply;opacity:.22}
-  /* two specular sweeps travel the frame for the whole film — light is never still.
-     This is the reference's "light as material", not a decorative overlay. */
-  #sweepA,#sweepB,#sweepC{position:absolute;left:-90%;top:-40%;width:280%;height:180%;
-    z-index:45;pointer-events:none;mix-blend-mode:screen;will-change:transform}
-  #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(255,246,232,.055) 46%,
-      rgba(255,255,255,.13) 50%,rgba(255,246,232,.055) 54%,transparent 60%)}
-  #sweepB{background:linear-gradient(78deg,transparent 44%,rgba(159,182,212,.05) 48%,
-      rgba(255,255,255,.075) 50%,rgba(159,182,212,.05) 52%,transparent 56%)}
-  #sweepC{background:linear-gradient(128deg,transparent 46%,rgba(255,246,232,.04) 48%,
-      rgba(255,255,255,.085) 50%,rgba(255,246,232,.04) 52%,transparent 54%)}
-  /* On paper, `screen` is a no-op — white over white changes nothing.
-     Invert the material: the same bands become SHADOWS (multiply). */
-  html.dawn #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(120,74,34,.05) 46%,
-      rgba(92,58,28,.13) 50%,rgba(120,74,34,.05) 54%,transparent 60%);
-      mix-blend-mode:multiply}
-  html.dawn #sweepB{background:linear-gradient(78deg,transparent 44%,rgba(140,120,96,.045) 48%,
-      rgba(104,90,72,.11) 50%,rgba(140,120,96,.045) 52%,transparent 56%);
-      mix-blend-mode:multiply}
-  html.dawn #sweepC{background:linear-gradient(128deg,transparent 46%,rgba(112,80,44,.04) 48%,
-      rgba(88,62,34,.10) 50%,rgba(112,80,44,.04) 52%,transparent 54%);
-      mix-blend-mode:multiply}
-  /* blend-independent travelling band — works on ink AND paper */
-  #band{position:absolute;left:-120%;top:-50%;width:340%;height:200%;z-index:46;
-    pointer-events:none;opacity:0;will-change:transform;
-    background:linear-gradient(96deg,transparent 43%,rgba(255,255,255,.14) 48%,
-      rgba(255,255,255,.30) 50%,rgba(255,255,255,.14) 52%,transparent 57%)}
-  html.dawn #band{background:linear-gradient(96deg,transparent 43%,rgba(60,44,26,.05) 48%,
-      rgba(48,34,20,.13) 50%,rgba(60,44,26,.05) 52%,transparent 57%)}
-  #vig{position:absolute;inset:0;z-index:49;pointer-events:none;
-    background:radial-gradient(114% 80% at 46% 42%, transparent 56%, rgba(0,0,0,.50) 100%)}
-  html.dawn #vig{background:radial-gradient(114% 80% at 46% 42%, transparent 62%, rgba(21,22,26,.10) 100%)}
+/* ---------- panel content ---------- */
+#pC{position:absolute;inset:0;z-index:22;padding:64px 68px 56px}
+#pHead{display:flex;flex-direction:column;align-items:center;gap:9px}
+#wmLetters{display:flex;justify-content:center}
+#wmLetters span{font-weight:700;font-size:74px;line-height:1;color:var(--text);
+  letter-spacing:-.028em;display:inline-block}
+#pSub{font-weight:400;font-size:23px;line-height:1.3;color:var(--text-2);
+  letter-spacing:.004em}
+
+#rows{margin-top:46px;display:flex;flex-direction:column;gap:12px}
+.row{position:relative;display:flex;align-items:center;gap:26px;
+  height:112px;padding:0 30px;border-radius:26px;
+  background:linear-gradient(158deg,rgba(255,255,255,.115),rgba(255,255,255,.082));
+  border:1px solid rgba(var(--edge),.055);
+  box-shadow:0 -1px 0 rgba(var(--edge),.14) inset,
+             0 1px 0 rgba(var(--edge),.03) inset,
+             0 14px 26px -12px rgba(3,5,11,.52);
+  overflow:hidden;
+}
+.row .ic{width:52px;height:52px;border-radius:14px;flex:0 0 auto;
+  background:linear-gradient(158deg,rgba(233,239,250,.20),rgba(233,239,250,.10));
+  border:1px solid rgba(var(--edge),.10);
+  box-shadow:0 -1px 0 rgba(var(--edge),.18) inset;
+  display:flex;align-items:center;justify-content:center}
+.row .ic i{display:block;width:22px;height:22px;border-radius:6px;
+  background:linear-gradient(150deg,rgba(233,239,250,.85),rgba(183,199,222,.45))}
+.row .nm{font-weight:600;font-size:31px;color:var(--text);letter-spacing:-.011em;
+  flex:1 1 auto}
+.row .ds{font-weight:400;font-size:22px;color:var(--text-2);letter-spacing:0;
+  flex:0 0 auto}
+.row .tm{font-weight:500;font-size:22px;color:var(--text-3);letter-spacing:.01em;
+  flex:0 0 auto;min-width:96px;text-align:right}
+.row.hot{background:linear-gradient(158deg,rgba(255,255,255,.155),rgba(255,255,255,.105))}
+
+#hair{margin-top:40px;display:flex;align-items:center;gap:20px;
+  padding:0 8px;font-weight:400;font-size:21px;color:var(--text-3);
+  letter-spacing:.01em}
+#hair .ln{flex:1 1 auto;height:1px;background:rgba(var(--edge),.10)}
+#hair .dot{width:7px;height:7px;border-radius:50%;background:rgba(var(--edge),.34)}
+
+/* ============================================================
+   CURSOR — an emissive object, the ONE thing allowed to break the
+   single-source light rule. Justified, as in the reference.
+   ============================================================ */
+#cur{position:absolute;z-index:30;width:58px;height:58px;left:0;top:0;
+  opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 0 14px rgba(195,216,250,.55))
+         drop-shadow(0 0 34px rgba(140,175,230,.30))}
+#cur path{fill:#C3D8FA;stroke:#EAF2FF;stroke-width:1.4}
+
+/* ============================================================
+   TYPE — the film's own voice, OUTSIDE the panel, lower third.
+   Sentence case, 400-600, tight tracking on display sizes.
+   ============================================================ */
+#type{position:absolute;inset:0;z-index:34;pointer-events:none}
+.tt{position:absolute;color:var(--text);will-change:transform,opacity}
+
+#t1{left:88px;top:250px;font-size:96px;font-weight:600;letter-spacing:-.032em;
+  line-height:.98}
+#t2{left:88px;top:1176px;font-size:78px;font-weight:600;letter-spacing:-.030em;
+  line-height:1.02}
+#t3{left:88px;top:1400px;font-size:25px;font-weight:400;color:var(--text-2);
+  letter-spacing:.005em;line-height:1.34;max-width:840px}
+#t4{left:88px;top:1610px;font-size:21px;font-weight:500;color:var(--text-3);
+  letter-spacing:.012em}
+
+/* ============================================================
+   TRANSITION MATERIAL — photometric, not geometric.
+   defocus -> directional smear -> exposure collapse -> black.
+   ============================================================ */
+#smear{position:absolute;inset:0;z-index:36;pointer-events:none;opacity:0;
+  backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
+  will-change:opacity,backdrop-filter}
+#flash{position:absolute;inset:0;z-index:37;pointer-events:none;opacity:0;
+  background:radial-gradient(90% 60% at 42% 44%,
+    rgba(221,231,245,.92) 0%, rgba(183,199,222,.46) 34%, rgba(10,16,30,0) 72%);
+  will-change:opacity,transform}
+#blackout{position:absolute;inset:0;z-index:38;pointer-events:none;
+  background:#05070D;opacity:0}
+
+/* ============================================================
+   GRAIN — global, post-blur, single size, never scaled.
+   ============================================================ */
+#grain{position:absolute;inset:-40px;z-index:50;pointer-events:none;
+  opacity:.30;mix-blend-mode:overlay}
+#grain::before{content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='224' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='224' height='160' filter='url(%23n)' opacity='.62'/></svg>");
+  background-size:224px 160px}
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="atmos"></div>
-
-  <div id="world">
-    <div id="grid"></div>
-    <div id="void"></div>
-    <div id="field"><svg id="fieldSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
-    <div id="trail"><svg id="trailSvg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg></div>
-    <div id="bloom"></div>
-    <div id="halo"></div>
-    <div id="core"></div>
+  <div id="sky"></div>
+  <div id="silk">
+    <div class="silk-band s1"></div>
+    <div class="silk-band s2"></div>
+    <div class="silk-band s3"></div>
   </div>
+  <div class="trou tr1"></div>
+  <div class="trou tr2"></div>
+  <div class="trou tr3"></div>
+  <svg id="stars" viewBox="0 0 1080 700" preserveAspectRatio="none"></svg>
 
-  <div id="type">
-    <div class="cap"  id="c0" style="top:252px">a study in intervals</div>
-
-    <div class="head" id="h1" style="top:352px">Everything sits<br>on a grid</div>
-
-    <div class="head" id="h2" style="top:1244px">One thing<br><em>leaves</em></div>
-
-    <div class="head" id="h3" style="top:300px">The grid bends<br>around it</div>
-
-    <div class="head" id="h4" style="top:308px">Nothing<br>to measure</div>
-
-    <div class="head" id="h5" style="top:1404px">Measure the<br><em>deviation</em></div>
-
-    <div class="head" id="h6" style="top:300px">That gap is<br>the design</div>
-
-    <div id="readout">00.0</div>
-    <div id="roCap">px from the grid line</div>
-
-    <div id="wordmark">
-      <span class="wm" id="wmText">Measure</span>
-      <div id="rule"></div>
-      <div class="cap" id="wmSub" style="position:relative;left:0;top:0;margin-top:40px">a study in intervals</div>
+  <div id="panel">
+    <div id="pC">
+      <div id="pHead">
+        <div id="wmLetters"></div>
+        <div id="pSub">screen time, made legible</div>
+      </div>
+      <div id="rows"></div>
+      <div id="hair"><span class="dot"></span><span class="ln"></span><span id="hairT">tracked across 9 sessions</span></div>
     </div>
   </div>
 
-  <div id="flood"></div>
-  <div id="flare"></div>
-  <div id="sweepA"></div>
-  <div id="sweepB"></div>
-  <div id="sweepC"></div>
-  <div id="band"></div>
-  <div id="vig"></div>
-  <svg id="grainSvg" width="0" height="0" style="position:absolute">
-    <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <svg id="cur" viewBox="0 0 24 24">
+    <path d="M4 2 L4 19.2 L8.9 14.6 L12.2 21.6 L15.2 20.2 L11.9 13.4 L18.4 13.1 Z"/>
   </svg>
-  <div id="grain"><svg width="1160" height="2000" viewBox="0 0 1160 2000" preserveAspectRatio="none"><rect width="1160" height="2000" filter="url(#grainF)"/></svg></div>
+
+  <div id="type">
+    <div class="tt" id="t1">Every screen<br>leaves a trace.</div>
+    <div class="tt" id="t2">Then you<br>measure it.</div>
+    <div class="tt" id="t3">Nine sessions across four apps. Twenty-six hours. One number that finally means something.</div>
+    <div class="tt" id="t4">MEASURE — 2026</div>
+  </div>
+
+  <div id="smear"></div>
+  <div id="flash"></div>
+  <div id="blackout"></div>
+  <div id="vig"></div>
+  <div id="vig2"></div>
+  <div id="grain"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
-/* ---------- deterministic pseudo-random ---------- */
-let SEED = 20261207;
-function rnd(){ SEED = (SEED*1664525 + 1013904223) & 0x7fffffff; return SEED/0x7fffffff; }
-
-/* ---------- geometry ---------- */
-const W=1080, H=1920, M=96;
-const COLS=12, COLW=(W-M*2)/COLS;
-const ROWS=16, ROWH=(H-M*2)/ROWS;
-const CELL_COL=4, CELL_ROW=7;
-const HOME_X = M + CELL_COL*COLW;
-const HOME_Y = M + CELL_ROW*ROWH;
-
-const svgns='http://www.w3.org/2000/svg';
-
-/* ---------- build the light grid ---------- */
-const gridEl=document.getElementById('grid');
-const gsvg=document.createElementNS(svgns,'svg');
-gsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-gsvg.setAttribute('preserveAspectRatio','none');
-gridEl.appendChild(gsvg);
-
-function line(x1,y1,x2,y2,cls){
-  const l=document.createElementNS(svgns,'line');
-  l.setAttribute('x1',x1);l.setAttribute('y1',y1);
-  l.setAttribute('x2',x2);l.setAttribute('y2',y2);
-  l.setAttribute('class',cls||'hair');
-  return l;
-}
-const colEls=[];
-for(let c=0;c<=COLS;c++){
-  const x=M+c*COLW;
-  const wrap=document.createElement('div');
-  wrap.className='col';
-  wrap.style.left=(x-1)+'px';
-  wrap.style.width='2px';
-  const s=document.createElementNS(svgns,'svg');
-  s.setAttribute('viewBox',`0 0 2 ${H}`);
-  s.setAttribute('preserveAspectRatio','none');
-  s.style.width='2px'; s.style.height='100%'; s.style.position='absolute';
-  s.appendChild(line(1,M,1,H-M, c%3===0?'hair strong':'hair'));
-  wrap.appendChild(s); gridEl.appendChild(wrap); colEls.push(wrap);
-}
-for(let r=0;r<=ROWS;r++){
-  const y=M+r*ROWH;
-  gsvg.appendChild(line(M,y,W-M,y, r%4===0?'hair strong':'hair'));
-}
-
-/* every hairline needs a dash length before strokeDashoffset can draw it on */
-gsvg.querySelectorAll('.hair').forEach(el=>{
-  const x1=+el.getAttribute('x1'),y1=+el.getAttribute('y1');
-  const x2=+el.getAttribute('x2'),y2=+el.getAttribute('y2');
-  let len=Math.hypot(x2-x1,y2-y1);
-  if(!len||!isFinite(len)) len=2000;
-  el.style.strokeDasharray=len+' '+len;
-  el.style.strokeDashoffset=len;
-});
-colEls.forEach(w=>{
-  const el=w.querySelector('.hair');
-  if(el) el.style.strokeDasharray='1920 1920', el.style.strokeDashoffset='1920';
-});
-
-/* ---------- filament: the escape route ---------- */
-const trailSvg=document.getElementById('trailSvg');
-const tpath=document.createElementNS(svgns,'path');
-tpath.setAttribute('fill','none');
-tpath.setAttribute('stroke','url(#filGrad)');
-tpath.setAttribute('stroke-width','2.6');
-tpath.setAttribute('stroke-linecap','round');
-tpath.setAttribute('opacity','.92');
-const TR=`M ${HOME_X} ${HOME_Y}
-   C ${HOME_X+52} ${HOME_Y-268}, ${HOME_X+250} ${HOME_Y-392}, ${HOME_X+318} ${HOME_Y-536}
-   C ${HOME_X+372} ${HOME_Y-648}, ${HOME_X-96} ${HOME_Y-682}, ${HOME_X-186} ${HOME_Y-486}
-   C ${HOME_X-262} ${HOME_Y-318}, ${HOME_X-56} ${HOME_Y-152}, ${HOME_X-18} ${HOME_Y-246}`;
-tpath.setAttribute('d',TR);
-tpath.style.strokeDasharray='2600 2600';
-tpath.style.strokeDashoffset='2600';
-trailSvg.appendChild(tpath);
-
-const defs=document.createElementNS(svgns,'defs');
-const lg=document.createElementNS(svgns,'linearGradient');
-lg.setAttribute('id','filGrad');
-lg.setAttribute('x1','0');lg.setAttribute('y1','1');lg.setAttribute('x2','1');lg.setAttribute('y2','0');
-[['0%','rgba(255,217,160,.18)'],['38%','rgba(255,217,160,.72)'],['78%','rgba(255,248,236,.98)'],['100%','rgba(255,255,255,1)']]
-  .forEach(([o,c])=>{ const s=document.createElementNS(svgns,'stop');
-    s.setAttribute('offset',o); s.setAttribute('stop-color',c); lg.appendChild(s); });
-defs.appendChild(lg); trailSvg.appendChild(defs);
-
-/* ---------- the escalation field ---------- */
-const fieldSvg=document.getElementById('fieldSvg');
-const filPaths=[];
-const FIL_N=30;
-for(let i=0;i<FIL_N;i++){
-  const y0=270+i*(1380/FIL_N);
-  const amp=70+rnd()*190;
-  const d=`M -180 ${y0} C 130 ${y0-amp} 360 ${y0+amp*0.92} 590 ${y0-amp*0.42}
-           S 950 ${y0+amp*1.1} 1260 ${y0-amp*0.52}`;
-  const p=document.createElementNS(svgns,'path');
-  p.setAttribute('d',d);
-  p.setAttribute('fill','none');
-  const hero = i%6===0;
-  p.setAttribute('stroke', hero ? 'rgba(255,248,236,.86)' : 'rgba(255,217,160,.22)');
-  p.setAttribute('stroke-width', hero ? '1.9' : '1.0');
-  p.setAttribute('opacity','0');
-  fieldSvg.appendChild(p);
-  filPaths.push({el:p, hero, amp, y0});
-}
-
-/* ---------- caliper of light ---------- */
-const calSvg=document.createElementNS(svgns,'svg');
-calSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-calSvg.setAttribute('preserveAspectRatio','none');
-calSvg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0';
-document.getElementById('world').appendChild(calSvg);
-const iy=1188;
-calSvg.appendChild(line(M,iy,W-M,iy,'hair strong'));
-calSvg.appendChild(line(M,iy-140,M,iy+140,'hair strong'));
-calSvg.appendChild(line(W-M,iy-140,W-M,iy+140,'hair strong'));
-const ticks=[];
-for(let i=0;i<=48;i++){
-  const x=M+i*((W-M*2)/48);
-  const big=i%6===0;
-  const t=line(x,iy,x,iy+(big?48:22),'hair');
-  if(big) t.setAttribute('stroke-width','1.4');
-  calSvg.appendChild(t); ticks.push(t);
-}
-const brack=document.createElementNS(svgns,'path');
-brack.setAttribute('fill','none');
-brack.setAttribute('stroke','var(--accent)');
-brack.setAttribute('stroke-width','2.2');
-brack.setAttribute('d',`M ${M+120} ${iy-158} L ${M+120} ${iy-196} L ${M+470} ${iy-196} L ${M+470} ${iy-158}`);
-brack.setAttribute('opacity','0');
-calSvg.appendChild(brack);
-const peak=document.createElementNS(svgns,'circle');
-peak.setAttribute('r','9'); peak.setAttribute('fill','#FFFFFF'); peak.setAttribute('opacity','0');
-peak.setAttribute('cx',M+470); peak.setAttribute('cy',iy-196);
-calSvg.appendChild(peak);
+const DUR = 34.0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- wordmark letters ---------- */
-const wmText=document.getElementById('wmText');
-wmText.innerHTML='Measure'.split('').map(ch=>`<span>${ch}</span>`).join('');
-const wmLetters=Array.from(wmText.querySelectorAll('span'));
-
-/* ---------- initial state ---------- */
-const CENTER={x:HOME_X, y:HOME_Y};
-gsap.set('#core, #halo, #bloom', {x:CENTER.x, y:CENTER.y, opacity:0});
-gsap.set('#void', {x:HOME_X-52, y:HOME_Y-52, opacity:0});
-gsap.set(wmLetters,{yPercent:120, opacity:0});
-gsap.set('#field',{opacity:0});
-gsap.set('#flood',{opacity:0});
-gsap.set('#flare',{opacity:0});
-
-/* ================= TIMELINE ================= */
-const tl = gsap.timeline({paused:true, defaults:{ease:'power3.out'}});
-const DUR = 34.0;
-
-/* ---- B1  0.0–3.2  the grid exists, light arrives ---- */
-tl.to(colEls,{opacity:1,duration:0.01,stagger:{each:0.007}},0)
-  .to('#grid .hair',{strokeDashoffset:0,duration:1.05,ease:'power2.out',stagger:{each:0.003}},0)
-  .to('#c0',{opacity:1,duration:0.5},0.55)
-  .to('#h1',{opacity:1,duration:0.72},0.62)
-  /* light does not fade up — it condenses, then blooms */
-  .fromTo('#core',{scale:.10,opacity:0},{scale:1,opacity:1,duration:1.25,ease:'power2.out'},0.95)
-  .fromTo('#halo',{scale:.14,opacity:0},{scale:1,opacity:1,duration:1.6,ease:'power2.out'},1.05)
-  .fromTo('#bloom',{scale:.18,opacity:0},{scale:1,opacity:1,duration:2.0,ease:'power2.out'},1.2)
-  /* type keeps settling — never a held slide */
-  .fromTo('#h1',{scale:1.0,y:0},{scale:1.055,y:-46,duration:3.0,ease:'none'},0.7)
-  .fromTo('#c0',{y:0},{y:-26,duration:2.8,ease:'none'},0.6);
-
-/* ---- B2  3.2–6.8  one thing leaves ---- */
-tl.to('#h1',{opacity:0,y:-30,duration:0.46,ease:'power2.in'},3.16)
-  .to('#c0',{opacity:0,duration:0.34},3.16)
-  /* the light lifts, and drags a filament out of itself */
-  .to(['#core','#halo'],{y:'-=262',x:'+=74',duration:1.15,ease:'power2.out'},3.42)
-  .fromTo('#bloom',{scale:1},{scale:1.28,opacity:.72,duration:1.15,ease:'power2.out'},3.42)
-  .to(tpath,{strokeDashoffset:0,duration:2.0,ease:'none'},4.2)
-  .fromTo('#void',{opacity:0,scale:.80},{opacity:1,scale:1,duration:.7,ease:'power3.out'},4.0)
-  .to('#h2',{opacity:1,duration:.62},4.2)
-  .fromTo('#h2',{scale:1.0,y:0},{scale:1.06,y:-44,duration:2.4,ease:'none'},4.26)
-  .to(['#core','#halo'],{y:'-=196',x:'+=252',duration:1.9,ease:'power1.inOut'},5.05);
-
-/* ---- B3  6.8–10.8  the grid bends around it ---- */
-tl.to('#h2',{opacity:0,y:-24,duration:.42,ease:'power2.in'},6.78)
-  .to('#h3',{opacity:1,duration:.6},7.34)
-  .fromTo('#h3',{scale:1.0,y:0},{scale:1.058,y:-40,duration:3.4,ease:'none'},7.4)
-  /* the headline leans with the grid it describes */
-  .fromTo('#h3',{rotate:0,x:0},{rotate:-1.2,x:-16,duration:1.5,ease:'power2.inOut'},7.4)
-  .fromTo('#h3',{rotate:-1.2,x:-16},{rotate:0,x:0,duration:2.1,ease:'power2.inOut'},8.9)
-  /* columns are pulled toward the light, with a real falloff */
-  .to(colEls,{
-      skewY:(i)=>(i-6)*2.1,
-      scaleY:1.075,
-      x:(i)=>{const d=Math.abs(i-6);return Math.sign(i-6||1)*(28*Math.exp(-d*d/16));},
-      duration:1.7,ease:'power2.inOut',stagger:{each:.032,from:'center'}
-    },7.0)
-  /* the grid BRIGHTENS along the bend — light follows the geometry */
-  .to('#grid svg',{opacity:.95,duration:1.7,ease:'power2.inOut'},7.0)
-  .to(tpath,{strokeDashoffset:-300,duration:1.9,ease:'power1.inOut'},7.1)
-  .to(['#core','#halo'],{y:'-=118',x:'-=312',duration:2.0,ease:'power1.inOut'},7.1);
-
-/* ---- B4  10.8–15.2  escalation: the light multiplies ---- */
-tl.to('#h3',{opacity:0,y:-26,duration:.42,ease:'power2.in'},10.72)
-  .fromTo('#h4',{opacity:0,y:46},{opacity:1,y:0,duration:.84,ease:'power3.out'},11.10)
-  .fromTo('#h4',{scale:1.0,y:0},{scale:1.062,y:-48,duration:3.4,ease:'none'},11.2)
-  .to('#void',{opacity:0,scale:1.18,duration:.6,ease:'power2.in'},10.66)
-  .to('#h4',{opacity:0,y:-28,duration:.46,ease:'power2.in'},14.98)
-  .to(colEls,{skewY:0,scaleY:1,x:0,duration:1.2,ease:'power2.inOut',stagger:{each:.018,from:'edges'}},10.7)
-  .to('#grid svg',{opacity:.46,duration:1.2,ease:'power2.inOut'},10.8)
-  .to(['#core','#halo'],{opacity:0,duration:.55},11.0)
-  .to('#trail',{opacity:0,duration:.6},10.8)
-  .to('#bloom',{scale:1.9,opacity:.42,duration:2.2,ease:'power2.out'},10.9)
-  .to('#field',{opacity:1,duration:.6},11.0)
-  .fromTo(filPaths.map(f=>f.el),{opacity:0},{opacity:(i)=>0,duration:.01},11.0);
-/* each filament arrives and keeps travelling the whole escalation */
-filPaths.forEach((f,i)=>{
-  tl.to(f.el,{opacity:(i)=> f.hero?0.86:0.22, duration:.52,ease:'power2.out'}, 11.0+(i%11)*.055)
-    .fromTo(f.el,{strokeDasharray:2600,strokeDashoffset:2600},{strokeDashoffset:0,duration:1.5,ease:'power1.out'}, 11.0+(i%11)*.055)
-    .to(f.el,{y:(i%2?-1:1)*(64+rnd()*74),duration:4.2,ease:'none'},11.1+(i%7)*.05);
+const WM = 'MEASURE';
+const wmLetters = document.getElementById('wmLetters');
+WM.split('').forEach(ch=>{
+  const s=document.createElement('span'); s.textContent=ch; wmLetters.appendChild(s);
 });
-tl.to(fieldSvg,{rotate:2.0,duration:4.4,ease:'none',transformOrigin:'50% 50%'},11.0)
-  .to('#bloom',{scale:2.3,opacity:.30,duration:2.0,ease:'none'},13.1);
 
-/* ---- B5  15.2–19.6  daylight floods the frame ---- */
-tl.to('#h4',{opacity:0,duration:.2},15.0)
-  .set('#flare',{opacity:1},15.15)
-  .fromTo('#flare',{scale:.06,opacity:0},{scale:1,opacity:1,duration:.72,ease:'power2.in'},15.15)
-  .fromTo('#flood',{scale:.04,opacity:0},{scale:1,opacity:1,duration:.78,ease:'power2.in'},15.22)
-  .call(()=>document.documentElement.classList.add('dawn'),[],15.72)
-  .to('#flare',{opacity:0,duration:.55,ease:'power2.out'},15.78)
-  .to('#field',{opacity:.30,duration:.9,ease:'power2.inOut'},15.8)
-  .fromTo('#h5',{opacity:0,y:52},{opacity:1,y:0,duration:.84,ease:'power3.out'},16.05)
-  .fromTo('#h5',{scale:1.0,y:0},{scale:1.075,y:-54,duration:5.4,ease:'none'},16.12)
-  .to('#field',{opacity:0,duration:.95,ease:'power2.inOut'},17.0)
-  .to(calSvg,{opacity:1,duration:.55},17.18)
-  .fromTo(ticks,{opacity:0,y:-12},{opacity:1,y:0,duration:.44,ease:'power2.out',stagger:{each:.010,from:'edges'}},17.22)
-  .fromTo(brack,{opacity:0,scaleY:.35},{opacity:1,scaleY:1,duration:.6,ease:'power2.out',transformOrigin:'50% 100%'},17.72)
-  .fromTo(peak,{opacity:0,scale:.2},{opacity:1,scale:1,duration:.46,ease:'back.out(2.4)'},18.06)
-  .to('#readout',{opacity:1,duration:.38},18.18)
-  .to('#roCap',{opacity:1,duration:.44},18.46);
-const ro=document.getElementById('readout');
-const cnt={v:0};
-tl.to(cnt,{v:47.3,duration:1.6,ease:'power2.out',onUpdate(){ro.textContent=cnt.v.toFixed(1);}},18.18);
+/* ---------- rows ---------- */
+const ROWS = [
+  ['Chrome','browsing','3 hr'],
+  ['Spotify','listening','2 hr'],
+  ['After Effects','animating','10 hr'],
+  ['Instagram','scrolling','9 hr'],
+];
+const rowsEl = document.getElementById('rows');
+ROWS.forEach((r,i)=>{
+  const d=document.createElement('div');
+  d.className='row'+(i===2?' hot':'');
+  d.innerHTML=`<div class="ic"><i></i></div>
+    <div class="nm">${r[0]}</div>
+    <div class="ds">${r[1]}</div>
+    <div class="tm">${r[2]}</div>`;
+  rowsEl.appendChild(d);
+});
 
-/* ---- B6  19.6–24.4  the gap is measured ---- */
-tl.to('#h5',{opacity:0,y:-26,duration:.44,ease:'power2.in'},19.42)
-  .fromTo('#h6',{opacity:0,y:42},{opacity:1,y:0,duration:.78,ease:'power3.out'},20.10)
-  .fromTo('#h6',{scale:1.0,y:0},{scale:1.078,y:-56,duration:4.2,ease:'none'},20.16)
-  .to(peak,{scale:1.5,duration:.36,ease:'power2.out'},20.86)
-  .to(peak,{scale:1,duration:.5,ease:'power2.inOut'},21.22)
-  .to('#readout',{scale:1.09,duration:.5,ease:'power2.out',transformOrigin:'0% 100%'},20.86)
-  .to('#readout',{scale:1,duration:.5,ease:'power2.inOut',transformOrigin:'0% 100%'},21.36)
-  .to(calSvg,{y:-30,duration:3.4,ease:'none'},20.2)
-  /* the whole instrument slides through frame — it is measuring, not sitting */
-  .fromTo(calSvg,{x:0},{x:-88,duration:4.6,ease:'none'},17.2)
-  .fromTo(brack,{x:0},{x:132,duration:2.4,ease:'none'},18.0)
-  .fromTo(peak,{x:0},{x:132,duration:2.4,ease:'none'},18.0)
-  .fromTo('#readout',{y:0},{y:-22,duration:3.0,ease:'none'},18.2);
-
-/* ---- B7  24.4–29.2  the wordmark lands ---- */
-tl.to('#h6',{opacity:0,y:-24,duration:.42,ease:'power2.in'},24.2)
-  .to('#readout',{opacity:0,duration:.44},24.12)
-  .to('#roCap',{opacity:0,duration:.44},24.12)
-  .to(calSvg,{opacity:0,duration:.55},24.2)
-  .to('#wordmark',{opacity:1,duration:.01},24.8)
-  .to(wmLetters,{yPercent:0,opacity:1,duration:1.2,ease:'power3.out',stagger:{each:.05}},24.88)
-  .to('#rule',{scaleX:1,duration:.95,ease:'power2.inOut'},25.6)
-  .to('#wmSub',{opacity:1,duration:.5},26.1)
-  /* the card keeps measuring itself — scanline + optical creep + letter ripple */
-  .fromTo('#rule',{x:0,scaleX:1},{x:96,scaleX:.72,duration:4.4,ease:'none'},26.2)
-  .fromTo('#wmText',{scale:1.0,x:0},{scale:1.085,x:-26,duration:4.6,ease:'none'},25.3)
-  /* a real travelling wave: each letter lifts 26px, staggered, twice */
-  .to(wmLetters,{y:-26,duration:.62,ease:'sine.inOut',stagger:{each:.155,repeat:1,yoyo:true}},26.6)
-  .fromTo('#wmSub',{y:'+=30',opacity:.35},{y:'-=18',opacity:1,duration:3.0,ease:'none'},26.0)
-  .fromTo('#wordmark',{x:0},{x:-34,duration:4.4,ease:'none'},25.4);
-
-/* ---- B8  29.2–34.0  the light goes home — loop closure ---- */
-tl.to(['#core','#halo'],{opacity:1,duration:.01},29.2)
-  .set(['#core','#halo'],{x:HOME_X,y:HOME_Y,scale:1},29.2)
-  .fromTo('#core',{opacity:0,y:HOME_Y-200},{opacity:1,y:HOME_Y,duration:.95,ease:'power3.out'},29.4)
-  .fromTo('#halo',{opacity:0,y:HOME_Y-230,scale:.6},{opacity:.9,y:HOME_Y,scale:1,duration:1.05,ease:'power3.out'},29.45)
-  .fromTo('#bloom',{opacity:0,scale:.5},{opacity:.7,scale:1,duration:1.25,ease:'power2.out'},29.5)
-  .to('#wordmark',{y:-16,duration:3.4,ease:'none'},29.6)
-  .to('#core',{scale:1.16,duration:1.1,ease:'sine.inOut',yoyo:true,repeat:3},30.9);
-
-/* ================= THE SWEEPS — nothing is ever still =================
-   A 3s scale tween of 1.0→1.032 on 132px type is 0.03px/frame: under the
-   perception threshold. That is why "internal life" still measured dead.
-   Real motion means displacement big enough to change pixels every frame. */
-/* NOTE: infinite repeats live in liveAt(t), not in the timeline.
-   A repeat:-1 tween makes tl.duration Infinity and breaks seek(). */
-
-/* ================= LIVING WORLD — driven from t =================
-   Slow linear drift measures 0.04px/frame: dead air no matter how alive it
-   feels in preview. Real life = cyclic motion the frame can register.
-   These are computed from t in liveAt(), so they are deterministic per frame
-   and cannot disturb the timeline's duration. */
-
-/* grain must move every frame: a single DUR-long tween is 0.27px/frame
-   (sub-pixel, invisible). Step it 7px at 15Hz from t — visible AND reproducible. */
-const GRAIN_STEP=7, GR_X=224, GR_Y=160;
-function grainAt(t){
-  const g=document.getElementById('grain'); if(!g) return;
-  const acc=Math.floor(t*15)*GRAIN_STEP;
-  g.style.transform=`translate(${-(acc%GR_X)}px, ${-((acc*0.61)%GR_Y)}px)`;
+/* ---------- stars: 1-2px, upper third, thinning toward panel ---------- */
+const stEl = document.getElementById('stars');
+const NS = 46;
+let seed = 1337;
+const rnd = () => (seed = (seed*1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+for (let i=0;i<NS;i++){
+  const x = rnd()*1080;
+  const yRaw = rnd();
+  const y = yRaw*yRaw*700;
+  const r = 0.7 + rnd()*1.4;
+  const o = 0.18 + rnd()*0.55;
+  const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx', x.toFixed(1));
+  c.setAttribute('cy', y.toFixed(1));
+  c.setAttribute('r', r.toFixed(2));
+  c.setAttribute('fill', `rgba(221,231,245,${o.toFixed(2)})`);
+  stEl.appendChild(c);
 }
 
-/* ---------- LIVE layer: cyclic motion, computed from t ----------
-   Periods of 1.2–3.1s put ~1–6px of travel into every single frame.
-   A 34s linear tween gives 0.04px/frame and measures as dead. */
-const sA=document.getElementById('sweepA'), sB=document.getElementById('sweepB'),
-      sC=document.getElementById('sweepC');
-const gridEl2=document.getElementById('grid'), atmosEl=document.getElementById('atmos'),
-      bloomEl=document.getElementById('bloom'), haloEl=document.getElementById('halo'),
-      coreEl=document.getElementById('core'), bandEl=document.getElementById('band');
+/* ============================================================
+   THE TIMELINE — 8 beats with holds, not one continuous drift.
+   Reference rhythm: burst 0.03-0.17s, hold 1.4-2.6s, repeat.
+   ============================================================ */
+const tl = gsap.timeline({paused:true});
+
+gsap.set('#panel',{opacity:0,scale:.955,y:44});
+gsap.set('#cur',{opacity:0});
+gsap.set('#blackout',{opacity:1});
+gsap.set('#t1, #t2, #t3, #t4',{opacity:0});
+
+/* ---- B1  0.0-3.2  light arrives on the silk; the panel is born ---- */
+tl.to('#blackout',{opacity:0,duration:.85,ease:'power2.out'},0)
+  .to('#panel',{opacity:1,scale:1,y:0,duration:1.15,ease:'power3.out'},0.55)
+  .from('#wmLetters span',{opacity:0,y:16,filter:'blur(10px)',duration:.5,
+      stagger:.045,ease:'power2.out'},1.55)
+  .from('#pSub',{opacity:0,duration:.45,ease:'power1.out'},1.95)
+  .from('#rows .row',{opacity:0,y:22,duration:.5,stagger:.085,ease:'power3.out'},2.15)
+  .from('#hair',{opacity:0,duration:.4,ease:'power1.out'},2.6);
+
+/* ---- B2  4.75-6.9  the cursor enters, eased, and never clicks ---- */
+tl.fromTo('#cur',{opacity:0,x:906,y:1188,scale:.9},
+      {opacity:1,x:742,y:1252,scale:1,duration:1.05,ease:'power2.out'},4.75)
+  .to('#cur',{x:700,y:1290,duration:1.1,ease:'power1.inOut'},5.8)
+  .to('#rows .row:nth-child(4)',{scale:1.012,duration:.4,ease:'power2.out'},5.85);
+
+/* ---- B3  8.3-8.9  THE SMEAR — first real burst, photometric ---- */
+tl.to('#panel',{scale:1.045,duration:.34,ease:'power2.in'},8.34)
+  .to('#smear',{opacity:1,duration:.16,ease:'power2.in'},8.42)
+  .to('#smear',{backdropFilter:'blur(26px)',webkitBackdropFilter:'blur(26px)',
+       duration:.26,ease:'power2.in'},8.46)
+  .to('#flash',{opacity:.85,duration:.10,ease:'power2.in'},8.56)
+  .to('#panel',{opacity:0,duration:.14,ease:'power2.in'},8.58)
+  .to('#type',{opacity:0,duration:.12},8.58)
+  .to('#flash',{opacity:0,duration:.34,ease:'power2.out'},8.66)
+  .to('#smear',{opacity:0,duration:.20},8.70)
+  .to('#cur',{opacity:0,duration:.12},8.60)
+  .set('#type',{opacity:1},8.86);
+
+/* ---- B4  9.05-13.6  type alone on the emptied field ---- */
+tl.fromTo('#t3',{opacity:0,y:26,filter:'blur(6px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.62,ease:'power3.out'},9.05)
+  .fromTo('#t4',{opacity:0},{opacity:1,duration:.5,ease:'power1.out'},9.55);
+
+/* ---- B5  13.7-17.9  second burst: come back through light ---- */
+tl.fromTo('#flash',{opacity:0,scale:.9},
+      {opacity:.62,scale:1.10,duration:.30,ease:'power2.out'},13.70)
+  .to('#flash',{opacity:0,duration:.55,ease:'power2.inOut'},14.00)
+  .to('#t3, #t4',{opacity:0,duration:.32,ease:'power1.in'},13.98)
+  .set('#panel',{opacity:1},14.10)
+  .fromTo('#panel',{scale:1.055,y:-30},{scale:1,y:0,duration:.78,ease:'power3.out'},14.12)
+  .from('#rows .row',{opacity:0,y:-18,duration:.42,stagger:.06,ease:'power2.out'},14.35);
+
+/* ---- B6  18.05-23.1  the measurement ---- */
+tl.fromTo('#t1',{opacity:0,y:-34,filter:'blur(12px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.72,ease:'power3.out'},18.05)
+  .to('#flash',{opacity:.55,duration:.07,ease:'power2.in'},20.90)
+  .to('#flash',{opacity:0,duration:.30,ease:'power2.out'},20.97)
+  .to('#t1',{scale:1.035,duration:.42,ease:'power2.out'},20.92);
+
+/* ---- B7  23.1-28.6  the wordmark leaves the card ---- */
+tl.to('#t1',{opacity:0,duration:.40,ease:'power1.in'},23.10)
+  .to('#panel',{opacity:0,scale:.985,duration:.44,ease:'power2.in'},23.15)
+  .to('#cur',{opacity:0,duration:.20},23.15)
+  .fromTo('#t2',{opacity:0,y:38,filter:'blur(10px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.68,ease:'power3.out'},23.62)
+  .fromTo('#flash',{opacity:0},{opacity:.34,duration:.09,ease:'power2.in'},26.30)
+  .to('#flash',{opacity:0,duration:.34,ease:'power2.out'},26.39);
+
+/* ---- B8  28.6-34.0  loop closure: back to the field it opened on ---- */
+tl.to('#t2',{opacity:0,duration:.46,ease:'power1.in'},28.60)
+  .set('#panel',{opacity:1},28.95)
+  .fromTo('#panel',{scale:.96,opacity:0},{scale:1,opacity:1,duration:.94,ease:'power3.out'},28.96)
+  .fromTo('#t1',{opacity:0,y:20,filter:'blur(8px)'},
+      {opacity:.86,y:0,filter:'blur(0px)',duration:.80,ease:'power2.out'},29.20)
+  .to('#flash',{opacity:.46,duration:.08,ease:'power2.in'},32.10)
+  .to('#flash',{opacity:0,duration:.46,ease:'power2.out'},32.19);
+
+/* ============================================================
+   LIVE LAYERS — computed from t, so every frame genuinely differs.
+   ============================================================ */
 const sin=(p,ph=0)=>Math.sin((p+ph)*Math.PI*2);
+const silkEl=document.getElementById('silk'),
+      skyEl=document.getElementById('sky'),
+      starsEl=document.getElementById('stars'),
+      grainEl=document.getElementById('grain');
+const bands=[...document.querySelectorAll('.silk-band')];
 
+const GR_STEP=7, GR_X=224, GR_Y=160;
 function liveAt(t){
-  /* three specular bands, different periods and phases — they never sync */
-  if(sA) sA.style.transform=`translate3d(${sin(t/1.2)*104}px,${sin(t/1.2+0.25)*54}px,0) rotate(${sin(t/1.2)*4}deg)`;
-  if(sB) sB.style.transform=`translate3d(${sin(t/1.4+0.5)*-96}px,${sin(t/1.4+0.31)*-44}px,0) rotate(${sin(t/1.4+0.5)*5}deg)`;
-  if(sC) sC.style.transform=`translate3d(${sin(t/1.7+0.8)*84}px,${sin(t/1.7+0.62)*60}px,0) rotate(${sin(t/1.7+0.8)*-3}deg)`;
-  /* the grid itself ripples: rotation + scale oscillate, columns skew */
-  if(gridEl2) gridEl2.style.transform=
-    `rotate(${0.35+sin(t/2.6)*0.55}deg) scale(${1.012+sin(t/3.1)*0.018})`;
-  if(atmosEl) atmosEl.style.backgroundPosition=`${(50+sin(t/2.9)*50).toFixed(1)}% ${(50+sin(t/2.9+0.4)*42).toFixed(1)}%`;
-  /* the light source breathes — this is what "light as material" means */
-  if(bloomEl) bloomEl.style.filter=`blur(${(46+sin(t/1.9)*7).toFixed(1)}px)`;
-  if(haloEl)  haloEl.style.opacity=`${(0.82+sin(t/1.5+0.3)*0.14).toFixed(3)}`;
-  if(coreEl)  coreEl.style.filter=`blur(${(5+sin(t/1.1)*2.2).toFixed(1)}px)`;
-  /* a wide band crosses the whole frame on an 8.6s cycle; opacity is modulated
-     so it never becomes a static stripe */
-  if(bandEl){
-    const ph=t/8.6;
-    bandEl.style.transform=`translate3d(${(-46+ph*96).toFixed(2)}%,${(sin(t/3.7)*9).toFixed(2)}%,0) rotate(${(sin(t/5.3)*2.5).toFixed(2)}deg)`;
-    bandEl.style.opacity=`${(0.55+sin(t/2.2)*0.45).toFixed(3)}`;
+  /* SILK: the folds drift, breathe and shift. A continuous surface can move
+     sub-pixel per frame — the eye reads the trend, not the delta. */
+  if(silkEl){
+    silkEl.style.transform =
+      `translate3d(${(sin(t/7.3)*34).toFixed(2)}px,${(sin(t/5.9)*22).toFixed(2)}px,0) `+
+      `scale(${(1.03+sin(t/8.7)*.028).toFixed(4)})`;
   }
-  /* columns are owned by the bend tween — do not touch their transform here */
+  bands.forEach((b,i)=>{
+    const p=6.1+i*1.7;
+    b.style.transform =
+      `translate3d(${(sin(t/p+i*.3)*46).toFixed(2)}px,${(sin(t/(p+2.3)+i*.5)*30).toFixed(2)}px,0) `+
+      `rotate(${(sin(t/(p+3.1))*2.1).toFixed(2)}deg)`;
+  });
+  if(skyEl){
+    skyEl.style.backgroundPosition=
+      `${(50+sin(t/11.3)*22).toFixed(1)}% ${(50+sin(t/9.1)*18).toFixed(1)}%`;
+  }
+  if(starsEl){
+    const kids=starsEl.children;
+    for(let i=0;i<kids.length;i++){
+      kids[i].setAttribute('opacity',
+        (0.45+sin(t/(3.1+i%9),i*0.17)*0.42).toFixed(3));
+    }
+  }
+  if(grainEl){
+    const acc=Math.floor(t*15)*GR_STEP;
+    grainEl.style.transform=`translate(${-(acc%GR_X)}px,${-((acc*.61)%GR_Y)}px)`;
+  }
 }
-
-/* ---------- CAMERA: one rig, always creeping ---------- */
-tl.to('#world',{scale:1.06,duration:3.2,ease:'none'},0)
-  .to('#world',{scale:1.11,duration:3.6,ease:'none'},3.2)
-  .to('#world',{scale:1.035,duration:4.0,ease:'none'},6.8)
-  .to('#world',{scale:1.155,duration:4.4,ease:'none'},10.8)
-  .to('#world',{scale:1.05,duration:4.4,ease:'none'},15.2)
-  .to('#world',{scale:1.24,x:-30,y:-96,duration:1.4,ease:'power2.inOut'},19.6)
-  .to('#world',{scale:1.31,x:-40,y:-116,duration:3.2,ease:'none'},21.0)
-  .to('#world',{scale:1.0,x:0,y:0,duration:1.3,ease:'power2.inOut'},24.4)
-  .to('#world',{scale:1.03,duration:3.6,ease:'none'},29.4)
-  .to('#world',{rotate:-0.5,duration:3.4,ease:'none'},3.4)
-  .to('#world',{rotate:0,duration:2.4,ease:'none'},9.4);
-
-tl.to({},{duration:.01},DUR-.02);
-
-/* ---------- API ---------- */
-window.__duration=DUR;
-window.seek=(t)=>{
-  const tt=Math.max(0,Math.min(t,DUR));
-  tl.pause();
-  tl.time(tt,false);
-  grainAt(tt);
+window.__duration = DUR;
+window.seek = (t)=>{
+  const tt=clamp(t,0,DUR);
+  tl.pause(); tl.time(tt,false);
   liveAt(tt);
-  if(window.gsap && gsap.ticker) gsap.ticker.tick();
 };
-
-/* ---------- preview playback only ---------- */
-const qs=new URLSearchParams(location.search);
-if(!qs.has('clean')){
-  const play=()=>{ tl.play(0); };
-  tl.eventCallback('onComplete',()=>setTimeout(()=>{ tl.pause(); tl.time(0); play(); },560));
-  play();
-}
-document.fonts.ready.then(()=>{ window.__ready=true; });
-if(document.fonts.status==='loaded') window.__ready=true;
-setTimeout(()=>{ window.__ready=true; },4000);
+window.__ready = true;
 </script>
 </body>
 </html>
