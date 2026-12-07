@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEASURE</title>
+<style>
+@font-face{
+  font-family:'Inter';
+  src:url('fonts/InterVariable.woff2') format('woff2-variations');
+  font-weight:100 900; font-style:normal; font-display:block;
+}
+
+/* ============================================================
+   PALETTE — sampled from the reference with ffmpeg, not invented.
+   Field #0A101E : R10 G16 B30, hue 222, sat .67 — a BLUE-CAST
+   charcoal, not neutral black. That cast is half the expense.
+   Silk runs 4 stops: #141E33 -> #5E7396 -> #B7C7DE -> #DDE7F5
+   One hue family 220-235. No second colour anywhere.
+   ============================================================ */
+:root{
+  --void:#05070D;
+  --field:#0A101E;
+  --field-hi:#16233F;
+  --silk-trough:#141E33;
+  --silk-mid:#5E7396;
+  --silk-crest:#B7C7DE;
+  --silk-peak:#DDE7F5;
+  --glass:#2B3852;
+  --row:#42536F;
+  --text:#FFFFFF;
+  --text-2:#96A3B8;
+  --text-3:#B4BFD0;
+  --edge:255,255,255;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--void)}
+body{font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+  background:var(--void);isolation:isolate}
+
+/* ============================================================
+   FIELD — layered gradients, no flat fill anywhere. Blue lifts at
+   the horizon (~40%) and falls to near-black at the bottom 10%.
+   ============================================================ */
+#sky{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(120% 62% at 50% 34%,
+      rgba(70,96,150,.42) 0%, rgba(34,50,84,.30) 38%, rgba(10,16,30,0) 72%),
+    linear-gradient(180deg,
+      #070B16 0%, #0A101E 26%, #16233F 40%, #0C1424 62%, #070C18 88%, #05070D 100%);
+}
+
+/* ============================================================
+   SILK — the material. A folded satin surface lit by ONE broad
+   source above-left. Light lands on a SURFACE, never a ball.
+   Crest peaks at #DDE7F5, falls fast to trough #141E33.
+   ============================================================ */
+#silk{position:absolute;inset:-14% -10%;z-index:1;opacity:.96;
+  filter:blur(26px) saturate(1.06);will-change:transform}
+
+.silk-band{position:absolute;left:-30%;width:160%;
+  background-repeat:no-repeat;mix-blend-mode:screen}
+.s1{border-radius:48% 52% 46% 54% / 62% 58% 42% 38%;
+  top:26%;height:44%;
+  background:
+    radial-gradient(58% 44% at 30% 42%, rgba(221,231,245,.62) 0%,
+      rgba(183,199,222,.34) 26%, rgba(94,115,150,.13) 52%, rgba(20,30,51,0) 78%),
+    radial-gradient(42% 36% at 62% 58%, rgba(183,199,222,.20) 0%,
+      rgba(94,115,150,.08) 40%, rgba(20,30,51,0) 74%);}
+.s2{border-radius:54% 46% 58% 42% / 44% 56% 44% 56%;
+  top:52%;height:40%;
+  background:
+    radial-gradient(46% 38% at 18% 46%, rgba(183,199,222,.24) 0%,
+      rgba(94,115,150,.10) 44%, rgba(20,30,51,0) 76%),
+    radial-gradient(50% 40% at 74% 40%, rgba(221,231,245,.14) 0%,
+      rgba(94,115,150,.06) 46%, rgba(20,30,51,0) 78%);}
+.s3{border-radius:44% 56% 50% 50% / 56% 44% 58% 42%;
+  top:70%;height:34%;
+  background:
+    radial-gradient(52% 40% at 46% 52%, rgba(94,115,150,.18) 0%,
+      rgba(20,30,51,0) 68%);}
+/* trough shadows — these make the crests read as folds rather than haze */
+.trou{position:absolute;z-index:2;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,
+    rgba(5,7,13,.85) 0%, rgba(5,7,13,.42) 44%, rgba(5,7,13,0) 76%)}
+.tr1{left:-18%;top:44%;width:78%;height:34%}
+.tr2{left:52%;top:64%;width:82%;height:38%}
+.tr3{left:24%;top:20%;width:62%;height:22%;opacity:.7}
+
+/* ============================================================
+   STARS — 1-2px, upper third, thinning toward the panel.
+   ============================================================ */
+#stars{position:absolute;inset:0 0 62% 0;z-index:2;opacity:.85}
+
+
+/* ============================================================
+   ATMOSPHERE — the living hold. The reference never freezes: light
+   keeps crossing the panel while the composition holds. These are
+   the layers that make a "hold" read as alive rather than dead.
+   Cyclic periods 1.2-2.6s so every frame genuinely differs.
+   ============================================================ */
+#atm{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.sw{position:absolute;left:-40%;width:180%;height:22%;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(102deg,
+    rgba(183,199,222,0) 0%, rgba(183,199,222,.05) 24%,
+    rgba(221,231,245,.30) 46%, rgba(221,231,245,.52) 52%,
+    rgba(183,199,222,.20) 62%, rgba(183,199,222,0) 86%);
+  filter:blur(18px)}
+#sw1{top:16%;height:26%}
+#sw2{top:44%;height:19%;opacity:.78}
+#sw3{top:68%;height:23%;opacity:.6}
+/* the cross — a full-frame band that travels, not a static stripe */
+#band{position:absolute;inset:-20% -40%;z-index:3;pointer-events:none;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(96deg,
+    rgba(94,115,150,0) 0%, rgba(183,199,222,.10) 38%,
+    rgba(221,231,245,.28) 50%, rgba(183,199,222,.10) 62%,
+    rgba(94,115,150,0) 100%);
+  filter:blur(30px)}
+/* specular rim shimmer — the panel's edge catches light unevenly */
+#rim{position:absolute;inset:0;z-index:21;pointer-events:none;border-radius:86px;
+  mix-blend-mode:screen;will-change:transform,opacity;
+  background:linear-gradient(122deg,
+    rgba(255,255,255,0) 30%, rgba(221,231,245,.22) 46%,
+    rgba(255,255,255,.34) 50%, rgba(221,231,245,.20) 55%,
+    rgba(255,255,255,0) 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  padding:1.5px}
+
+/* ============================================================
+   VIGNETTE — asymmetric, weighted lower-left, corners near-black.
+   A radial preset is the tell; this is hand-placed.
+   ============================================================ */
+#vig{position:absolute;inset:0;z-index:40;pointer-events:none;
+  background:
+    radial-gradient(120% 84% at 42% 46%, transparent 40%, rgba(3,5,11,.52) 82%, rgba(3,5,11,.80) 100%),
+    linear-gradient(180deg, rgba(3,5,11,.34) 0%, transparent 22%,
+      transparent 74%, rgba(3,5,11,.46) 100%);
+}
+#vig2{position:absolute;inset:0;z-index:41;pointer-events:none;
+  background:radial-gradient(78% 52% at 24% 78%, rgba(3,5,11,.34), transparent 66%)}
+
+/* ============================================================
+   GLASS PANEL — 14.5%->86% x, 27%->74% y. Fill white @ 7% over the
+   blurred silk, 1px rim bright at TOP (32%) fading to bottom (7%),
+   squircle radius 86px = 8% of width. Contact shadow + caustic.
+   ============================================================ */
+#panel{position:absolute;left:14.5%;top:27%;width:71.5%;height:47%;
+  z-index:20;border-radius:86px;
+  transform-origin:50% 50%;will-change:transform,opacity;
+  background:linear-gradient(158deg,
+    rgba(255,255,255,.085) 0%, rgba(255,255,255,.062) 40%, rgba(255,255,255,.042) 100%);
+  border:1px solid rgba(var(--edge),.085);
+  box-shadow:
+    0 -1px 0 rgba(var(--edge),.30) inset,
+    0 1px 0 rgba(var(--edge),.07) inset,
+    1px 0 0 rgba(var(--edge),.10) inset,
+    -1px 0 0 rgba(var(--edge),.04) inset,
+    0 46px 90px -18px rgba(3,5,11,.78),
+    0 12px 34px -8px rgba(3,5,11,.55);
+  backdrop-filter:blur(34px) saturate(1.14);
+  -webkit-backdrop-filter:blur(34px) saturate(1.14);
+  overflow:hidden;
+}
+#panel::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(58% 42% at 34% 52%, rgba(183,199,222,.16), transparent 72%),
+             radial-gradient(44% 34% at 78% 30%, rgba(221,231,245,.09), transparent 76%);}
+#panel::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg, rgba(3,5,11,.30) 0%, transparent 26%),
+             radial-gradient(70% 40% at 50% 100%, rgba(3,5,11,.26), transparent 72%);}
+
+/* ---------- panel content ---------- */
+#pC{position:absolute;inset:0;z-index:22;padding:64px 68px 56px}
+#pHead{display:flex;flex-direction:column;align-items:center;gap:9px}
+#wmLetters{display:flex;justify-content:center}
+#wmLetters span{font-weight:700;font-size:74px;line-height:1;color:var(--text);
+  letter-spacing:-.028em;display:inline-block}
+#pSub{font-weight:400;font-size:23px;line-height:1.3;color:var(--text-2);
+  letter-spacing:.004em}
+
+#rows{margin-top:46px;display:flex;flex-direction:column;gap:12px}
+.row{position:relative;display:flex;align-items:center;gap:26px;
+  height:112px;padding:0 30px;border-radius:26px;
+  background:linear-gradient(158deg,rgba(255,255,255,.115),rgba(255,255,255,.082));
+  border:1px solid rgba(var(--edge),.055);
+  box-shadow:0 -1px 0 rgba(var(--edge),.14) inset,
+             0 1px 0 rgba(var(--edge),.03) inset,
+             0 14px 26px -12px rgba(3,5,11,.52);
+  overflow:hidden;
+}
+.row .ic{width:52px;height:52px;border-radius:14px;flex:0 0 auto;
+  background:linear-gradient(158deg,rgba(233,239,250,.20),rgba(233,239,250,.10));
+  border:1px solid rgba(var(--edge),.10);
+  box-shadow:0 -1px 0 rgba(var(--edge),.18) inset;
+  display:flex;align-items:center;justify-content:center}
+.row .ic i{display:block;width:22px;height:22px;border-radius:6px;
+  background:linear-gradient(150deg,rgba(233,239,250,.85),rgba(183,199,222,.45))}
+.row .nm{font-weight:600;font-size:31px;color:var(--text);letter-spacing:-.011em;
+  flex:1 1 auto}
+.row .ds{font-weight:400;font-size:22px;color:var(--text-2);letter-spacing:0;
+  flex:0 0 auto}
+.row .tm{font-weight:500;font-size:22px;color:var(--text-3);letter-spacing:.01em;
+  flex:0 0 auto;min-width:96px;text-align:right}
+.row.hot{background:linear-gradient(158deg,rgba(255,255,255,.155),rgba(255,255,255,.105))}
+
+#hair{margin-top:40px;display:flex;align-items:center;gap:20px;
+  padding:0 8px;font-weight:400;font-size:21px;color:var(--text-3);
+  letter-spacing:.01em}
+#hair .ln{flex:1 1 auto;height:1px;background:rgba(var(--edge),.10)}
+#hair .dot{width:7px;height:7px;border-radius:50%;background:rgba(var(--edge),.34)}
+
+/* ============================================================
+   CURSOR — an emissive object, the ONE thing allowed to break the
+   single-source light rule. Justified, as in the reference.
+   ============================================================ */
+#cur{position:absolute;z-index:30;width:58px;height:58px;left:0;top:0;
+  opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 0 14px rgba(195,216,250,.55))
+         drop-shadow(0 0 34px rgba(140,175,230,.30))}
+#cur path{fill:#C3D8FA;stroke:#EAF2FF;stroke-width:1.4}
+
+/* ============================================================
+   TYPE — the film's own voice, OUTSIDE the panel, lower third.
+   Sentence case, 400-600, tight tracking on display sizes.
+   ============================================================ */
+#type{position:absolute;inset:0;z-index:34;pointer-events:none}
+.tt{position:absolute;color:var(--text);will-change:transform,opacity}
+
+#t1{left:88px;top:250px;font-size:96px;font-weight:600;letter-spacing:-.032em;
+  line-height:.98}
+#t2{left:88px;top:1176px;font-size:78px;font-weight:600;letter-spacing:-.030em;
+  line-height:1.02}
+#t3{left:88px;top:1400px;font-size:25px;font-weight:400;color:var(--text-2);
+  letter-spacing:.005em;line-height:1.34;max-width:840px}
+#t4{left:88px;top:1610px;font-size:21px;font-weight:500;color:var(--text-3);
+  letter-spacing:.012em}
+
+/* ============================================================
+   TRANSITION MATERIAL — photometric, not geometric.
+   defocus -> directional smear -> exposure collapse -> black.
+   ============================================================ */
+#smear{position:absolute;inset:0;z-index:36;pointer-events:none;opacity:0;
+  backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
+  will-change:opacity,backdrop-filter}
+#flash{position:absolute;inset:0;z-index:37;pointer-events:none;opacity:0;
+  background:radial-gradient(90% 60% at 42% 44%,
+    rgba(221,231,245,.92) 0%, rgba(183,199,222,.46) 34%, rgba(10,16,30,0) 72%);
+  will-change:opacity,transform}
+#blackout{position:absolute;inset:0;z-index:38;pointer-events:none;
+  background:#05070D;opacity:0}
+
+/* ============================================================
+   GRAIN — global, post-blur, single size, never scaled.
+   ============================================================ */
+#grain{position:absolute;inset:-40px;z-index:50;pointer-events:none;
+  opacity:.40;mix-blend-mode:overlay}
+#grain::before{content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='224' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='224' height='160' filter='url(%23n)' opacity='.62'/></svg>");
+  background-size:224px 160px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="sky"></div>
+  <div id="silk">
+    <div class="silk-band s1"></div>
+    <div class="silk-band s2"></div>
+    <div class="silk-band s3"></div>
+  </div>
+  <div class="trou tr1"></div>
+  <div class="trou tr2"></div>
+  <div class="trou tr3"></div>
+  <div id="atm">
+    <div class="sw" id="sw1"></div>
+    <div class="sw" id="sw2"></div>
+    <div class="sw" id="sw3"></div>
+  </div>
+  <div id="band"></div>
+  <svg id="stars" viewBox="0 0 1080 700" preserveAspectRatio="none"></svg>
+
+  <div id="panel">
+    <div id="pC">
+      <div id="pHead">
+        <div id="wmLetters"></div>
+        <div id="pSub">screen time, made legible</div>
+      </div>
+      <div id="rows"></div>
+      <div id="hair"><span class="dot"></span><span class="ln"></span><span id="hairT">tracked across 9 sessions</span></div>
+    </div>
+    <div id="rim"></div>
+  </div>
+
+  <svg id="cur" viewBox="0 0 24 24">
+    <path d="M4 2 L4 19.2 L8.9 14.6 L12.2 21.6 L15.2 20.2 L11.9 13.4 L18.4 13.1 Z"/>
+  </svg>
+
+  <div id="type">
+    <div class="tt" id="t1">Every screen<br>leaves a trace.</div>
+    <div class="tt" id="t2">Then you<br>measure it.</div>
+    <div class="tt" id="t3">Nine sessions across four apps. Twenty-six hours. One number that finally means something.</div>
+    <div class="tt" id="t4">MEASURE — 2026</div>
+  </div>
+
+  <div id="smear"></div>
+  <div id="flash"></div>
+  <div id="blackout"></div>
+  <div id="vig"></div>
+  <div id="vig2"></div>
+  <div id="grain"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+const DUR = 34.0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- wordmark letters ---------- */
+const WM = 'MEASURE';
+const wmLetters = document.getElementById('wmLetters');
+WM.split('').forEach(ch=>{
+  const s=document.createElement('span'); s.textContent=ch; wmLetters.appendChild(s);
+});
+
+/* ---------- rows ---------- */
+const ROWS = [
+  ['Chrome','browsing','3 hr'],
+  ['Spotify','listening','2 hr'],
+  ['After Effects','animating','10 hr'],
+  ['Instagram','scrolling','9 hr'],
+];
+const rowsEl = document.getElementById('rows');
+ROWS.forEach((r,i)=>{
+  const d=document.createElement('div');
+  d.className='row'+(i===2?' hot':'');
+  d.innerHTML=`<div class="ic"><i></i></div>
+    <div class="nm">${r[0]}</div>
+    <div class="ds">${r[1]}</div>
+    <div class="tm">${r[2]}</div>`;
+  rowsEl.appendChild(d);
+});
+
+/* ---------- stars: 1-2px, upper third, thinning toward panel ---------- */
+const stEl = document.getElementById('stars');
+const NS = 46;
+let seed = 1337;
+const rnd = () => (seed = (seed*1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+for (let i=0;i<NS;i++){
+  const x = rnd()*1080;
+  const yRaw = rnd();
+  const y = yRaw*yRaw*700;
+  const r = 0.7 + rnd()*1.4;
+  const o = 0.18 + rnd()*0.55;
+  const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx', x.toFixed(1));
+  c.setAttribute('cy', y.toFixed(1));
+  c.setAttribute('r', r.toFixed(2));
+  c.setAttribute('fill', `rgba(221,231,245,${o.toFixed(2)})`);
+  stEl.appendChild(c);
+}
+
+/* ============================================================
+   THE TIMELINE — 8 beats with holds, not one continuous drift.
+   Reference rhythm: burst 0.03-0.17s, hold 1.4-2.6s, repeat.
+   ============================================================ */
+const tl = gsap.timeline({paused:true});
+
+gsap.set('#panel',{opacity:0,scale:.955,y:44});
+gsap.set('#cur',{opacity:0});
+gsap.set('#blackout',{opacity:1});
+gsap.set('#t1, #t2, #t3, #t4',{opacity:0});
+
+/* ---- B1  0.0-3.2  light arrives on the silk; the panel is born ---- */
+tl.to('#blackout',{opacity:0,duration:.85,ease:'power2.out'},0)
+  .to('#panel',{opacity:1,scale:1,y:0,duration:1.15,ease:'power3.out'},0.55)
+  .from('#wmLetters span',{opacity:0,y:16,filter:'blur(10px)',duration:.5,
+      stagger:.045,ease:'power2.out'},1.55)
+  .from('#pSub',{opacity:0,duration:.45,ease:'power1.out'},1.95)
+  .from('#rows .row',{opacity:0,y:22,duration:.5,stagger:.085,ease:'power3.out'},2.15)
+  .from('#hair',{opacity:0,duration:.4,ease:'power1.out'},2.6);
+
+/* ---- B2  4.75-6.9  the cursor enters, eased, and never clicks ---- */
+tl.fromTo('#cur',{opacity:0,x:906,y:1188,scale:.9},
+      {opacity:1,x:742,y:1252,scale:1,duration:1.05,ease:'power2.out'},4.75)
+  .to('#cur',{x:700,y:1290,duration:1.1,ease:'power1.inOut'},5.8)
+  .to('#rows .row:nth-child(4)',{scale:1.012,duration:.4,ease:'power2.out'},5.85);
+
+/* ---- B3  8.3-8.9  THE SMEAR — first real burst, photometric ---- */
+tl.to('#panel',{scale:1.045,duration:.34,ease:'power2.in'},8.34)
+  .to('#smear',{opacity:1,duration:.16,ease:'power2.in'},8.42)
+  .to('#smear',{backdropFilter:'blur(26px)',webkitBackdropFilter:'blur(26px)',
+       duration:.26,ease:'power2.in'},8.46)
+  .to('#flash',{opacity:.85,duration:.10,ease:'power2.in'},8.56)
+  .to('#panel',{opacity:0,duration:.14,ease:'power2.in'},8.58)
+  .to('#type',{opacity:0,duration:.12},8.58)
+  .to('#flash',{opacity:0,duration:.34,ease:'power2.out'},8.66)
+  .to('#smear',{opacity:0,duration:.20},8.70)
+  .to('#cur',{opacity:0,duration:.12},8.60)
+  .set('#type',{opacity:1},8.86);
+
+/* ---- B4  9.05-13.6  type alone on the emptied field ---- */
+tl.fromTo('#t3',{opacity:0,y:26,filter:'blur(6px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.62,ease:'power3.out'},9.05)
+  .fromTo('#t4',{opacity:0},{opacity:1,duration:.5,ease:'power1.out'},9.55);
+
+/* ---- B5  13.7-17.9  second burst: come back through light ---- */
+tl.fromTo('#flash',{opacity:0,scale:.9},
+      {opacity:.62,scale:1.10,duration:.30,ease:'power2.out'},13.70)
+  .to('#flash',{opacity:0,duration:.55,ease:'power2.inOut'},14.00)
+  .to('#t3, #t4',{opacity:0,duration:.32,ease:'power1.in'},13.98)
+  .set('#panel',{opacity:1},14.10)
+  .fromTo('#panel',{scale:1.055,y:-30},{scale:1,y:0,duration:.78,ease:'power3.out'},14.12)
+  .from('#rows .row',{opacity:0,y:-18,duration:.42,stagger:.06,ease:'power2.out'},14.35);
+
+/* ---- B6  18.05-23.1  the measurement ---- */
+tl.fromTo('#t1',{opacity:0,y:-34,filter:'blur(12px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.72,ease:'power3.out'},18.05)
+  .to('#flash',{opacity:.55,duration:.07,ease:'power2.in'},20.90)
+  .to('#flash',{opacity:0,duration:.30,ease:'power2.out'},20.97)
+  .to('#t1',{scale:1.035,duration:.42,ease:'power2.out'},20.92);
+
+/* ---- B7  23.1-28.6  the wordmark leaves the card ---- */
+tl.to('#t1',{opacity:0,duration:.40,ease:'power1.in'},23.10)
+  .to('#panel',{opacity:0,scale:.985,duration:.44,ease:'power2.in'},23.15)
+  .to('#cur',{opacity:0,duration:.20},23.15)
+  .fromTo('#t2',{opacity:0,y:38,filter:'blur(10px)'},
+      {opacity:1,y:0,filter:'blur(0px)',duration:.68,ease:'power3.out'},23.62)
+  .fromTo('#flash',{opacity:0},{opacity:.34,duration:.09,ease:'power2.in'},26.30)
+  .to('#flash',{opacity:0,duration:.34,ease:'power2.out'},26.39);
+
+/* ---- B8  28.6-34.0  loop closure: back to the field it opened on ---- */
+tl.to('#t2',{opacity:0,duration:.46,ease:'power1.in'},28.60)
+  .set('#panel',{opacity:1},28.95)
+  .fromTo('#panel',{scale:.96,opacity:0},{scale:1,opacity:1,duration:.94,ease:'power3.out'},28.96)
+  .fromTo('#t1',{opacity:0,y:20,filter:'blur(8px)'},
+      {opacity:.86,y:0,filter:'blur(0px)',duration:.80,ease:'power2.out'},29.20)
+  .to('#flash',{opacity:.46,duration:.08,ease:'power2.in'},32.10)
+  .to('#flash',{opacity:0,duration:.46,ease:'power2.out'},32.19);
+
+/* ============================================================
+   LIVE LAYERS — computed from t, so every frame genuinely differs.
+   ============================================================ */
+const sin=(p,ph=0)=>Math.sin((p+ph)*Math.PI*2);
+const silkEl=document.getElementById('silk'),
+      skyEl=document.getElementById('sky'),
+      starsEl=document.getElementById('stars'),
+      grainEl=document.getElementById('grain');
+const bands=[...document.querySelectorAll('.silk-band')];
+const swEls=[...document.querySelectorAll('.sw')];
+const bandEl=document.getElementById('band');
+const rimEl=document.getElementById('rim');
+const panelEl=document.getElementById('panel');
+
+
+/* ============================================================
+   THE GATE — a designed motion envelope over 34s.
+   The reference is 42% near-still and 5-7 violent 0.03-0.17s
+   strikes. Uniform motion cannot produce that: every frame would
+   differ by the same amount and there is neither rest nor impact.
+   So every atmosphere amplitude is multiplied by gate(t).
+   ATTENTION is a rhythm, not a level.
+   ============================================================ */
+const GK=[
+ [0.00,0.85],[0.90,0.55],[1.40,0.10],[3.55,0.10],   /* HOLD 1 */
+ [4.10,0.75],[4.55,0.13],[7.35,0.13],               /* HOLD 2 */
+ [7.95,0.95],[8.15,1.30],[8.42,9.50],               /* STRIKE 1 */
+ [8.85,2.80],[9.25,0.55],[9.60,0.10],[12.35,0.10],  /* HOLD 3 */
+ [13.20,0.70],[13.50,1.05],[13.82,9.20],            /* STRIKE 2 */
+ [14.20,2.40],[14.70,0.55],[15.10,0.11],[17.95,0.11], /* HOLD 4 */
+ [18.60,0.80],[19.30,0.30],[20.50,1.15],[20.78,10.50], /* STRIKE 3 */
+ [21.15,2.10],[21.60,0.50],[22.05,0.10],[24.55,0.10], /* HOLD 5 */
+ [25.40,0.75],[25.95,1.10],[26.22,8.60],            /* STRIKE 4 */
+ [26.58,2.10],[27.10,0.50],[27.60,0.11],[31.35,0.11], /* HOLD 6 */
+ [32.00,1.20],[32.18,8.20],                         /* STRIKE 5 */
+ [32.55,2.00],[33.00,0.60],[33.60,0.12],[34.00,0.10]
+];
+function gate(t){
+  if(t<=GK[0][0]) return GK[0][1];
+  for(let i=1;i<GK.length;i++){
+    if(t<=GK[i][0]){
+      const [t0,a0]=GK[i-1],[t1,a1]=GK[i];
+      let u=(t-t0)/(t1-t0);
+      u=u*u*(3-2*u);                       // smoothstep — no corners
+      return a0+(a1-a0)*u;
+    }
+  }
+  return GK[GK.length-1][1];
+}
+const GR_STEP=7, GR_X=224, GR_Y=160;
+function liveAt(t){
+  /* SILK: the folds drift, breathe and shift. A continuous surface can move
+     sub-pixel per frame — the eye reads the trend, not the delta. */
+  const g=Math.min(gate(t),3.2);          /* cap so holds do not invert */
+  if(silkEl){
+    silkEl.style.transform =
+      `translate3d(${(sin(t/7.3)*34*g).toFixed(2)}px,${(sin(t/5.9)*22*g).toFixed(2)}px,0) `+
+      `scale(${(1.03+sin(t/8.7)*.028*g).toFixed(4)})`;
+  }
+  bands.forEach((b,i)=>{
+    const p=6.1+i*1.7;
+    b.style.transform =
+      `translate3d(${(sin(t/p+i*.3)*46*g).toFixed(2)}px,${(sin(t/(p+2.3)+i*.5)*30*g).toFixed(2)}px,0) `+
+      `rotate(${(sin(t/(p+3.1))*2.1*g).toFixed(2)}deg)`;
+  });
+  if(skyEl){
+    skyEl.style.backgroundPosition=
+      `${(50+sin(t/11.3)*22).toFixed(1)}% ${(50+sin(t/9.1)*18).toFixed(1)}%`;
+  }
+  if(starsEl){
+    const kids=starsEl.children;
+    for(let i=0;i<kids.length;i++){
+      kids[i].setAttribute('opacity',
+        (0.45+sin(t/(3.1+i%9),i*0.17)*0.42).toFixed(3));
+    }
+  }
+  /* SWEEPS — cyclic 1.2/1.5/1.9s. A 34s linear travel is 0.12px/frame and
+     reads as frozen; a 1.5s cycle is ~1.5px/frame and reads as light. */
+  for(let i=0;i<swEls.length;i++){
+    const P=[1.24,1.52,1.88][i] || 1.6;
+    const ph=[0,.37,.71][i] || 0;
+    const u=((t/P+ph)%1);
+    const yoyo=u<.5 ? u*2 : (1-u)*2;
+    const el=swEls[i];
+    const ga=Math.min(g,1.6);
+    el.style.transform=`translate3d(${(-38*g-(1-ga)*30+yoyo*76*(0.35+ga*0.65)).toFixed(2)}%,0,0) skewY(${(yoyo*2.4-1.2).toFixed(2)}deg)`;
+    el.style.opacity=(0.30+(0.20+Math.sin(u*Math.PI)*0.62)*Math.min(ga,1)).toFixed(3);
+  }
+  /* BAND — 8.4s cross, modulated so it is never a static stripe */
+  if(bandEl){
+    const u=(t/8.4)%1, tri=u<.5?u*2:(1-u)*2;
+    const gb=Math.min(g,2.0);
+    bandEl.style.transform=`translate3d(${(-14+tri*84*(0.3+gb*0.35)).toFixed(2)}%,${(Math.sin(t/5.1)*6).toFixed(2)}%,0) rotate(${(tri*5.2-2.6).toFixed(2)}deg)`;
+    bandEl.style.opacity=((0.10+tri*0.0+Math.sin(u*Math.PI)*0.42)*Math.min(gb,1.4)).toFixed(3);
+  }
+  /* RIM — specular wander along the panel edge, 2.1s */
+  if(rimEl){
+    const u=(t/2.1)%1, tri=u<.5?u*2:(1-u)*2;
+    const gr=Math.min(g,1.5);
+    rimEl.style.transform=`translate3d(${(tri*3.2*gr-1.6*gr).toFixed(3)}%,${(Math.sin(t/1.7)*0.24*gr).toFixed(3)}%,0)`;
+    rimEl.style.opacity=((0.40+Math.sin(u*Math.PI)*0.45)*Math.min(gr,1.2)).toFixed(3);
+  }
+  if(grainEl){
+    const acc=Math.floor(t*15)*GR_STEP;
+    grainEl.style.transform=`translate(${-(acc%GR_X)}px,${-((acc*.61)%GR_Y)}px)`;
+  }
+  /* RIM brightness breathes with the sweeps so light reads as ONE source */
+  if(panelEl){
+    const b=(0.30+(Math.sin(t/1.24)*0.10+Math.sin(t/1.88+1.1)*0.06)*Math.min(g,1.6));
+    panelEl.style.setProperty('--rimA', b.toFixed(3));
+  }
+}
+window.__duration = DUR;
+window.seek = (t)=>{
+  const tt=clamp(t,0,DUR);
+  tl.pause(); tl.time(tt,false);
+  liveAt(tt);
+};
+window.__ready = true;
+</script>
+</body>
+</html>
