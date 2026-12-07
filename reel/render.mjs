@@ -33,11 +33,10 @@ const info = await page.evaluate(() => ({
   fonts: document.fonts.status,
   hasSeek: typeof window.seek === 'function',
   dur: window.__duration,
-  sections: document.querySelectorAll('section, .scene').length,
-  heroSizes: Array.from(document.querySelectorAll('.hero')).map(e => getComputedStyle(e).fontSize),
-  serifOK: document.fonts.check('400 100px "Instrument Serif"'),
-  archivoOK: document.fonts.check('500 40px "Archivo"'),
+  heads: Array.from(document.querySelectorAll('.head')).map(e => getComputedStyle(e).fontSize),
+  manropeOK: document.fonts.check('500 100px "Manrope"'),
   wmBox: (()=>{const w=document.getElementById('wmText'); if(!w) return null; const r=w.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];})(),
+  wmFont: (()=>{const w=document.getElementById('wmText'); return w?getComputedStyle(w).fontFamily:null;})(),
   h1Box: (()=>{const w=document.getElementById('h1'); if(!w) return null; const r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];})(),
 }));
 console.log('INFO', JSON.stringify(info));
