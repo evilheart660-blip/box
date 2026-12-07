@@ -481,11 +481,23 @@ tl.fromTo('#grid', {scale:1.0, x:0, y:0},
                    {scale:1.045, x:-16, y:-9, duration:DUR, ease:'none'}, 0.0)
   .fromTo('#grid', {rotate:0}, {rotate:0.55, duration:DUR, ease:'none'}, 0.0);
 
-/* FILM GRAIN MUST MOVE. A static grain overlay makes every "still" frame
-   byte-identical, which is exactly what kills the reel. Scrub it continuously. */
-tl.fromTo('#grain', {x:0, y:0}, {x:-112, y:-74, duration:DUR, ease:'none'}, 0.0);
-
-/* the ground wash drifts, so even flat fields are never identical */
+/* FILM GRAIN MUST MOVE EVERY FRAME. A static grain overlay makes every
+   "still" frame byte-identical, which is what killed the reel.
+   Trap: a single DUR-long linear tween spreads 112px over 1020 frames =
+   0.27px/frame — sub-pixel, invisible, still reads as dead.
+   Fix: step the grain 7px at 15Hz, derived from t inside seek() so it is
+   both visible and deterministic. */
+const GRAIN_STEP = 7;
+const GR_X = 224, GR_Y = 160;
+function grainAt(t){
+  const g = document.getElementById('grain');
+  if(!g) return;
+  const acc = Math.floor(t*15) * GRAIN_STEP;
+  g.style.transform = `translate(${-(acc % GR_X)}px, ${-((acc*0.61) % GR_Y)}px)`;
+}
+/* live playback only — rendering goes through seek() */
+tl.call(()=>{ if(!window.__rendering) grainAt(tl.time()); }, [], 0);
+/* the ground wash drifts too */
 tl.fromTo('#ground', {backgroundPosition:'0% 0%'},
                      {backgroundPosition:'100% 60%', duration:DUR, ease:'none'}, 0.0);
 
@@ -513,6 +525,8 @@ window.__duration = DUR;
 window.seek = (t)=>{
   tl.pause();
   tl.time(Math.max(0, Math.min(t, DUR)), false);
+  /* grain is stepped from t, so every rendered frame differs and renders stay reproducible */
+  grainAt(Math.max(0, Math.min(t, DUR)));
   if (window.gsap && gsap.ticker) gsap.ticker.tick();
 };
 
