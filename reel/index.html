@@ -166,12 +166,14 @@
   html.dawn #grain{mix-blend-mode:multiply;opacity:.22}
   /* two specular sweeps travel the frame for the whole film — light is never still.
      This is the reference's "light as material", not a decorative overlay. */
-  #sweepA,#sweepB{position:absolute;left:-90%;top:-40%;width:280%;height:180%;
+  #sweepA,#sweepB,#sweepC{position:absolute;left:-90%;top:-40%;width:280%;height:180%;
     z-index:45;pointer-events:none;mix-blend-mode:screen;will-change:transform}
   #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(255,246,232,.055) 46%,
       rgba(255,255,255,.13) 50%,rgba(255,246,232,.055) 54%,transparent 60%)}
   #sweepB{background:linear-gradient(78deg,transparent 44%,rgba(159,182,212,.05) 48%,
       rgba(255,255,255,.075) 50%,rgba(159,182,212,.05) 52%,transparent 56%)}
+  #sweepC{background:linear-gradient(128deg,transparent 46%,rgba(255,246,232,.04) 48%,
+      rgba(255,255,255,.085) 50%,rgba(255,246,232,.04) 52%,transparent 54%)}
   html.dawn #sweepA{background:linear-gradient(102deg,transparent 40%,rgba(184,115,51,.055) 46%,
       rgba(255,255,255,.10) 50%,rgba(184,115,51,.055) 54%,transparent 60%)}
   #vig{position:absolute;inset:0;z-index:49;pointer-events:none;
@@ -222,6 +224,7 @@
   <div id="flare"></div>
   <div id="sweepA"></div>
   <div id="sweepB"></div>
+  <div id="sweepC"></div>
   <div id="vig"></div>
   <svg id="grainSvg" width="0" height="0" style="position:absolute">
     <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
@@ -518,23 +521,14 @@ tl.to(['#core','#halo'],{opacity:1,duration:.01},29.2)
    A 3s scale tween of 1.0→1.032 on 132px type is 0.03px/frame: under the
    perception threshold. That is why "internal life" still measured dead.
    Real motion means displacement big enough to change pixels every frame. */
-tl.fromTo('#sweepA',{xPercent:-58,yPercent:-22},
-   {xPercent:52,yPercent:30,duration:11,ease:'none'},0)
-  .fromTo('#sweepA',{xPercent:52,yPercent:30},
-   {xPercent:-58,yPercent:-22,duration:12,ease:'none'},11)
-  .fromTo('#sweepA',{xPercent:-58,yPercent:-22},
-   {xPercent:52,yPercent:30,duration:11,ease:'none'},23)
-  .fromTo('#sweepB',{xPercent:46,yPercent:26},
-   {xPercent:-64,yPercent:-18,duration:14,ease:'none'},0)
-  .fromTo('#sweepB',{xPercent:-64,yPercent:-18},
-   {xPercent:46,yPercent:26,duration:14,ease:'none'},14)
-  .fromTo('#sweepB',{xPercent:46,yPercent:26},
-   {xPercent:-64,yPercent:-18,duration:6,ease:'none'},28);
+/* NOTE: infinite repeats live in liveAt(t), not in the timeline.
+   A repeat:-1 tween makes tl.duration Infinity and breaks seek(). */
 
-/* ================= LIVING WORLD ================= */
-tl.fromTo('#grid',{scale:1.0,x:0,y:0},{scale:1.042,x:-14,y:-10,duration:DUR,ease:'none'},0)
-  .fromTo('#grid',{rotate:0},{rotate:0.5,duration:DUR,ease:'none'},0)
-  .fromTo('#atmos',{backgroundPosition:'0% 0%'},{backgroundPosition:'100% 70%',duration:DUR,ease:'none'},0);
+/* ================= LIVING WORLD — driven from t =================
+   Slow linear drift measures 0.04px/frame: dead air no matter how alive it
+   feels in preview. Real life = cyclic motion the frame can register.
+   These are computed from t in liveAt(), so they are deterministic per frame
+   and cannot disturb the timeline's duration. */
 
 /* grain must move every frame: a single DUR-long tween is 0.27px/frame
    (sub-pixel, invisible). Step it 7px at 15Hz from t — visible AND reproducible. */
@@ -543,6 +537,32 @@ function grainAt(t){
   const g=document.getElementById('grain'); if(!g) return;
   const acc=Math.floor(t*15)*GRAIN_STEP;
   g.style.transform=`translate(${-(acc%GR_X)}px, ${-((acc*0.61)%GR_Y)}px)`;
+}
+
+/* ---------- LIVE layer: cyclic motion, computed from t ----------
+   Periods of 1.2–3.1s put ~1–6px of travel into every single frame.
+   A 34s linear tween gives 0.04px/frame and measures as dead. */
+const sA=document.getElementById('sweepA'), sB=document.getElementById('sweepB'),
+      sC=document.getElementById('sweepC');
+const gridEl2=document.getElementById('grid'), atmosEl=document.getElementById('atmos'),
+      bloomEl=document.getElementById('bloom'), haloEl=document.getElementById('halo'),
+      coreEl=document.getElementById('core');
+const sin=(p,ph=0)=>Math.sin((p+ph)*Math.PI*2);
+
+function liveAt(t){
+  /* three specular bands, different periods and phases — they never sync */
+  if(sA) sA.style.transform=`translate3d(${sin(t/1.2)*104}px,${sin(t/1.2+0.25)*54}px,0) rotate(${sin(t/1.2)*4}deg)`;
+  if(sB) sB.style.transform=`translate3d(${sin(t/1.4+0.5)*-96}px,${sin(t/1.4+0.31)*-44}px,0) rotate(${sin(t/1.4+0.5)*5}deg)`;
+  if(sC) sC.style.transform=`translate3d(${sin(t/1.7+0.8)*84}px,${sin(t/1.7+0.62)*60}px,0) rotate(${sin(t/1.7+0.8)*-3}deg)`;
+  /* the grid itself ripples: rotation + scale oscillate, columns skew */
+  if(gridEl2) gridEl2.style.transform=
+    `rotate(${0.35+sin(t/2.6)*0.55}deg) scale(${1.012+sin(t/3.1)*0.018})`;
+  if(atmosEl) atmosEl.style.backgroundPosition=`${(50+sin(t/2.9)*50).toFixed(1)}% ${(50+sin(t/2.9+0.4)*42).toFixed(1)}%`;
+  /* the light source breathes — this is what "light as material" means */
+  if(bloomEl) bloomEl.style.filter=`blur(${(46+sin(t/1.9)*7).toFixed(1)}px)`;
+  if(haloEl)  haloEl.style.opacity=`${(0.82+sin(t/1.5+0.3)*0.14).toFixed(3)}`;
+  if(coreEl)  coreEl.style.filter=`blur(${(5+sin(t/1.1)*2.2).toFixed(1)}px)`;
+  /* columns are owned by the bend tween — do not touch their transform here */
 }
 
 /* ---------- CAMERA: one rig, always creeping ---------- */
@@ -563,9 +583,11 @@ tl.to({},{duration:.01},DUR-.02);
 /* ---------- API ---------- */
 window.__duration=DUR;
 window.seek=(t)=>{
+  const tt=Math.max(0,Math.min(t,DUR));
   tl.pause();
-  tl.time(Math.max(0,Math.min(t,DUR)),false);
-  grainAt(Math.max(0,Math.min(t,DUR)));
+  tl.time(tt,false);
+  grainAt(tt);
+  liveAt(tt);
   if(window.gsap && gsap.ticker) gsap.ticker.tick();
 };
 
