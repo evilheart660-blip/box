@@ -454,20 +454,56 @@ const bandEl=document.getElementById('band');
 const rimEl=document.getElementById('rim');
 const panelEl=document.getElementById('panel');
 
+
+/* ============================================================
+   THE GATE — a designed motion envelope over 34s.
+   The reference is 42% near-still and 5-7 violent 0.03-0.17s
+   strikes. Uniform motion cannot produce that: every frame would
+   differ by the same amount and there is neither rest nor impact.
+   So every atmosphere amplitude is multiplied by gate(t).
+   ATTENTION is a rhythm, not a level.
+   ============================================================ */
+const GK=[
+ [0.00,0.85],[0.90,0.55],[1.40,0.10],[3.55,0.10],   /* HOLD 1 */
+ [4.10,0.75],[4.55,0.13],[7.35,0.13],               /* HOLD 2 */
+ [7.95,0.95],[8.15,1.30],[8.42,9.50],               /* STRIKE 1 */
+ [8.85,2.80],[9.25,0.55],[9.60,0.10],[12.35,0.10],  /* HOLD 3 */
+ [13.20,0.70],[13.50,1.05],[13.82,9.20],            /* STRIKE 2 */
+ [14.20,2.40],[14.70,0.55],[15.10,0.11],[17.95,0.11], /* HOLD 4 */
+ [18.60,0.80],[19.30,0.30],[20.50,1.15],[20.78,10.50], /* STRIKE 3 */
+ [21.15,2.10],[21.60,0.50],[22.05,0.10],[24.55,0.10], /* HOLD 5 */
+ [25.40,0.75],[25.95,1.10],[26.22,8.60],            /* STRIKE 4 */
+ [26.58,2.10],[27.10,0.50],[27.60,0.11],[31.35,0.11], /* HOLD 6 */
+ [32.00,1.20],[32.18,8.20],                         /* STRIKE 5 */
+ [32.55,2.00],[33.00,0.60],[33.60,0.12],[34.00,0.10]
+];
+function gate(t){
+  if(t<=GK[0][0]) return GK[0][1];
+  for(let i=1;i<GK.length;i++){
+    if(t<=GK[i][0]){
+      const [t0,a0]=GK[i-1],[t1,a1]=GK[i];
+      let u=(t-t0)/(t1-t0);
+      u=u*u*(3-2*u);                       // smoothstep — no corners
+      return a0+(a1-a0)*u;
+    }
+  }
+  return GK[GK.length-1][1];
+}
 const GR_STEP=7, GR_X=224, GR_Y=160;
 function liveAt(t){
   /* SILK: the folds drift, breathe and shift. A continuous surface can move
      sub-pixel per frame — the eye reads the trend, not the delta. */
+  const g=Math.min(gate(t),3.2);          /* cap so holds do not invert */
   if(silkEl){
     silkEl.style.transform =
-      `translate3d(${(sin(t/7.3)*34).toFixed(2)}px,${(sin(t/5.9)*22).toFixed(2)}px,0) `+
-      `scale(${(1.03+sin(t/8.7)*.028).toFixed(4)})`;
+      `translate3d(${(sin(t/7.3)*34*g).toFixed(2)}px,${(sin(t/5.9)*22*g).toFixed(2)}px,0) `+
+      `scale(${(1.03+sin(t/8.7)*.028*g).toFixed(4)})`;
   }
   bands.forEach((b,i)=>{
     const p=6.1+i*1.7;
     b.style.transform =
-      `translate3d(${(sin(t/p+i*.3)*46).toFixed(2)}px,${(sin(t/(p+2.3)+i*.5)*30).toFixed(2)}px,0) `+
-      `rotate(${(sin(t/(p+3.1))*2.1).toFixed(2)}deg)`;
+      `translate3d(${(sin(t/p+i*.3)*46*g).toFixed(2)}px,${(sin(t/(p+2.3)+i*.5)*30*g).toFixed(2)}px,0) `+
+      `rotate(${(sin(t/(p+3.1))*2.1*g).toFixed(2)}deg)`;
   });
   if(skyEl){
     skyEl.style.backgroundPosition=
@@ -488,20 +524,23 @@ function liveAt(t){
     const u=((t/P+ph)%1);
     const yoyo=u<.5 ? u*2 : (1-u)*2;
     const el=swEls[i];
-    el.style.transform=`translate3d(${(-38+yoyo*76).toFixed(2)}%,0,0) skewY(${(yoyo*2.4-1.2).toFixed(2)}deg)`;
-    el.style.opacity=(0.30+Math.sin(u*Math.PI)*0.62).toFixed(3);
+    const ga=Math.min(g,1.6);
+    el.style.transform=`translate3d(${(-38*g-(1-ga)*30+yoyo*76*(0.35+ga*0.65)).toFixed(2)}%,0,0) skewY(${(yoyo*2.4-1.2).toFixed(2)}deg)`;
+    el.style.opacity=(0.30+(0.20+Math.sin(u*Math.PI)*0.62)*Math.min(ga,1)).toFixed(3);
   }
   /* BAND — 8.4s cross, modulated so it is never a static stripe */
   if(bandEl){
     const u=(t/8.4)%1, tri=u<.5?u*2:(1-u)*2;
-    bandEl.style.transform=`translate3d(${(-42+tri*84).toFixed(2)}%,${(Math.sin(t/5.1)*6).toFixed(2)}%,0) rotate(${(tri*5.2-2.6).toFixed(2)}deg)`;
-    bandEl.style.opacity=(0.16+Math.sin(u*Math.PI)*0.42).toFixed(3);
+    const gb=Math.min(g,2.0);
+    bandEl.style.transform=`translate3d(${(-14+tri*84*(0.3+gb*0.35)).toFixed(2)}%,${(Math.sin(t/5.1)*6).toFixed(2)}%,0) rotate(${(tri*5.2-2.6).toFixed(2)}deg)`;
+    bandEl.style.opacity=((0.10+tri*0.0+Math.sin(u*Math.PI)*0.42)*Math.min(gb,1.4)).toFixed(3);
   }
   /* RIM — specular wander along the panel edge, 2.1s */
   if(rimEl){
     const u=(t/2.1)%1, tri=u<.5?u*2:(1-u)*2;
-    rimEl.style.transform=`translate3d(${(tri*3.2-1.6).toFixed(3)}%,${(Math.sin(t/1.7)*0.24).toFixed(3)}%,0)`;
-    rimEl.style.opacity=(0.55+Math.sin(u*Math.PI)*0.45).toFixed(3);
+    const gr=Math.min(g,1.5);
+    rimEl.style.transform=`translate3d(${(tri*3.2*gr-1.6*gr).toFixed(3)}%,${(Math.sin(t/1.7)*0.24*gr).toFixed(3)}%,0)`;
+    rimEl.style.opacity=((0.40+Math.sin(u*Math.PI)*0.45)*Math.min(gr,1.2)).toFixed(3);
   }
   if(grainEl){
     const acc=Math.floor(t*15)*GR_STEP;
@@ -509,7 +548,7 @@ function liveAt(t){
   }
   /* RIM brightness breathes with the sweeps so light reads as ONE source */
   if(panelEl){
-    const b=(0.30+Math.sin(t/1.24)*0.10+Math.sin(t/1.88+1.1)*0.06);
+    const b=(0.30+(Math.sin(t/1.24)*0.10+Math.sin(t/1.88+1.1)*0.06)*Math.min(g,1.6));
     panelEl.style.setProperty('--rimA', b.toFixed(3));
   }
 }
