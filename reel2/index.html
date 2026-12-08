@@ -66,14 +66,14 @@ const S1=mk('s1',`
       <span>ख़</span><span>य़ा</span><span>ल</span>
     </div>
     <div class="s1-sub">एक ऐप एक ख़याल से</div>
-    <div class="s1-spark"></div>
+    <div class="s1-tick"></div>
   </div>`);
 $('.s1-wrap',S1).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0';
 $('.s1-rule',S1).style.cssText='position:absolute;left:50%;top:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(242,241,238,.20) 30%,rgba(242,241,238,.20) 70%,transparent);transform-origin:top';
 [...document.querySelectorAll('.s1-glyph span')].forEach(s=>s.style.cssText='display:inline-block;font-size:190px;font-weight:800;letter-spacing:-.055em;color:#F2F1EE;line-height:.92');
 $('.s1-glyph',S1).style.cssText='display:flex;font-size:190px;font-weight:800;letter-spacing:-.055em;color:#F2F1EE;z-index:2;position:relative';
 $('.s1-sub',S1).style.cssText='margin-top:34px;font-size:26px;letter-spacing:.02em;color:#5C5B58;font-weight:500;z-index:2';
-$('.s1-spark',S1).style.cssText='position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#C8F751;border-radius:50%;z-index:3;box-shadow:0 0 34px 8px rgba(200,247,81,.42)';
+$('.s1-tick',S1).style.cssText='position:absolute;left:50%;top:50%;width:1px;height:96px;margin-left:-0.5px;background:linear-gradient(to bottom,rgba(200,247,81,.85),rgba(200,247,81,.06));z-index:3';
 
 /* ---------- S2 · L02 · paper -> screen ---------- */
 const S2=mk('s2',`
@@ -133,9 +133,9 @@ const S4=mk('s4',`
     <div class="s4-cl"><b>3</b><code>}</code></div>
   </div>
   <div class="s4-cap">फिर पहला बटन।</div>`);
-$('.s4-field',S4).style.cssText='position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 46%,rgba(200,247,81,.055),transparent 72%)';
+$('.s4-field',S4).style.cssText='position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 46%,rgba(242,241,238,.030),transparent 74%)';
 $('.s4-btn',S4).style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:34px 96px;border:1px solid rgba(242,241,238,.30);border-radius:999px;font-size:40px;font-weight:600;color:#F2F1EE;letter-spacing:.01em;z-index:4';
-$('.s4-ripple',S4).style.cssText='position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border:1px solid rgba(200,247,81,.55);border-radius:50%;opacity:0;z-index:3';
+$('.s4-ripple',S4).style.cssText='position:absolute;left:50%;top:50%;width:150px;height:96px;margin:-48px 0 0 -75px;border:1px solid rgba(242,241,238,.42);border-radius:999px;opacity:0;z-index:3';
 $('.s4-code',S4).style.cssText='position:absolute;left:96px;right:96px;bottom:300px;font-size:25px;line-height:1.86;color:#5C5B58;opacity:0';
 [...document.querySelectorAll('.s4-cl')].forEach(l=>l.style.cssText='display:flex;gap:26px');
 [...document.querySelectorAll('.s4-cl b')].forEach(b=>b.style.cssText='color:#302F2C;font-weight:400;font-variant-numeric:tabular-nums;min-width:22px;text-align:right');
@@ -282,10 +282,9 @@ function seek(t){
     $('.s1-glyph',S1).style.transform=`translateY(${-10*inv(t,s,s+2.4)}px)`;
     $('.s1-sub',S1).style.opacity=inv(t,s+1.05,s+1.55);
     $('.s1-sub',S1).style.transform=`translateY(${(1-eo(inv(t,s+1.05,s+1.55)))*18}px)`;
-    const sp=$('.s1-spark',S1);
-    const y=lerp(-620,150,eo(inv(t,s+0.55,s+2.15)));
-    sp.style.transform=`translate(-50%,-50%) translateY(${y}px)`;
-    sp.style.opacity = inv(t,s+0.55,s+0.85)*(1-inv(t,s+1.85,s+2.2));
+    const sp=$('.s1-tick',S1);
+    sp.style.transform=`translateY(${lerp(-300,-40,eo(inv(t,s+0.50,s+2.15)))}px)`;
+    sp.style.opacity = inv(t,s+0.50,s+0.90)*(1-inv(t,s+1.90,s+2.24));
   }
 
   /* ---------- S2 ---------- */
@@ -307,7 +306,7 @@ function seek(t){
     $('.s2-l2',S2).style.opacity=p2;
     $('.s2-l2',S2).style.transform=`translateY(${(1-eo(p2))*34}px)`;
     $('.s2-meta',S2).style.opacity=inv(t,s+2.55,s+2.95);
-    $('.s2-h',S2).style.transform=`scale(${1+0.018*inv(t,s+1.9,s+5.18)})`;
+    $('.s2-h',S2).style.transform=`scale(${1+0.030*inv(t,s+1.9,s+4.88)})`;
     $('.s2-h',S2).style.transformOrigin='left bottom';
   }
 
@@ -322,6 +321,7 @@ function seek(t){
     const cur=$('.s3-cur',S3);
     const blink=((t*1.85)%1)<0.52?1:0;
     cur.style.opacity=0.12+0.88*blink*inv(t,s+0.5,s+0.7);
+    W.style.transform+=` translateY(${-9*inv(t,s+1.2,s+2.10)}px)`;
     const pc=inv(t,s+0.78,s+1.25);
     $('.s3-cap',S3).style.opacity=pc;
     $('.s3-cap',S3).style.transform=`translateY(${(1-eo(pc))*26}px)`;
@@ -337,7 +337,8 @@ function seek(t){
     B.style.opacity=Math.min(1,p*2);
     B.style.transform=`translate(-50%,-50%) scale(${(0.84+0.16*p)*press})`;
     const f=$('.s4-field',S4);
-    f.style.opacity=0.55+0.45*Math.sin((t-s)*2.1);
+    f.style.opacity=0.30+0.10*Math.sin((t-s)*1.1);
+    f.style.transform=`scale(${1+0.09*inv(t,s,s+2.98)})`;
     const rp=$('.s4-ripple',S4);
     const q=inv(t,s+0.74,s+1.70);
     rp.style.opacity=0.55*(1-q)*inv(t,s+0.70,s+0.78);
@@ -357,8 +358,7 @@ function seek(t){
     const s=13.36;
     const sp=$('.s5-split',S5);
     sp.style.transform=`scaleY(${eo(inv(t,s+0.05,s+0.52))})`;
-    const l=$('.s5-l',S5), r=$('.s5-r',S5);
-    l.style.clipPath=`inset(0 ${lerp(0,0,1)}% 0 0)`;
+    const l=$('.s5-l',S5);
     const blks=[...document.querySelectorAll('.s5-blk')];
     blks.forEach((b,i)=>{
       const pb=eo(inv(t,s+0.10+i*0.07,s+0.48+i*0.07));
@@ -366,12 +366,18 @@ function seek(t){
       b.style.transform=`scaleX(${0.72+0.28*pb})`;
       b.style.transformOrigin='left center';
     });
+    // wireframe keeps breathing the whole time (never frozen)
+    const br=inv(t,s+0.50,s+4.60);
+    blks.forEach((b,i)=>{
+      const k=Math.sin(t*1.55+i*1.1)*0.5+0.5;
+      b.style.opacity=(0.25+0.75*eo(inv(t,s+0.10+i*0.07,s+0.48+i*0.07)))*(0.80+0.20*k*br);
+      b.style.transform+=` translateY(${(-6+12*k)*br*0.5}px)`;
+    });
     const ui=$('.s5-ui',S5);
     const pu=eo(inv(t,s+1.00,s+1.62));
     ui.style.clipPath=`inset(${(1-pu)*100}% 0 0 0)`;
-    ui.style.transform=`translateY(${(1-pu)*30}px)`;
-    const hd=$('.s5-hd',S5);
-    hd.style.opacity=inv(t,s+1.30,s+1.66);
+    ui.style.transform=`translateY(${(1-pu)*30 }px)`;
+    $('.s5-hd',S5).style.opacity=inv(t,s+1.30,s+1.66);
     const big=$('.s5-big',S5);
     big.style.opacity=inv(t,s+1.52,s+1.94);
     big.style.transform=`translateY(${(1-eo(inv(t,s+1.52,s+1.94)))*30}px)`;
@@ -379,6 +385,12 @@ function seek(t){
     const pp=eo(inv(t,s+2.30,s+2.82));
     pill.style.opacity=pp;
     pill.style.transform=`translateY(${(1-pp)*22}px)`;
+    // after pill lands, camera pushes in slowly (no dead hold)
+    const push=inv(t,s+2.85,s+4.62);
+    $('.s5-r',S5).style.transform=`scale(${1+0.045*push})`;
+    $('.s5-r',S5).style.transformOrigin='62% 44%';
+    $('.s5-l',S5).style.transform=`scale(${1+0.030*push})`;
+    $('.s5-l',S5).style.transformOrigin='38% 44%';
     [...document.querySelectorAll('.s5-tag')].forEach((tg,i)=>{
       tg.style.opacity=inv(t,s+0.30+i*0.55,s+0.68+i*0.55);
     });
@@ -407,22 +419,27 @@ function seek(t){
 
   /* ---------- S7 ---------- */
   {
-    const s=21.80;
-    $('.s7-hd',S7).style.opacity=inv(t,s+0.05,s+0.42);
+    const s=21.80, W=4.34;
+    $('.s7-hd',S7).style.opacity=inv(t,s+0.05,s+0.45);
     const rows=[...document.querySelectorAll('.s7-row')];
     const cks=[...document.querySelectorAll('.s7-ck')];
     rows.forEach((r,i)=>{
-      const pr=eo(inv(t,s+0.20+i*0.22,s+0.58+i*0.22));
+      const b=s+0.30+i*0.78;
+      const pr=eo(inv(t,b,b+0.42));
       r.style.opacity=pr;
       r.style.transform=`translateX(${(1-pr)*-22}px)`;
-      cks[i].style.opacity=inv(t,s+0.48+i*0.22,s+0.72+i*0.22);
-      cks[i].style.transform=`scale(${lerp(0.5,1,eo(inv(t,s+0.48+i*0.22,s+0.76+i*0.22)))})`;
+      const pc=inv(t,b+0.36,b+0.62);
+      cks[i].style.opacity=pc;
+      cks[i].style.transform=`scale(${lerp(0.5,1,eo(inv(t,b+0.36,b+0.66)))})`;
     });
     const tot=$('.s7-total',S7);
-    const pt=eo(inv(t,s+1.35,s+1.85));
+    const bT=s+3.30;
+    const pt=eo(inv(t,bT,bT+0.42));
     tot.style.opacity=pt;
     tot.style.transform=`translateY(${(1-pt)*26}px)`;
-    const pc=inv(t,s+1.70,s+2.10);
+    const num=Math.round(24*sm(inv(t,bT+0.10,bT+0.70)));
+    if($('.s7-total b',S7).textContent!==String(num)) $('.s7-total b',S7).textContent=num;
+    const pc=inv(t,s+3.52,s+3.94);
     $('.s7-cap',S7).style.opacity=pc;
     $('.s7-cap',S7).style.transform=`translateY(${(1-eo(pc))*24}px)`;
   }
