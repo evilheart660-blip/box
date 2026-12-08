@@ -19,9 +19,9 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
   --red:#E8543C;
   --line:rgba(242,241,238,0.13);
 }
-.grain{position:absolute;inset:-40px;pointer-events:none;z-index:900;opacity:.085;
+.grain{position:absolute;inset:-40px;pointer-events:none;z-index:900;opacity:.16;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
-  mix-blend-mode:overlay}
+  mix-blend-mode:screen;isolation:isolate}
 #vig{position:absolute;inset:0;pointer-events:none;z-index:880;
   background:radial-gradient(115% 85% at 50% 42%,transparent 40%,rgba(0,0,0,.55) 100%)}
 #brd{position:absolute;inset:0;pointer-events:none;z-index:870;
@@ -286,7 +286,10 @@ function seek(t){
     for (let i=0;i<9;i++){
       const w = WIN[i], len = Math.max(w.e - w.s, 0.9);
       const el = S[i];
-      if (t < w.s - 0.2 || t > w.e + 0.2) { continue; }
+      if (t < w.s - 0.2 || t > w.e + 0.2) {
+        el.style.transform = 'translate(0px,0px) scale(1) rotate(0deg)';
+        continue;
+      }
       /* har shot ka apna camera behaviour — kabhi repeat nahi */
       const drift = [
         { sc:[1.000,1.135], x:[ 0, -34], y:[ 0, -96], rot:0.0 },  // S1 slow rise
