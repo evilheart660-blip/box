@@ -28,7 +28,10 @@ echo "FRAMES=$NF"
 echo "=== T2 ==="; date -u +%H:%M:%S
 
 echo "=== ENCODE ==="
-"$FFMPEG" -hide_banner -loglevel error -y -framerate 30 -i frames/f%05d.png \
+FPNG=$(ls frames/*.png 2>/dev/null | head -1)
+echo "FIRST_FRAME=$FPNG"
+[ -n "$FPNG" ] || { echo NO_FRAMES; exit 5; }
+"$FFMPEG" -hide_banner -loglevel error -y -framerate 30 -start_number 0 -i frames/f_%05d.png \
   -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -profile:v high -level 4.2 \
   -x264-params "keyint=60:min-keyint=30:scenecut=0" video_only.mp4
 [ -s video_only.mp4 ] || { echo ENCODE_FAIL; exit 5; }
