@@ -3,38 +3,46 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
   (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1
 fi
 command -v ffmpeg >/dev/null || { echo FFMPEG_FAIL; exit 1; }
+
+REPO=/home/runner/work/box/box
+W=$REPO/work
+R=$REPO/reel
 export CHROME_BIN=$(which chromium chromium-browser google-chrome 2>/dev/null|head -1)
-cd reel && npm i --silent puppeteer-core >/dev/null 2>&1
+mkdir -p "$W"
+
+cd "$R" && npm i --silent puppeteer-core >/dev/null 2>&1
 
 echo "=== DIAG ==="
-node -v; echo "CHROME=$CHROME_BIN"; ls -la vo.mp3 fonts/
+node -v; echo "CHROME=$CHROME_BIN"
+echo "CWD=$(pwd)"
+ls -la "$R/vo.mp3" "$R/fonts/" 2>&1 | tail -5
 
 echo "=== VO DURATION ==="
-VOD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 vo.mp3)
+VOD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$R/vo.mp3")
 echo "VO=$VOD"
 python3 -c "
 import re,sys
-s=open('index.html').read()
+s=open('$R/index.html').read()
 m=re.search(r'const DUR\s*=\s*([\d.]+)',s)
 print('DUR_in_html='+m.group(1))
 print('MATCH' if abs(float(m.group(1))-float('$VOD'))<1.0 else 'MISMATCH')
 "
 
 echo "=== TEST (12fps) ==="
-rm -rf /tmp/td && mkdir -p /tmp/td
-node render.mjs full 12 /tmp/td 2>&1 | grep -E "pageerror|FATAL|INFO" | head -8
-N=$(ls /tmp/td/*.png 2>/dev/null | wc -l)
+TD=$W/td
+rm -rf "$TD" && mkdir -p "$TD"
+cd "$R" && node render.mjs full 12 "$TD" 2>&1 | grep -E "pageerror|FATAL|INFO" | head -8
+N=$(ls "$TD"/*.png 2>/dev/null | wc -l)
 echo "FRAMES_RENDERED $N"
 if [ "$N" -lt 60 ]; then echo "RENDER_FAIL frames=$N"; exit 2; fi
 
-# frame-diff at 12fps
-ffmpeg -hide_banner -loglevel error -framerate 12 -i /tmp/td/f_%05d.png \
-  -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=/tmp/d.txt" \
+ffmpeg -hide_banner -loglevel error -framerate 12 -i "$TD/f_%05d.png" \
+  -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=$W/d.txt" \
   -f null - 2>/dev/null
 
-python3 - <<'PY'
+python3 - <<PY
 import re
-v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('/tmp/d.txt').read())]
+v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('$W/d.txt').read())]
 FPS=12
 n=len(v); sv=sorted(v)
 med=sv[n//2]; mx=max(v); p99=sv[int(n*.99)]
@@ -63,9 +71,6 @@ for s,l in frozen[:6]:
     print(f"    {s/FPS:6.2f}s -> {(s+l)/FPS:6.2f}s  ({l/FPS:.2f}s)")
 
 fails=[]
-# NOTE: at 12fps each sampled frame spans 2.5x the motion of a 30fps frame,
-# so absolute diff values are NOT comparable with the 30fps reference.
-# Grade only what is fps-invariant here; measure the real signature on the master.
 if longest>0.80: fails.append(f"FROZEN {longest:.2f}s > 0.80s - frame sits while VO moves (RULE ZERO)")
 if med<0.8:      fails.append(f"median {med:.2f} too still")
 if pct>58.0:     fails.append(f"dead {pct:.1f}% - too much of the film is inert")
@@ -78,11 +83,10 @@ else:
     print("VERDICT: PASS"); print("PASSNUM 1")
 PY
 
-PASSNUM=$(python3 - <<'PY'
+PASSNUM=$(python3 - <<PY
 import re
-v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('/tmp/d.txt').read())]
-FPS=12; n=len(v); sv=sorted(v); med=sv[n//2]; mx=max(v)
-dr=mx/med if med>0 else 0
+v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('$W/d.txt').read())]
+FPS=12; n=len(v); sv=sorted(v); med=sv[n//2]
 cur=0; longest=0
 for x in v:
     if x<2.0: cur+=1; longest=max(longest,cur)
@@ -93,31 +97,47 @@ PY
 if [ "$PASSNUM" != "1" ]; then echo "RENDER SKIPPED"; exit 0; fi
 
 echo "=== RENDER 30fps ==="
-W=/home/runner/work/box/box/work
-node render.mjs full 30 frames 2>&1|tail -1
-ffmpeg -hide_banner -loglevel error -framerate 30 -i frames/f_%05d.png -c:v libx264 \
+FD=$W/frames
+rm -rf "$FD" && mkdir -p "$FD"
+cd "$R" && node render.mjs full 30 "$FD" 2>&1|tail -1
+N30=$(ls "$FD"/*.png 2>/dev/null | wc -l)
+echo "FRAMES_DONE $N30"
+if [ "$N30" -lt 1000 ]; then echo "RENDER30_FAIL frames=$N30"; exit 3; fi
+
+echo "=== ENCODE ==="
+ffmpeg -hide_banner -loglevel error -framerate 30 -i "$FD/f_%05d.png" -c:v libx264 \
   -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart "$W/silent.mp4" -y
+if [ ! -s "$W/silent.mp4" ]; then echo "ENCODE_FAIL"; exit 4; fi
+ls -la "$W/silent.mp4"
+
 echo "=== MUX VO ==="
-ffmpeg -hide_banner -loglevel error -i "$W/silent.mp4" -i reel/vo.mp3 \
+ffmpeg -hide_banner -loglevel error -i "$W/silent.mp4" -i "$R/vo.mp3" \
   -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$W/MEASURE_v10.mp4" -y
+if [ ! -s "$W/MEASURE_v10.mp4" ]; then echo "MUX_FAIL"; exit 5; fi
+
+echo "=== SHEET ==="
 ffmpeg -hide_banner -loglevel error -i "$W/MEASURE_v10.mp4" -vf "fps=1/2,scale=300:-2,tile=6x4" \
   -frames:v 1 -update 1 "$W/sheet_v10.png" -y
-cp reel/vo.mp3 "$W/vo.mp3" 2>/dev/null || true
-cd "$W" && zip -q deliver10.zip MEASURE_v10.mp4 sheet_v10.png
-ls -la deliver10.zip
-ffprobe -v error -show_entries format=duration,size:stream=codec_type,width,height,nb_frames -of default=nw=1 MEASURE_v10.mp4
-md5sum MEASURE_v10.mp4
+ls -la "$W/sheet_v10.png"
+
+ffprobe -v error -show_entries format=duration,size:stream=codec_type,width,height,nb_frames -of default=nw=1 "$W/MEASURE_v10.mp4"
+md5sum "$W/MEASURE_v10.mp4"
+
+echo "=== ZIP (before signature, so delivery never depends on it) ==="
+cd "$W" && rm -f deliver12.zip && zip -q deliver12.zip MEASURE_v10.mp4 sheet_v10.png
+ls -la "$W/deliver12.zip"
+echo "ZIP_OK"
 
 echo "=== SIGNATURE @30fps (same method as the reference) ==="
-SIG=/home/runner/work/box/box/work/sig.txt
+SIG=$W/sig.txt
 rm -f "$SIG"
 ffmpeg -hide_banner -loglevel error -i "$W/MEASURE_v10.mp4" \
   -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=$SIG" \
   -f null - || echo "SIG_FFMPEG_FAIL"
 if [ -s "$SIG" ]; then
-python3 - <<'PY2'
+python3 - <<PY2
 import re
-v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('/home/runner/work/box/box/work/sig.txt').read())]
+v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('$SIG').read())]
 if not v:
     print("SIG_EMPTY"); raise SystemExit
 n=len(v); sv=sorted(v)
@@ -140,4 +160,4 @@ else
   echo "SIG_MISSING"
 fi
 echo "=== DONE ==="
-# task-id: 1796702561882758467
+# task-id: 1796716461788686870
