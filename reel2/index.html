@@ -165,21 +165,21 @@ const S5=mk('s5',`
   </div>
   <div class="s5-split"></div>`);
 [...document.querySelectorAll('.s5-half')].forEach(h=>h.style.cssText='position:absolute;top:0;bottom:0;width:50%;overflow:hidden;display:flex;align-items:center;justify-content:center');
-$('.s5-l',S5).style.cssText+=';left:0;background:#0C0D11';
-$('.s5-r',S5).style.cssText+=';right:0;background:#101216';
+$('.s5-l',S5).style.cssText+=';left:0;background:#17181D';
+$('.s5-r',S5).style.cssText+=';right:0;background:#E9E5DC';
 $('.s5-wf',S5).style.cssText='width:78%;display:flex;flex-direction:column;gap:18px';
-[...document.querySelectorAll('.s5-blk')].forEach(b=>b.style.cssText+=';border:1px dashed rgba(242,241,238,.22);border-radius:10px');
+[...document.querySelectorAll('.s5-blk')].forEach(b=>b.style.cssText+=';border:1.5px dashed rgba(242,241,238,.52);border-radius:10px;background:rgba(242,241,238,.035)');
 $('.s5-ui',S5).style.cssText='width:88%';
 $('.s5-hd',S5).style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:44px';
 $('.s5-dot',S5).style.cssText='width:26px;height:26px;border-radius:7px;background:#C8F751;display:block';
-$('.s5-ln',S5).style.cssText='height:1px;flex:1;background:rgba(242,241,238,.22);display:block';
-$('.s5-big',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.045em;line-height:1.02;color:#F2F1EE';
-[...document.querySelectorAll('.s5-big em')].forEach(e=>e.style.cssText='font-style:normal;color:#C8F751');
-$('.s5-pill',S5).style.cssText='margin-top:44px;display:inline-block;padding:20px 44px;border-radius:999px;background:#F2F1EE;color:#0A0B0E;font-size:24px;font-weight:600;letter-spacing:.02em';
+$('.s5-ln',S5).style.cssText='height:1px;flex:1;background:rgba(20,18,15,.28);display:block';
+$('.s5-big',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.045em;line-height:1.02;color:#0D0E12';
+[...document.querySelectorAll('.s5-big em')].forEach(e=>e.style.cssText='font-style:normal;color:#3D4A12');
+$('.s5-pill',S5).style.cssText='margin-top:44px;display:inline-block;padding:20px 44px;border-radius:999px;background:#0D0E12;color:#EDE9E1;font-size:24px;font-weight:600;letter-spacing:.02em';
 [...document.querySelectorAll('.s5-tag')].forEach(t=>t.style.cssText='position:absolute;bottom:150px;font-size:17px;letter-spacing:.34em;color:#3A3936;font-weight:600');
-$('.s5-l .s5-tag',S5).style.cssText+=';left:96px';
-$('.s5-r .s5-tag',S5).style.cssText+=';left:60px';
-$('.s5-split',S5).style.cssText='position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(242,241,238,.20);transform-origin:top';
+$('.s5-l .s5-tag',S5).style.cssText+=';left:96px;color:#7C7A74';
+$('.s5-r .s5-tag',S5).style.cssText+=';left:60px;color:#8A8478';
+$('.s5-split',S5).style.cssText='position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(242,241,238,.62);transform-origin:top;z-index:6';
 
 /* ---------- S6 · L06 · bug ---------- */
 const S6=mk('s6',`
