@@ -109,23 +109,35 @@ ffprobe -v error -show_entries format=duration,size:stream=codec_type,width,heig
 md5sum MEASURE_v10.mp4
 
 echo "=== SIGNATURE @30fps (same method as the reference) ==="
+SIG=/home/runner/work/box/box/work/sig.txt
+rm -f "$SIG"
 ffmpeg -hide_banner -loglevel error -i "$W/MEASURE_v10.mp4" \
-  -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=/tmp/m.txt" \
-  -f null - 2>/dev/null
+  -vf "scale=540:960,tblend=all_mode=difference,signalstats,metadata=print:file=$SIG" \
+  -f null - || echo "SIG_FFMPEG_FAIL"
+if [ -s "$SIG" ]; then
 python3 - <<'PY2'
 import re
-v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('/tmp/m.txt').read())]
+v=[float(m) for m in re.findall(r'YAVG=([\d.]+)', open('/home/runner/work/box/box/work/sig.txt').read())]
+if not v:
+    print("SIG_EMPTY"); raise SystemExit
 n=len(v); sv=sorted(v)
 med=sv[n//2]; mx=max(v); p99=sv[int(n*.99)]; p90=sv[int(n*.9)]
-print(f"master frames={n}  median={med:.2f}  p90={p90:.2f}  p99={p99:.2f}  max={mx:.2f}")
+print(f"MASTER frames={n}  median={med:.2f}  p90={p90:.2f}  p99={p99:.2f}  max={mx:.2f}")
 print(f"DR max/med = {mx/med:.1f}x     REF: 81-121x")
 print(f"dead<1.0   = {100*sum(1 for x in v if x<1.0)/n:.1f}%   REF: 33.7-42.4%")
-# bursts are local spikes over 4x the local median
-bursts=0; 
+bursts=0
 for i in range(n):
-    lo=max(0,i-6); hi=min(n,i+7)
-    loc=sorted(v[lo:hi])[len(v[lo:hi])//2]
+    lo=max(0,i-6); hi=min(n,i+7); loc=sorted(v[lo:hi])[len(v[lo:hi])//2]
     if v[i]>4*max(loc,0.5): bursts+=1
 print(f"local spikes >4x local median = {bursts}   REF bursts: 5-7")
+longest=0;cur=0
+for x in v:
+    if x<1.0: cur+=1; longest=max(longest,cur)
+    else: cur=0
+print(f"longest near-static run = {longest/30:.2f}s")
 PY2
-# task-id: 1796698192605921169
+else
+  echo "SIG_MISSING"
+fi
+echo "=== DONE ==="
+# task-id: 1796702561882758467
