@@ -1,27 +1,33 @@
 set -uo pipefail
+# checkout puts the repo at $GITHUB_WORKSPACE/work — resolve from BOX_ROOT, never hardcode
+W="${BOX_ROOT:-$GITHUB_WORKSPACE/work}"
+R="$W/reel"
+echo "=== PATHS ==="
+echo "W=$W"
+echo "R=$R"
+[ -f "$R/index.html" ] || { echo "FATAL_NO_INDEX"; ls -la "$W" | head -20; exit 9; }
+[ -f "$R/vo.mp3" ] || { echo "FATAL_NO_VO"; exit 9; }
+
 if ! command -v ffmpeg >/dev/null 2>&1; then
   (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1
 fi
 command -v ffmpeg >/dev/null || { echo FFMPEG_FAIL; exit 1; }
 
-REPO=/home/runner/work/box/box
-W=$REPO/work
-R=$REPO/reel
 export CHROME_BIN=$(which chromium chromium-browser google-chrome 2>/dev/null|head -1)
-mkdir -p "$W"
+echo "CHROME=$CHROME_BIN"
 
 cd "$R" && npm i --silent puppeteer-core >/dev/null 2>&1
 
 echo "=== DIAG ==="
-node -v; echo "CHROME=$CHROME_BIN"
-echo "CWD=$(pwd)"
-ls -la "$R/vo.mp3" "$R/fonts/" 2>&1 | tail -5
+node -v; echo "CWD=$(pwd)"
+ls -la "$R/vo.mp3" "$R/index.html"
+ls "$R/fonts/"
 
 echo "=== VO DURATION ==="
 VOD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$R/vo.mp3")
 echo "VO=$VOD"
 python3 -c "
-import re,sys
+import re
 s=open('$R/index.html').read()
 m=re.search(r'const DUR\s*=\s*([\d.]+)',s)
 print('DUR_in_html='+m.group(1))
@@ -107,13 +113,14 @@ if [ "$N30" -lt 1000 ]; then echo "RENDER30_FAIL frames=$N30"; exit 3; fi
 echo "=== ENCODE ==="
 ffmpeg -hide_banner -loglevel error -framerate 30 -i "$FD/f_%05d.png" -c:v libx264 \
   -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart "$W/silent.mp4" -y
-if [ ! -s "$W/silent.mp4" ]; then echo "ENCODE_FAIL"; exit 4; fi
+[ -s "$W/silent.mp4" ] || { echo "ENCODE_FAIL"; exit 4; }
 ls -la "$W/silent.mp4"
 
 echo "=== MUX VO ==="
 ffmpeg -hide_banner -loglevel error -i "$W/silent.mp4" -i "$R/vo.mp3" \
   -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$W/MEASURE_v10.mp4" -y
-if [ ! -s "$W/MEASURE_v10.mp4" ]; then echo "MUX_FAIL"; exit 5; fi
+[ -s "$W/MEASURE_v10.mp4" ] || { echo "MUX_FAIL"; exit 5; }
+ls -la "$W/MEASURE_v10.mp4"
 
 echo "=== SHEET ==="
 ffmpeg -hide_banner -loglevel error -i "$W/MEASURE_v10.mp4" -vf "fps=1/2,scale=300:-2,tile=6x4" \
@@ -123,12 +130,12 @@ ls -la "$W/sheet_v10.png"
 ffprobe -v error -show_entries format=duration,size:stream=codec_type,width,height,nb_frames -of default=nw=1 "$W/MEASURE_v10.mp4"
 md5sum "$W/MEASURE_v10.mp4"
 
-echo "=== ZIP (before signature, so delivery never depends on it) ==="
-cd "$W" && rm -f deliver12.zip && zip -q deliver12.zip MEASURE_v10.mp4 sheet_v10.png
-ls -la "$W/deliver12.zip"
+echo "=== ZIP (before signature) ==="
+cd "$W" && rm -f deliver13.zip && zip -q deliver13.zip MEASURE_v10.mp4 sheet_v10.png
+ls -la "$W/deliver13.zip"
 echo "ZIP_OK"
 
-echo "=== SIGNATURE @30fps (same method as the reference) ==="
+echo "=== SIGNATURE @30fps ==="
 SIG=$W/sig.txt
 rm -f "$SIG"
 ffmpeg -hide_banner -loglevel error -i "$W/MEASURE_v10.mp4" \
@@ -160,4 +167,4 @@ else
   echo "SIG_MISSING"
 fi
 echo "=== DONE ==="
-# task-id: 1796716461788686870
+# task-id: 1796717852616453002
