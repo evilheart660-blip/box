@@ -1,5 +1,9 @@
 set -uo pipefail
 W="${BOX_ROOT:-$GITHUB_WORKSPACE/work}"
-cd "$W" || exit 9
-exec bash reel2/task_full.sh
-# task-id: 1796749444903021659
+cd "$W/reel2" || exit 9
+export CHROME_BIN=$(command -v chromium || command -v chromium-browser || true)
+[ -n "$CHROME_BIN" ] || { echo NO_CHROME; exit 2; }
+./ffbin.sh >/dev/null 2>&1 || true
+[ -d node_modules/puppeteer-core ] || timeout 200 npm i -q --no-audit --no-fund puppeteer-core@23
+node probe.mjs 2>&1 | tail -25
+# task-id: 1796751482795882395
