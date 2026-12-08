@@ -27,11 +27,15 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 #brd{position:absolute;inset:0;pointer-events:none;z-index:870;
   background:linear-gradient(to bottom,rgba(0,0,0,.30) 0%,transparent 14%,transparent 84%,rgba(0,0,0,.42) 100%)}
 .shot{position:absolute;inset:0;opacity:0}
+#lgt{position:absolute;inset:-140px;pointer-events:none;z-index:850;will-change:transform;
+  background:radial-gradient(58% 42% at 50% 46%,rgba(255,248,236,.115),rgba(255,248,236,.045) 42%,transparent 72%);
+  mix-blend-mode:screen;opacity:.85}
 .lbl{position:absolute;left:96px;font-size:19px;letter-spacing:.34em;text-transform:uppercase;
   color:var(--ink-3);font-weight:600}
 .hr{position:absolute;height:1px;background:var(--line);transform-origin:left center}
 </style></head><body>
 <div id="stage"></div>
+<div id="lgt"></div>
 <div id="vig"></div><div id="brd"></div><div class="grain" id="gr"></div>
 <script>
 const DUR = 33.60;
@@ -268,6 +272,52 @@ function seek(t){
     S[i].style.visibility = (t>=w.s && t<w.e) ? 'visible' : 'hidden';
   }
 
+  /* ---------- CAMERA · continuous, never still ----------
+     Har shot apne poore window bhar dheere-dheere move karta hai.
+     Entrance animation khatam hone ke baad bhi frame badalta rehta hai,
+     isliye koi frozen hold nahi (RULE ZERO). */
+  {
+    const PUSH = (dur, a, b, key) => {
+      /* dur = shot ki asli length, a/b = move ke hisse */
+      const p = inv(t, a, b);
+      const e = sm(p);
+      return { p, e };
+    };
+    for (let i=0;i<9;i++){
+      const w = WIN[i], len = Math.max(w.e - w.s, 0.9);
+      const el = S[i];
+      if (t < w.s - 0.2 || t > w.e + 0.2) { continue; }
+      /* har shot ka apna camera behaviour — kabhi repeat nahi */
+      const drift = [
+        { sc:[1.000,1.105], x:[ 0, -14], y:[ 0, -44], rot:0.0 },  // S1 slow rise
+        { sc:[1.085,1.000], x:[-12, 18], y:[ 0,  28], rot:-0.6 }, // S2 settle back
+        { sc:[1.000,1.095], x:[ 0,   0], y:[ 10,-30], rot: 0.5 }, // S3 push up
+        { sc:[1.060,1.000], x:[ 16,-10], y:[ 0,   0], rot: 0.0 }, // S4 release
+        { sc:[1.000,1.100], x:[ 0,  -8], y:[ 0, -26], rot:-0.4 }, // S5 push in
+        { sc:[1.075,1.000], x:[-10, 16], y:[ 0,  18], rot: 0.6 }, // S6 ease out
+        { sc:[1.000,1.085], x:[ 0,   0], y:[-14, 22], rot: 0.0 }, // S7 travel down
+        { sc:[1.055,1.000], x:[ 12,-12], y:[ 0,   0], rot:-0.5 }, // S8 drift
+        { sc:[1.000,1.130], x:[ 0,   0], y:[ 8, -14], rot: 0.0 }  // S9 final push
+      ][i];
+      const p = sm(inv(t, w.s, w.e));
+      const sc = lerp(drift.sc[0], drift.sc[1], p);
+      const tx = lerp(drift.x[0],  drift.x[1],  p);
+      const ty = lerp(drift.y[0],  drift.y[1],  p);
+      /* micro hand-held tremor — sirf 1-2px, par har frame me moving */
+      const tr = Math.sin(t*1.27 + i*2.1)*0.55 + Math.sin(t*2.83 + i)*0.32;
+      const tr2 = Math.cos(t*1.11 + i*1.7)*0.45 + Math.cos(t*2.41 + i)*0.28;
+      el.style.transformOrigin = '50% 50%';
+      el.style.transform = `translate(${(tx+tr).toFixed(2)}px,${(ty+tr2).toFixed(2)}px) `
+                         + `scale(${sc.toFixed(5)}) rotate(${(drift.rot*p).toFixed(3)}deg)`;
+    }
+
+    /* key-light dheere traverse karta hai — tonal shift har frame */
+    const L = document.getElementById('lgt');
+    if (L) L.style.transform =
+      `translate(${(Math.sin(t*0.62)*46).toFixed(1)}px,${(Math.cos(t*0.51)*38).toFixed(1)}px) `
+      + `scale(${(1+0.035*Math.sin(t*0.44)).toFixed(4)})`;
+  }
+
   /* ---------- S1 ---------- */
   {
     const s=0.00, R=$('.s1-rule',S1);
@@ -308,6 +358,11 @@ function seek(t){
     $('.s2-meta',S2).style.opacity=inv(t,s+2.55,s+2.95);
     $('.s2-h',S2).style.transform=`scale(${1+0.030*inv(t,s+1.9,s+4.88)})`;
     $('.s2-h',S2).style.transformOrigin='left bottom';
+    /* headline ke baad grid drift + rule shimmer — koi dead tail nahi */
+    $('.s2-grid',S2).style.backgroundPosition=`${(Math.sin((t-s)*0.5)*8).toFixed(1)}px ${-90*inv(t,s+1.5,s+5.2)}px`;
+    [...document.querySelectorAll('.s2-rule')].forEach((r,i)=>{
+      r.style.opacity=(0.35+0.65*Math.abs(Math.sin((t-s)*1.1+i*0.9))).toFixed(3);
+    });
   }
 
   /* ---------- S3 ---------- */
@@ -326,6 +381,14 @@ function seek(t){
     $('.s3-cap',S3).style.opacity=pc;
     $('.s3-cap',S3).style.transform=`translateY(${(1-eo(pc))*26}px)`;
     $('.s3-foot',S3).style.opacity=inv(t,s+1.0,s+1.35);
+    /* cursor ke saath line-by-line reveal — file "likhi" ja rahi hai */
+    const lines=[...document.querySelectorAll('.s3-code div')];
+    lines.forEach((l,i)=>{
+      const pl=inv(t,s+0.85+i*0.14,s+1.05+i*0.14);
+      l.style.opacity=Math.max(0.10, pl);
+      l.style.transform=`translateX(${(1-pl)*10}px)`;
+    });
+    $('.s3-nums',S3).style.opacity=(0.35+0.65*Math.abs(Math.sin((t-s)*0.7))).toFixed(3);
   }
 
   /* ---------- S4 ---------- */
@@ -350,6 +413,9 @@ function seek(t){
       l.style.opacity=pc;
       l.style.transform=`translateX(${(1-pc)*-16}px)`;
     });
+    /* code lines ke baad bhi scroll + field breathing */
+    $('.s4-code',S4).style.transform=`translateY(${-14*inv(t,s+1.5,s+2.98)}px)`;
+    B.style.transform=`translate(-50%,-50%) scale(${(0.84+0.16*p)*press*(1+0.008*Math.sin((t-s)*2.4))})`;
   }
 
 
@@ -442,6 +508,13 @@ function seek(t){
     const pc=inv(t,s+3.52,s+3.94);
     $('.s7-cap',S7).style.opacity=pc;
     $('.s7-cap',S7).style.transform=`translateY(${(1-eo(pc))*24}px)`;
+    /* 3.5s ke baad bhi list zinda rahe — rows ki hairline sweep */
+    const sweep=inv(t,s+3.60,s+4.34);
+    rows.forEach((r,i)=>{
+      r.style.borderBottomColor=`rgba(242,241,238,${(0.10+0.16*Math.abs(Math.sin((t-s)*1.6+i*0.7))).toFixed(3)})`;
+    });
+    /* count wale number ko pulse karo */
+    if(sweep>0){ tot.style.transform=`translateY(0px) scale(${(1+0.012*Math.sin((t-s)*2.2)).toFixed(4)})`; }
   }
 
   /* ---------- S8 ---------- */
@@ -467,6 +540,10 @@ function seek(t){
     const pc=inv(t,s+0.55,s+0.95);
     $('.s8-cap',S8).style.opacity=pc;
     $('.s8-cap',S8).style.transform=`translateY(${(1-eo(pc))*24}px)`;
+    /* hover settle ke baad bhi page ki micro-life */
+    pg.style.transform=`translateY(${-18*inv(t,s+0.4,s+3.34)}px) translateX(${(Math.sin((t-s)*0.8)*2.2).toFixed(2)}px)`;
+    const logo=$('.s8-logo',S8);
+    if(logo) logo.style.opacity=(0.55+0.45*Math.sin((t-s)*1.3)).toFixed(3);
   }
 
   /* ---------- S9 ---------- */
@@ -482,6 +559,8 @@ function seek(t){
     });
     const rl=$('.s9-rule',S9);
     rl.style.width=`${eo(inv(t,s+0.75,s+1.35))*560}px`;
+    /* rule ke baad bhi breathe kare */
+    rl.style.opacity=0.55+0.45*Math.sin((t-s)*0.9);
     const ps=inv(t,s+1.10,s+1.55);
     $('.s9-sub',S9).style.opacity=ps;
     $('.s9-sub',S9).style.transform=`translateY(${(1-eo(ps))*18}px)`;
@@ -492,6 +571,9 @@ function seek(t){
 
   document.getElementById('gr').style.transform=
     `translate(${(Math.sin(t*7.1)*9).toFixed(1)}px,${(Math.cos(t*5.7)*9).toFixed(1)}px)`;
+  /* grain ko har frame pe re-seed karo — film grain "boils", static noise nahi */
+  const g=document.getElementById('gr');
+  if(g) g.style.backgroundPosition=`${(Math.floor(t*57)%180)}px ${(Math.floor(t*93)%180)}px`;
 }
 
 window.seek=seek; window.__duration=DUR;
