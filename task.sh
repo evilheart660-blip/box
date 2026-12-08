@@ -6,9 +6,15 @@ cd "$W/reel2" || { echo FATAL_NO_REEL2; exit 9; }
 echo "=== T0 ==="; date -u +%H:%M:%S
 
 if ! command -v ffmpeg >/dev/null; then
-  timeout 120 sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+  echo "NO_FFMPEG installing"
+  timeout 200 sudo apt-get update -qq >/dev/null 2>&1 || echo "apt-update-slow"
+  timeout 200 sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || echo "apt-install-slow"
 fi
-command -v ffmpeg >/dev/null && echo "FFMPEG=ok" || { echo NO_FFMPEG; exit 1; }
+if ! command -v ffmpeg >/dev/null; then
+  echo "apt failed, trying static build"
+  timeout 240 bash -c 'curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz && mkdir -p /tmp/ffx && tar -xJf /tmp/ff.tar.xz -C /tmp/ffx --strip-components=1 && cp /tmp/ffx/ffmpeg /tmp/ffx/ffprobe /usr/local/bin/ && chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe' 2>&1 || echo "static-failed"
+fi
+command -v ffmpeg >/dev/null && echo "FFMPEG=$(command -v ffmpeg)" || { echo NO_FFMPEG_FATAL; exit 1; }
 
 CH=$(command -v chromium || command -v chromium-browser || command -v google-chrome-stable || true)
 [ -n "$CH" ] || { echo NO_CHROME; exit 2; }
@@ -51,4 +57,4 @@ ls -la contact.png 2>/dev/null
 cd "$W" && rm -f master.zip && zip -q master.zip reel2/MEASURE_BUILD.mp4 reel2/contact.png 2>/dev/null
 ls -la master.zip
 echo "=== MASTER_OK ==="
-# task-id: 1796742610975537871
+# task-id: 1796743563671834236
