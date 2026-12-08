@@ -2,36 +2,29 @@ set -uo pipefail
 W="${BOX_ROOT:-$GITHUB_WORKSPACE/work}"
 cd "$W/reel2" || { echo FATAL_NO_REEL2; exit 9; }
 [ -f index.html ] || { echo FATAL_NO_INDEX; exit 9; }
-[ -f vo.mp3 ] || { echo FATAL_NO_VO; exit 9; }
 
-echo "=== ENV ==="
-node -v; python3 -V
-ls -la
+python3 keyt.py 13.4,14.6,16.0,17.5
+grep -n "const KEY_T" render.mjs
 
 if ! command -v ffmpeg >/dev/null; then
   (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1
 fi
-command -v ffmpeg >/dev/null || { echo FFMPEG_FAIL; exit 1; }
-
-echo "=== CHROME ==="
-CH=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
+CH=$(command -v chromium || command -v chromium-browser || true)
 echo "CHROME=$CH"
-[ -n "$CH" ] || { echo NO_CHROME; exit 2; }
-
-echo "=== NPM ==="
-npm i -q puppeteer-core@23 2>&1 | tail -3 || npm i puppeteer-core 2>&1 | tail -3
-node -e "import('puppeteer-core').then(()=>console.log('PPTR_OK'))" || { echo PPTR_FAIL; exit 3; }
-
 export CHROME_BIN="$CH"
+npm i -q puppeteer-core@23 >/dev/null 2>&1 || npm i puppeteer-core >/dev/null 2>&1
+node -e "import('puppeteer-core').then(()=>console.log('PPTR_OK'))"
 
 echo "=== KEYS ==="
-node render.mjs keys 2>&1 | grep -E "INFO|KEY|FATAL|pageerror" | head -30
-N=$(ls keys/*.png 2>/dev/null | wc -l)
-echo "KEYS_N=$N"
-[ "$N" -ge 10 ] || { echo KEYS_FAIL; exit 4; }
+node render.mjs keys 2>&1 | grep -E "INFO|KEY|FATAL|pageerror" | head -20
+ls -la keys/ 2>/dev/null | tail -8
 
-echo "=== PACK KEYS ==="
+echo "=== STATS (YMAX per frame) ==="
+for f in keys/*.png; do
+  Y=$(ffmpeg -hide_banner -i "$f" -vf "signalstats,metadata=print:key=lavfi.signalstats.YMAX" -f null - 2>&1 | grep -o "YMAX=[0-9]*" | head -1)
+  echo "$(basename $f) $Y"
+done
+
 cd "$W" && rm -f keys.zip && zip -q keys.zip reel2/keys/*.png
-echo "IMAGE_URL $(ls -la keys.zip | awk '{print $5}')"
-echo "=== KEYS_DONE ==="
-# task-id: 1796736911887905356
+echo "=== S5_DONE ==="
+# task-id: 1796739420699221708
