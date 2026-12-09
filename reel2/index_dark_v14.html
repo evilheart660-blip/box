@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="utf-8">
+<title>BUILD</title>
+<style>
+@font-face{font-family:'Inter';src:url('fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A101E}
+body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
+#stage{position:absolute;inset:0;overflow:hidden}
+:root{
+  --void:#0A101E;
+  --ink:#F2F1EE;
+  --ink-2:#A8A6A1;
+  --ink-3:#5C5B58;
+  --paper:#EDE9E1;
+  --paper-2:#D6D0C4;
+  --acid:#C8F751;
+  --red:#E8543C;
+  --line:rgba(242,241,238,0.13);
+}
+.grain{position:absolute;inset:-40px;pointer-events:none;z-index:900;opacity:.16;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  mix-blend-mode:screen;isolation:isolate}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:880;
+  background:radial-gradient(115% 85% at 50% 42%,transparent 40%,rgba(0,0,0,.55) 100%)}
+#brd{position:absolute;inset:0;pointer-events:none;z-index:870;
+  background:linear-gradient(to bottom,rgba(0,0,0,.30) 0%,transparent 14%,transparent 84%,rgba(0,0,0,.42) 100%)}
+.shot{position:absolute;inset:0;opacity:0}
+#lgt{position:absolute;inset:-140px;pointer-events:none;z-index:850;will-change:transform;
+  background:radial-gradient(58% 42% at 50% 46%,rgba(255,248,236,.115),rgba(255,248,236,.045) 42%,transparent 72%);
+  mix-blend-mode:screen;opacity:.85}
+.lbl{position:absolute;left:96px;font-size:19px;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600}
+.hr{position:absolute;height:1px;background:var(--line);transform-origin:left center}
+</style></head><body>
+<div id="stage"></div>
+<div id="lgt"></div>
+<div id="vig"></div><div id="brd"></div><div class="grain" id="gr"></div>
+<script>
+const DUR = 33.60;
+const CUES = [
+ {n:'L01',s:0.000,e:2.260,t:'हर ऐप एक ख़याल से शुरू होता है।'},
+ {n:'L02',s:2.540,e:7.440,t:'काग़ज़ पर नहीं। स्क्रीन पर।'},
+ {n:'L03',s:7.720,e:9.820,t:'शुरू में सिर्फ़ एक ख़ाली फ़ाइल।'},
+ {n:'L04',s:10.100,e:13.080,t:'फिर पहला बटन। जो सच में कुछ करता है।'},
+ {n:'L05',s:13.360,e:17.780,t:'डिज़ाइन बाद में आता है। पहले चीज़ काम करती है।'},
+ {n:'L06',s:18.060,e:21.520,t:'हर बग एक सवाल है। जवाब कोड में मिलता है।'},
+ {n:'L07',s:21.800,e:26.140,t:'टेस्ट पास। तभी भरोसा।'},
+ {n:'L08',s:26.420,e:29.760,t:'और फिर वो पल। जब कोई दूसरा उसे खोलता है।'},
+ {n:'L09',s:30.040,e:33.260,t:'कोई ऐप कभी पूरा नहीं होता। बस शिप हो जाता है।'}
+];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const inv=(t,a,b)=>clamp((t-a)/Math.max(b-a,1e-4),0,1);
+const sm=x=>x*x*(3-2*x);
+const eo=x=>1-Math.pow(1-x,3);
+const ei=x=>x*x*x;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const $=(s,r)=>(r||document).querySelector(s);
+
+// ============ SCENE BUILDER ============
+const stage=$('#stage');
+function mk(cls,html){const d=document.createElement('div');d.className='shot '+cls;if(html)d.innerHTML=html;stage.appendChild(d);return d;}
+
+/* ---------- S1 · L01 · the idea ---------- */
+const S1=mk('s1',`
+  <div class="s1-wrap">
+    <div class="s1-rule"></div>
+    <div class="s1-glyph">
+      <span>ख़</span><span>य़ा</span><span>ल</span>
+    </div>
+    <div class="s1-sub">एक ऐप एक ख़याल से</div>
+    <div class="s1-tick"></div>
+  </div>`);
+$('.s1-wrap',S1).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0';
+$('.s1-rule',S1).style.cssText='position:absolute;left:50%;top:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(242,241,238,.20) 30%,rgba(242,241,238,.20) 70%,transparent);transform-origin:top';
+[...document.querySelectorAll('.s1-glyph span')].forEach(s=>s.style.cssText='display:inline-block;font-size:190px;font-weight:800;letter-spacing:-.055em;color:#F2F1EE;line-height:.92');
+$('.s1-glyph',S1).style.cssText='display:flex;font-size:190px;font-weight:800;letter-spacing:-.055em;color:#F2F1EE;z-index:2;position:relative';
+$('.s1-sub',S1).style.cssText='margin-top:34px;font-size:26px;letter-spacing:.02em;color:#5C5B58;font-weight:500;z-index:2';
+$('.s1-tick',S1).style.cssText='position:absolute;left:50%;top:50%;width:1px;height:96px;margin-left:-0.5px;background:linear-gradient(to bottom,rgba(200,247,81,.85),rgba(200,247,81,.06));z-index:3';
+
+/* ---------- S2 · L02 · paper -> screen ---------- */
+const S2=mk('s2',`
+  <div class="s2-paper">
+    <div class="s2-rule" style="height:2px"></div>
+    <div class="s2-rule" style="height:1px"></div>
+    <div class="s2-rule" style="height:1px"></div>
+    <div class="s2-rule" style="height:1px"></div>
+    <div class="s2-rule" style="height:1px"></div>
+  </div>
+  <div class="s2-grid"></div>
+  <div class="s2-h">
+    <div class="s2-l1"><em>काग़ज़</em> पर नहीं।</div>
+    <div class="s2-l2"><em>स्क्रीन</em> पर।</div>
+  </div>
+  <div class="s2-meta">01 / SURFACE</div>`);
+$('.s2-paper',S2).style.cssText='position:absolute;left:0;right:0;top:0;bottom:0;background:#EDE9E1;display:flex;flex-direction:column;justify-content:center;gap:0;padding:0 96px';
+[...document.querySelectorAll('.s2-rule')].forEach((r,i)=>{r.style.cssText+=`;background:rgba(30,28,24,${i===0?.5:.18});margin:${i===0?'0 0 40px':'0 0 34px'};transform-origin:left;width:${[62,88,74,92,56][i]}%`});
+$('.s2-grid',S2).style.cssText='position:absolute;inset:0;background-image:linear-gradient(rgba(242,241,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(242,241,238,.05) 1px,transparent 1px);background-size:90px 90px;opacity:0';
+$('.s2-h',S2).style.cssText='position:absolute;left:96px;bottom:430px;right:96px;font-weight:800;letter-spacing:-.045em;line-height:.94;font-size:104px';
+$('.s2-l1',S2).style.cssText='color:#0A0B0E;opacity:0;transform:translateY(30px)';
+$('.s2-l2',S2).style.cssText='color:#F2F1EE;opacity:0;transform:translateY(30px);margin-top:14px';
+[...document.querySelectorAll('.s2-h em')].forEach(e=>e.style.cssText='font-style:normal;color:#8A8478');
+$('.s2-meta',S2).style.cssText='position:absolute;left:96px;bottom:200px;font-size:18px;letter-spacing:.34em;color:#4A4843;font-weight:600;opacity:0';
+
+/* ---------- S3 · L03 · empty file ---------- */
+const S3=mk('s3',`
+  <div class="s3-win">
+    <div class="s3-bar"><i></i><i></i><i></i><span>untitled.tsx</span></div>
+    <div class="s3-body">
+      <div class="s3-nums">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div>
+      <div class="s3-code"><span class="s3-cur"></span></div>
+    </div>
+    <div class="s3-foot">0 bytes</div>
+  </div>
+  <div class="s3-cap">शुरू में सिर्फ़ एक ख़ाली फ़ाइल।</div>`);
+$('.s3-win',S3).style.cssText='position:absolute;left:76px;right:76px;top:470px;height:700px;background:rgba(242,241,238,.035);border:1px solid rgba(242,241,238,.14);border-radius:26px;overflow:hidden;backdrop-filter:blur(30px)';
+$('.s3-bar',S3).style.cssText='height:74px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid rgba(242,241,238,.10)';
+[...document.querySelectorAll('.s3-bar i')].forEach(i=>i.style.cssText='width:11px;height:11px;border-radius:50%;background:rgba(242,241,238,.20);display:block');
+$('.s3-bar span',S3).style.cssText='margin-left:16px;font-size:20px;color:#5C5B58;letter-spacing:.01em';
+$('.s3-body',S3).style.cssText='display:flex;padding:36px 0;font-size:26px;line-height:1.9';
+$('.s3-nums',S3).style.cssText='width:78px;text-align:right;padding-right:26px;color:#3A3936;font-variant-numeric:tabular-nums;font-size:22px;line-height:2.24';
+$('.s3-code',S3).style.cssText='flex:1;position:relative;padding-left:26px;border-left:1px solid rgba(242,241,238,.07)';
+$('.s3-cur',S3).style.cssText='position:absolute;left:26px;top:16px;width:3px;height:34px;background:#C8F751';
+$('.s3-foot',S3).style.cssText='position:absolute;right:28px;bottom:24px;font-size:19px;color:#3A3936;letter-spacing:.14em';
+$('.s3-cap',S3).style.cssText='position:absolute;left:76px;right:76px;bottom:520px;font-size:46px;font-weight:700;letter-spacing:-.025em;color:#F2F1EE;line-height:1.25';
+
+
+/* ---------- S4 · L04 · first button ---------- */
+const S4=mk('s4',`
+  <div class="s4-field"></div>
+  <div class="s4-btn"><span>Run</span></div>
+  <div class="s4-ripple"></div>
+  <div class="s4-code">
+    <div class="s4-cl"><b>1</b><code>function <i>run</i>() {</code></div>
+    <div class="s4-cl"><b>2</b><code>&nbsp;&nbsp;return <em>true</em>;</code></div>
+    <div class="s4-cl"><b>3</b><code>}</code></div>
+  </div>
+  <div class="s4-cap">फिर पहला बटन।</div>`);
+$('.s4-field',S4).style.cssText='position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 46%,rgba(242,241,238,.030),transparent 74%)';
+$('.s4-btn',S4).style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:34px 96px;border:1px solid rgba(242,241,238,.30);border-radius:999px;font-size:40px;font-weight:600;color:#F2F1EE;letter-spacing:.01em;z-index:4';
+$('.s4-ripple',S4).style.cssText='position:absolute;left:50%;top:50%;width:150px;height:96px;margin:-48px 0 0 -75px;border:1px solid rgba(242,241,238,.42);border-radius:999px;opacity:0;z-index:3';
+$('.s4-code',S4).style.cssText='position:absolute;left:96px;right:96px;bottom:300px;font-size:25px;line-height:1.86;color:#5C5B58;opacity:0';
+[...document.querySelectorAll('.s4-cl')].forEach(l=>l.style.cssText='display:flex;gap:26px');
+[...document.querySelectorAll('.s4-cl b')].forEach(b=>b.style.cssText='color:#302F2C;font-weight:400;font-variant-numeric:tabular-nums;min-width:22px;text-align:right');
+[...document.querySelectorAll('.s4-cl code')].forEach(c=>c.style.cssText='font-family:ui-monospace,monospace;white-space:pre');
+[...document.querySelectorAll('.s4-cl i')].forEach(c=>c.style.cssText='font-style:normal;color:#C8F751');
+[...document.querySelectorAll('.s4-cl em')].forEach(c=>c.style.cssText='font-style:normal;color:#F2F1EE');
+$('.s4-cap',S4).style.cssText='position:absolute;left:96px;top:300px;font-size:46px;font-weight:700;letter-spacing:-.025em;color:#F2F1EE';
+
+/* ---------- S5 · L05 · wireframe -> styled ---------- */
+const S5=mk('s5',`
+  <div class="s5-half s5-l">
+    <div class="s5-wf">
+      <div class="s5-blk" style="height:120px"></div>
+      <div class="s5-blk" style="height:56px;width:62%"></div>
+      <div class="s5-blk" style="height:56px;width:78%"></div>
+      <div class="s5-blk" style="height:200px"></div>
+    </div>
+    <div class="s5-tag">RAW</div>
+  </div>
+  <div class="s5-half s5-r">
+    <div class="s5-ui">
+      <div class="s5-hd"><span class="s5-dot"></span><span class="s5-ln"></span></div>
+      <div class="s5-big">Works<br>first. <em>Then</em> pretty.</div>
+      <div class="s5-pill"><span class="s5-plbl">ship it</span></div>
+      <div class="s5-rip"></div>
+    </div>
+    <div class="s5-tag">STYLED</div>
+  </div>
+  <div class="s5-split"></div>`);
+[...document.querySelectorAll('.s5-half')].forEach(h=>h.style.cssText='position:absolute;top:0;bottom:0;width:50%;overflow:hidden;display:flex;align-items:center;justify-content:center');
+$('.s5-l',S5).style.cssText+=';left:0;background:#17181D';
+$('.s5-r',S5).style.cssText+=';right:0;background:#E9E5DC';
+$('.s5-wf',S5).style.cssText='width:78%;display:flex;flex-direction:column;gap:18px';
+[...document.querySelectorAll('.s5-blk')].forEach(b=>b.style.cssText+=';border:1.5px dashed rgba(242,241,238,.52);border-radius:10px;background:rgba(242,241,238,.035)');
+$('.s5-ui',S5).style.cssText='width:88%;position:relative';
+$('.s5-hd',S5).style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:44px';
+$('.s5-dot',S5).style.cssText='width:26px;height:26px;border-radius:7px;background:#C8F751;display:block';
+$('.s5-ln',S5).style.cssText='height:1px;flex:1;background:rgba(20,18,15,.28);display:block';
+$('.s5-big',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.045em;line-height:1.02;color:#0D0E12';
+[...document.querySelectorAll('.s5-big em')].forEach(e=>e.style.cssText='font-style:normal;color:#3D4A12');
+$('.s5-pill',S5).style.cssText='margin-top:44px;display:inline-block;padding:20px 44px;border-radius:999px;background:#0D0E12;color:#EDE9E1;font-size:24px;font-weight:600;letter-spacing:.02em';
+$('.s5-rip',S5).style.cssText='position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(200,247,81,.75);opacity:0;pointer-events:none';
+[...document.querySelectorAll('.s5-tag')].forEach(t=>t.style.cssText='position:absolute;bottom:150px;font-size:17px;letter-spacing:.34em;color:#3A3936;font-weight:600');
+$('.s5-l .s5-tag',S5).style.cssText+=';left:96px;color:#7C7A74';
+$('.s5-r .s5-tag',S5).style.cssText+=';left:60px;color:#8A8478';
+$('.s5-split',S5).style.cssText='position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(242,241,238,.62);transform-origin:top;z-index:6';
+
+/* ---------- S6 · L06 · bug ---------- */
+const S6=mk('s6',`
+  <div class="s6-panel">
+    <div class="s6-err">TypeError: cannot read 'value' of undefined</div>
+    <div class="s6-arrow"></div>
+    <div class="s6-fix">const value = data?.value ?? 0;</div>
+    <div class="s6-ok">✓ resolved</div>
+  </div>
+  <div class="s6-lbl">हर बग एक सवाल है।</div>`);
+$('.s6-panel',S6).style.cssText='position:absolute;left:76px;right:76px;top:520px;padding:64px 56px;background:rgba(242,241,238,.03);border:1px solid rgba(242,241,238,.13);border-radius:24px';
+$('.s6-err',S6).style.cssText='font-family:ui-monospace,monospace;font-size:25px;line-height:1.6;color:#E8543C;opacity:0';
+$('.s6-arrow',S6).style.cssText='width:1px;height:90px;background:linear-gradient(to bottom,rgba(232,84,60,.55),rgba(200,247,81,.55));margin:44px 0 44px 12px;transform-origin:top;opacity:0';
+$('.s6-fix',S6).style.cssText='font-family:ui-monospace,monospace;font-size:25px;line-height:1.6;color:#C8F751;opacity:0';
+$('.s6-ok',S6).style.cssText='margin-top:44px;font-size:19px;letter-spacing:.28em;color:#5C5B58;opacity:0';
+$('.s6-lbl',S6).style.cssText='position:absolute;left:96px;top:330px;font-size:46px;font-weight:700;letter-spacing:-.025em;color:#F2F1EE';
+
+/* ---------- S7 · L07 · tests pass ---------- */
+const S7=mk('s7',`
+  <div class="s7-hd">TEST SUITE</div>
+  <div class="s7-list">
+    <div class="s7-row"><span class="s7-name">auth.spec</span><span class="s7-ck">✓</span></div>
+    <div class="s7-row"><span class="s7-name">upload.spec</span><span class="s7-ck">✓</span></div>
+    <div class="s7-row"><span class="s7-name">render.spec</span><span class="s7-ck">✓</span></div>
+    <div class="s7-row"><span class="s7-name">sync.spec</span><span class="s7-ck">✓</span></div>
+  </div>
+  <div class="s7-total"><b>24</b><span>passing · 0 failing</span></div>
+  <div class="s7-cap">टेस्ट पास। तभी भरोसा।</div>`);
+$('.s7-hd',S7).style.cssText='position:absolute;left:96px;top:400px;font-size:19px;letter-spacing:.34em;color:#3A3936;font-weight:600';
+$('.s7-list',S7).style.cssText='position:absolute;left:96px;right:96px;top:480px';
+[...document.querySelectorAll('.s7-row')].forEach(r=>r.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:34px 0;border-bottom:1px solid rgba(242,241,238,.09);opacity:0');
+[...document.querySelectorAll('.s7-name')].forEach(n=>n.style.cssText='font-family:ui-monospace,monospace;font-size:29px;color:#A8A6A1');
+[...document.querySelectorAll('.s7-ck')].forEach(c=>c.style.cssText='font-size:30px;color:#C8F751;opacity:0');
+$('.s7-total',S7).style.cssText='position:absolute;left:96px;top:1130px;display:flex;align-items:baseline;gap:22px;opacity:0';
+$('.s7-total b',S7).style.cssText='font-size:120px;font-weight:800;letter-spacing:-.05em;color:#C8F751;line-height:1;font-variant-numeric:tabular-nums';
+$('.s7-total span',S7).style.cssText='font-size:24px;color:#5C5B58;letter-spacing:.02em';
+$('.s7-cap',S7).style.cssText='position:absolute;left:96px;right:96px;bottom:400px;font-size:52px;font-weight:700;letter-spacing:-.03em;color:#F2F1EE;line-height:1.2';
+
+/* ---------- S8 · L08 · someone else opens it ---------- */
+const S8=mk('s8',`
+  <div class="s8-browser">
+    <div class="s8-bar"><i></i><i></i><i></i><div class="s8-url">build.app</div></div>
+    <div class="s8-page">
+      <div class="s8-logo"></div>
+      <div class="s8-h">Built<br>in public.</div>
+      <div class="s8-txt">a small tool, shipped</div>
+    </div>
+  </div>
+  <div class="s8-pointer"></div>
+  <div class="s8-ring"></div>
+  <div class="s8-cap">दूसरा उसे खोलता है।</div>`);
+$('.s8-browser',S8).style.cssText='position:absolute;left:88px;right:88px;top:430px;height:820px;background:#101216;border:1px solid rgba(242,241,238,.14);border-radius:26px;overflow:hidden;backdrop-filter:blur(26px)';
+$('.s8-bar',S8).style.cssText='height:78px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid rgba(242,241,238,.09)';
+[...document.querySelectorAll('.s8-bar i')].forEach(i=>i.style.cssText='width:11px;height:11px;border-radius:50%;background:rgba(242,241,238,.18);display:block');
+$('.s8-url',S8).style.cssText='margin-left:auto;margin-right:auto;font-size:20px;color:#5C5B58;letter-spacing:.02em';
+$('.s8-page',S8).style.cssText='padding:96px 60px';
+$('.s8-logo',S8).style.cssText='width:44px;height:44px;border-radius:11px;background:#C8F751;margin-bottom:56px';
+$('.s8-h',S8).style.cssText='font-size:92px;font-weight:800;letter-spacing:-.05em;line-height:.98;color:#F2F1EE';
+$('.s8-txt',S8).style.cssText='margin-top:40px;font-size:26px;color:#5C5B58';
+$('.s8-pointer',S8).style.cssText='position:absolute;width:0;height:0;border-left:19px solid #F2F1EE;border-bottom:19px solid transparent;border-right:9px solid transparent;transform:rotate(-14deg);z-index:20;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))';
+$('.s8-ring',S8).style.cssText='position:absolute;width:96px;height:96px;border:2px solid rgba(200,247,81,.75);border-radius:50%;opacity:0;z-index:19';
+$('.s8-cap',S8).style.cssText='position:absolute;left:88px;right:88px;bottom:400px;font-size:52px;font-weight:700;letter-spacing:-.03em;color:#F2F1EE;line-height:1.2';
+
+/* ---------- S9 · L09 · ship ---------- */
+const S9=mk('s9',`
+  <div class="s9-glow"></div>
+  <div class="s9-word"><span>B</span><span>U</span><span>I</span><span>L</span><span>D</span></div>
+  <div class="s9-rule"></div>
+  <div class="s9-sub">कभी पूरा नहीं। बस शिप।</div>
+  <div class="s9-tags"><span>v1.0</span><span>·</span><span>live</span></div>`);
+$('.s9-glow',S9).style.cssText='position:absolute;left:50%;top:44%;width:900px;height:900px;margin:-450px 0 0 -450px;background:radial-gradient(circle,rgba(200,247,81,.10),transparent 62%);opacity:0';
+$('.s9-word',S9).style.cssText='position:absolute;left:0;right:0;top:50%;margin-top:-140px;text-align:center;display:flex;justify-content:center;gap:2px';
+[...document.querySelectorAll('.s9-word span')].forEach(s=>s.style.cssText='display:inline-block;font-size:236px;font-weight:800;letter-spacing:-.06em;line-height:1;color:#F2F1EE;opacity:0');
+$('.s9-rule',S9).style.cssText='position:absolute;left:50%;top:50%;margin-top:130px;width:0;height:1px;background:rgba(242,241,238,.30);transform:translateX(-50%)';
+$('.s9-sub',S9).style.cssText='position:absolute;left:0;right:0;top:50%;margin-top:186px;text-align:center;font-size:30px;color:#A8A6A1;letter-spacing:.01em;opacity:0';
+$('.s9-tags',S9).style.cssText='position:absolute;left:0;right:0;bottom:200px;text-align:center;font-size:19px;letter-spacing:.34em;color:#4A4843;font-weight:600;opacity:0';
+
+// ================= TIMELINE =================
+const S=[S1,S2,S3,S4,S5,S6,S7,S8,S9];
+const WIN=CUES.map((c,i)=>({s:c.s, e:(i<CUES.length-1?CUES[i+1].s:DUR)}));
+
+function seek(t){
+  for(let i=0;i<9;i++){
+    const w=WIN[i];
+    S[i].style.opacity = (t>=w.s && t<w.e) ? 1 : 0;
+    S[i].style.visibility = (t>=w.s && t<w.e) ? 'visible' : 'hidden';
+  }
+
+  /* ---------- CAMERA · continuous, never still ----------
+     Har shot apne poore window bhar dheere-dheere move karta hai.
+     Entrance animation khatam hone ke baad bhi frame badalta rehta hai,
+     isliye koi frozen hold nahi (RULE ZERO). */
+  {
+    const PUSH = (dur, a, b, key) => {
+      /* dur = shot ki asli length, a/b = move ke hisse */
+      const p = inv(t, a, b);
+      const e = sm(p);
+      return { p, e };
+    };
+    for (let i=0;i<9;i++){
+      const w = WIN[i], len = Math.max(w.e - w.s, 0.9);
+      const el = S[i];
+      if (t < w.s - 0.2 || t > w.e + 0.2) {
+        el.style.transform = 'translate(0px,0px) scale(1) rotate(0deg)';
+        continue;
+      }
+      /* har shot ka apna camera behaviour — kabhi repeat nahi */
+      const drift = [
+        { sc:[1.000,1.135], x:[ 0, -34], y:[ 0, -96], rot:0.0 },  // S1 slow rise
+        { sc:[1.115,1.000], x:[-30, 44], y:[ 0,  62], rot:-1.4 }, // S2 settle back
+        { sc:[1.000,1.125], x:[ 0,   0], y:[ 26,-74], rot: 1.2 }, // S3 push up
+        { sc:[1.095,1.000], x:[ 40,-26], y:[ 0,   0], rot: 0.0 }, // S4 release
+        { sc:[1.000,1.140], x:[ 0, -20], y:[ 0, -66], rot:-1.0 }, // S5 push in
+        { sc:[1.110,1.000], x:[-26, 40], y:[ 0,  46], rot: 1.4 }, // S6 ease out
+        { sc:[1.000,1.115], x:[ 0,   0], y:[-36, 58], rot: 0.0 }, // S7 travel down
+        { sc:[1.085,1.000], x:[ 32,-30], y:[ 0,   0], rot:-1.2 }, // S8 drift
+        { sc:[1.000,1.165], x:[ 0,   0], y:[ 20, -38], rot: 0.0 }  // S9 final push
+      ][i];
+      /* RAMP — kabhi zero-velocity pe nahi rukta.
+         smoothstep ka velocity dono ends pe 0 hota hai, isliye har scene
+         ka tail frozen ho jata tha. yahan linear + sine shimmer hai:
+         velocity poore window bhar ~constant rehti hai. */
+      const pRaw = inv(t, w.s, w.e);
+      const p = clamp(pRaw + 0.016*Math.sin(pRaw*Math.PI*2), 0, 1);
+      const sc = lerp(drift.sc[0], drift.sc[1], p);
+      const tx = lerp(drift.x[0],  drift.x[1],  p);
+      const ty = lerp(drift.y[0],  drift.y[1],  p);
+      /* micro hand-held tremor — sirf 1-2px, par har frame me moving */
+      const tr = Math.sin(t*1.27 + i*2.1)*0.55 + Math.sin(t*2.83 + i)*0.32;
+      const tr2 = Math.cos(t*1.11 + i*1.7)*0.45 + Math.cos(t*2.41 + i)*0.28;
+      el.style.transformOrigin = '50% 50%';
+      el.style.transform = `translate(${(tx+tr).toFixed(2)}px,${(ty+tr2).toFixed(2)}px) `
+                         + `scale(${sc.toFixed(5)}) rotate(${(drift.rot*p).toFixed(3)}deg)`;
+    }
+
+    /* key-light dheere traverse karta hai — tonal shift har frame */
+    const L = document.getElementById('lgt');
+    if (L) L.style.transform =
+      `translate(${(Math.sin(t*0.62)*46).toFixed(1)}px,${(Math.cos(t*0.51)*38).toFixed(1)}px) `
+      + `scale(${(1+0.035*Math.sin(t*0.44)).toFixed(4)})`;
+  }
+
+  /* ---------- S1 ---------- */
+  {
+    const s=0.00, R=$('.s1-rule',S1);
+    R.style.transformOrigin='center';
+    R.style.transform=`scaleY(${eo(inv(t,s+0.02,s+0.55))})`;
+    const L=[...document.querySelectorAll('.s1-glyph span')];
+    L.forEach((el,i)=>{
+      const p=eo(inv(t,s+0.30+i*0.10,s+0.30+i*0.10+0.60));
+      el.style.opacity=p;
+      el.style.transform=`translateY(${(1-p)*74}px)`;
+    });
+    $('.s1-glyph',S1).style.transform=`translateY(${-10*inv(t,s,s+2.4)}px)`;
+    $('.s1-sub',S1).style.opacity=inv(t,s+1.05,s+1.55);
+    $('.s1-sub',S1).style.transform=`translateY(${(1-eo(inv(t,s+1.05,s+1.55)))*18}px)`;
+    const sp=$('.s1-tick',S1);
+    sp.style.transform=`translateY(${lerp(-300,-40,eo(inv(t,s+0.50,s+2.15)))}px)`;
+    sp.style.opacity = inv(t,s+0.50,s+0.90)*(1-inv(t,s+1.90,s+2.24));
+  }
+
+  /* ---------- S2 ---------- */
+  {
+    const s=2.54;
+    const rules=[...document.querySelectorAll('.s2-rule')];
+    rules.forEach((r,i)=>{
+      const p=eo(inv(t,s+0.06+i*0.09,s+0.56+i*0.09));
+      r.style.transform=`scaleX(${p})`;
+    });
+    const p1=inv(t,s+0.42,s+0.95);
+    $('.s2-l1',S2).style.opacity=p1;
+    $('.s2-l1',S2).style.transform=`translateY(${(1-eo(p1))*34}px)`;
+    const out=eo(inv(t,s+1.40,s+1.92));
+    $('.s2-paper',S2).style.transform=`translateY(${-out*100}%)`;
+    $('.s2-grid',S2).style.opacity=inv(t,s+1.55,s+2.10);
+    $('.s2-grid',S2).style.backgroundPosition=`0px ${-90*inv(t,s+1.5,s+5.2)}px`;
+    const p2=inv(t,s+1.95,s+2.45);
+    $('.s2-l2',S2).style.opacity=p2;
+    $('.s2-l2',S2).style.transform=`translateY(${(1-eo(p2))*34}px)`;
+    $('.s2-meta',S2).style.opacity=inv(t,s+2.55,s+2.95);
+    $('.s2-h',S2).style.transform=`scale(${1+0.030*inv(t,s+1.9,s+4.88)})`;
+    $('.s2-h',S2).style.transformOrigin='left bottom';
+    /* headline ke baad grid drift + rule shimmer — koi dead tail nahi */
+    $('.s2-grid',S2).style.backgroundPosition=`${(Math.sin((t-s)*0.5)*8).toFixed(1)}px ${-90*inv(t,s+1.5,s+5.2)}px`;
+    [...document.querySelectorAll('.s2-rule')].forEach((r,i)=>{
+      r.style.opacity=(0.35+0.65*Math.abs(Math.sin((t-s)*1.1+i*0.9))).toFixed(3);
+    });
+  }
+
+  /* ---------- S3 ---------- */
+  {
+    const s=7.72;
+    const p=eo(inv(t,s+0.04,s+0.62));
+    const W=$('.s3-win',S3);
+    W.style.opacity=p;
+    W.style.transform=`translateY(${(1-p)*130}px) scale(${0.965+0.035*p + 0.010*inv(t,s+0.6,s+2.3)})`;
+    W.style.transformOrigin='center 40%';
+    const cur=$('.s3-cur',S3);
+    const blink=((t*1.85)%1)<0.52?1:0;
+    cur.style.opacity=0.12+0.88*blink*inv(t,s+0.5,s+0.7);
+    W.style.transform+=` translateY(${-9*inv(t,s+1.2,s+2.10)}px)`;
+    const pc=inv(t,s+0.78,s+1.25);
+    $('.s3-cap',S3).style.opacity=pc;
+    $('.s3-cap',S3).style.transform=`translateY(${(1-eo(pc))*26}px)`;
+    $('.s3-foot',S3).style.opacity=inv(t,s+1.0,s+1.35);
+    /* cursor ke saath line-by-line reveal — file "likhi" ja rahi hai */
+    const lines=[...document.querySelectorAll('.s3-code div')];
+    lines.forEach((l,i)=>{
+      const pl=inv(t,s+0.85+i*0.14,s+1.05+i*0.14);
+      l.style.opacity=Math.max(0.10, pl);
+      l.style.transform=`translateX(${(1-pl)*10}px)`;
+    });
+    $('.s3-nums',S3).style.opacity=(0.35+0.65*Math.abs(Math.sin((t-s)*0.7))).toFixed(3);
+  }
+
+  /* ---------- S4 ---------- */
+  {
+    const s=10.10;
+    const p=eo(inv(t,s+0.04,s+0.62));
+    const B=$('.s4-btn',S4);
+    const press = 1 - 0.045*(inv(t,s+0.72,s+0.80)*(1-inv(t,s+0.80,s+0.92)));
+    B.style.opacity=Math.min(1,p*2);
+    B.style.transform=`translate(-50%,-50%) scale(${(0.84+0.16*p)*press})`;
+    const f=$('.s4-field',S4);
+    f.style.opacity=0.30+0.10*Math.sin((t-s)*1.1);
+    f.style.transform=`scale(${1+0.09*inv(t,s,s+2.98)})`;
+    const rp=$('.s4-ripple',S4);
+    const q=inv(t,s+0.74,s+1.70);
+    rp.style.opacity=0.55*(1-q)*inv(t,s+0.70,s+0.78);
+    rp.style.transform=`translate(-50%,-50%) scale(${1+7.2*q})`;
+    $('.s4-cap',S4).style.opacity=inv(t,s+0.30,s+0.78);
+    const cl=[...document.querySelectorAll('.s4-cl')];
+    cl.forEach((l,i)=>{
+      const pc=eo(inv(t,s+1.15+i*0.13,s+1.55+i*0.13));
+      l.style.opacity=pc;
+      l.style.transform=`translateX(${(1-pc)*-16}px)`;
+    });
+    /* code lines ke baad bhi scroll + field breathing */
+    $('.s4-code',S4).style.transform=`translateY(${-14*inv(t,s+1.5,s+2.98)}px)`;
+    B.style.transform=`translate(-50%,-50%) scale(${(0.84+0.16*p)*press*(1+0.008*Math.sin((t-s)*2.4))})`;
+  }
+
+
+  /* ---------- S5 ---------- */
+  {
+    const s=13.36;
+    const sp=$('.s5-split',S5);
+    sp.style.transform=`scaleY(${eo(inv(t,s+0.05,s+0.52))})`;
+    const l=$('.s5-l',S5);
+    const blks=[...document.querySelectorAll('.s5-blk')];
+    blks.forEach((b,i)=>{
+      const pb=eo(inv(t,s+0.10+i*0.07,s+0.48+i*0.07));
+      b.style.opacity=0.25+0.75*pb;
+      b.style.transform=`scaleX(${0.72+0.28*pb})`;
+      b.style.transformOrigin='left center';
+    });
+    // wireframe keeps breathing the whole time (never frozen)
+    const br=inv(t,s+0.50,s+4.60);
+    blks.forEach((b,i)=>{
+      const k=Math.sin(t*1.55+i*1.1)*0.5+0.5;
+      b.style.opacity=(0.25+0.75*eo(inv(t,s+0.10+i*0.07,s+0.48+i*0.07)))*(0.80+0.20*k*br);
+      b.style.transform+=` translateY(${(-6+12*k)*br*0.5}px)`;
+    });
+    const ui=$('.s5-ui',S5);
+    const pu=eo(inv(t,s+1.00,s+1.62));
+    ui.style.clipPath=`inset(${(1-pu)*100}% 0 0 0)`;
+    ui.style.transform=`translateY(${(1-pu)*30 }px)`;
+    $('.s5-hd',S5).style.opacity=inv(t,s+1.30,s+1.66);
+    const big=$('.s5-big',S5);
+    big.style.opacity=inv(t,s+1.52,s+1.94);
+    big.style.transform=`translateY(${(1-eo(inv(t,s+1.52,s+1.94)))*30}px)`;
+    const pill=$('.s5-pill',S5);
+    const pp=eo(inv(t,s+2.30,s+2.82));
+    pill.style.opacity=pp;
+    pill.style.transform=`translateY(${(1-pp)*22}px)`;
+    /* BEAT · pill ko actually press karte hain — VO kehti hai "kaam karti hai",
+       screen pe kuch kaam hona chahiye. Press -> ripple -> shipped state. */
+    const press=inv(t,s+3.30,s+3.44);
+    const rel=inv(t,s+3.44,s+3.62);
+    const rs=inv(t,s+3.40,s+4.10);
+    pill.style.transform=`translateY(${(1-pp)*22}px) scale(${1-0.055*press*(1-rel)})`;
+    const lbl=$('.s5-plbl',S5);
+    if(lbl) lbl.textContent = rs>0.5 ? 'shipped ✓' : 'ship it';
+    pill.style.background = rs>0.5 ? '#C8F751' : '#0D0E12';
+    pill.style.color = rs>0.5 ? '#0D0E12' : '#EDE9E1';
+    const rip=$('.s5-rip',S5);
+    if(rip){
+      /* ripple ko pill ke actual centre pe rakho — offsetLeft pre-transform
+         hai, isliye camera push ke scale se double-scale nahi hoga */
+      rip.style.left=(pill.offsetLeft+pill.offsetWidth/2)+'px';
+      rip.style.top=(pill.offsetTop+pill.offsetHeight/2)+'px';
+      rip.style.opacity=0.55*(1-rs)*inv(t,s+3.38,s+3.44);
+      rip.style.transform=`scale(${1+7.5*rs})`;
+    }
+    // after pill lands, camera pushes in slowly (no dead hold)
+    const push=inv(t,s+2.62,s+4.62);
+    const pe=sm(push);
+    $('.s5-r',S5).style.transform=`scale(${1+0.150*pe})`;
+    $('.s5-r',S5).style.transformOrigin='62% 44%';
+    $('.s5-l',S5).style.transform=`scale(${1+0.105*pe})`;
+    $('.s5-l',S5).style.transformOrigin='38% 44%';
+    [...document.querySelectorAll('.s5-tag')].forEach((tg,i)=>{
+      tg.style.opacity=inv(t,s+0.30+i*0.55,s+0.68+i*0.55);
+    });
+  }
+
+  /* ---------- S6 ---------- */
+  {
+    const s=18.06;
+    const p=eo(inv(t,s+0.03,s+0.55));
+    const P=$('.s6-panel',S6);
+    P.style.opacity=p;
+    P.style.transform=`translateY(${(1-p)*56}px)`;
+    const E=$('.s6-err',S6);
+    E.style.opacity=inv(t,s+0.22,s+0.62);
+    const sh=inv(t,s+0.28,s+0.40)*(1-inv(t,s+0.40,s+0.56));
+    E.style.transform=`translateX(${sh*9-(sh>0?4.5:0)}px)`;
+    $('.s6-arrow',S6).style.opacity=inv(t,s+1.02,s+1.36);
+    $('.s6-arrow',S6).style.transform=`scaleY(${eo(inv(t,s+1.02,s+1.42))})`;
+    const F=$('.s6-fix',S6);
+    F.style.opacity=inv(t,s+1.28,s+1.72);
+    F.style.transform=`translateY(${(1-eo(inv(t,s+1.28,s+1.72)))*16}px)`;
+    $('.s6-ok',S6).style.opacity=inv(t,s+1.90,s+2.24);
+    $('.s6-lbl',S6).style.opacity=inv(t,s+0.10,s+0.50);
+    $('.s6-lbl',S6).style.transform=`translateY(${(1-eo(inv(t,s+0.10,s+0.50)))*20}px)`;
+  }
+
+  /* ---------- S7 ---------- */
+  {
+    const s=21.80, W=4.34;
+    $('.s7-hd',S7).style.opacity=inv(t,s+0.05,s+0.45);
+    const rows=[...document.querySelectorAll('.s7-row')];
+    const cks=[...document.querySelectorAll('.s7-ck')];
+    rows.forEach((r,i)=>{
+      const b=s+0.30+i*0.78;
+      const pr=eo(inv(t,b,b+0.42));
+      r.style.opacity=pr;
+      r.style.transform=`translateX(${(1-pr)*-22}px)`;
+      const pc=inv(t,b+0.36,b+0.62);
+      cks[i].style.opacity=pc;
+      cks[i].style.transform=`scale(${lerp(0.5,1,eo(inv(t,b+0.36,b+0.66)))})`;
+    });
+    const tot=$('.s7-total',S7);
+    const bT=s+3.30;
+    const pt=eo(inv(t,bT,bT+0.42));
+    tot.style.opacity=pt;
+    tot.style.transform=`translateY(${(1-pt)*26}px)`;
+    const num=Math.round(24*sm(inv(t,bT+0.10,bT+0.70)));
+    if($('.s7-total b',S7).textContent!==String(num)) $('.s7-total b',S7).textContent=num;
+    const pc=inv(t,s+3.52,s+3.94);
+    $('.s7-cap',S7).style.opacity=pc;
+    $('.s7-cap',S7).style.transform=`translateY(${(1-eo(pc))*24}px)`;
+    /* 3.5s ke baad bhi list zinda rahe — rows ki hairline sweep */
+    const sweep=inv(t,s+3.60,s+4.34);
+    rows.forEach((r,i)=>{
+      r.style.borderBottomColor=`rgba(242,241,238,${(0.10+0.16*Math.abs(Math.sin((t-s)*1.6+i*0.7))).toFixed(3)})`;
+    });
+    /* count wale number ko pulse karo */
+    if(sweep>0){ tot.style.transform=`translateY(0px) scale(${(1+0.012*Math.sin((t-s)*2.2)).toFixed(4)})`; }
+  }
+
+  /* ---------- S8 ---------- */
+  {
+    const s=26.42;
+    const p=eo(inv(t,s+0.03,s+0.65));
+    const B=$('.s8-browser',S8);
+    B.style.opacity=p;
+    B.style.transform=`translateY(${(1-p)*70}px) scale(${0.975+0.025*p})`;
+    B.style.transformOrigin='center 35%';
+    const pg=$('.s8-page',S8);
+    pg.style.transform=`translateY(${-18*inv(t,s+0.4,s+3.2)}px)`;
+    const ptr=$('.s8-pointer',S8);
+    const mp=eo(inv(t,s+0.85,s+2.35));
+    const px=lerp(150,700,mp), py=lerp(1560,1010,mp);
+    ptr.style.left=px+'px'; ptr.style.top=py+'px';
+    ptr.style.opacity=inv(t,s+0.80,s+1.05)*(1-inv(t,s+2.9,s+3.3));
+    const rg=$('.s8-ring',S8);
+    const rq=inv(t,s+2.30,s+2.95);
+    rg.style.left=(px-48)+'px'; rg.style.top=(py-48)+'px';
+    rg.style.opacity=0.85*(1-rq)*inv(t,s+2.26,s+2.36);
+    rg.style.transform=`scale(${0.35+1.0*rq})`;
+    const pc=inv(t,s+0.55,s+0.95);
+    $('.s8-cap',S8).style.opacity=pc;
+    $('.s8-cap',S8).style.transform=`translateY(${(1-eo(pc))*24}px)`;
+    /* hover settle ke baad bhi page ki micro-life */
+    pg.style.transform=`translateY(${-24*inv(t,s+0.4,s+3.34)}px) translateX(${(Math.sin((t-s)*0.8)*4.5).toFixed(2)}px)`;
+    const logo=$('.s8-logo',S8);
+    if(logo) logo.style.opacity=(0.55+0.45*Math.sin((t-s)*1.3)).toFixed(3);
+  }
+
+  /* ---------- S9 ---------- */
+  {
+    const s=30.04;
+    $('.s9-glow',S9).style.opacity=0.9*inv(t,s+0.15,s+1.30);
+    /* glow ka scale breathe — poore scene bhar, tail me bhi zinda */
+    const gl=$('.s9-glow',S9);
+    gl.style.transform=`scale(${(0.88+0.10*Math.sin((t-s)*0.85)).toFixed(4)})`;
+    const W=[...document.querySelectorAll('.s9-word span')];
+    W.forEach((el,i)=>{
+      const p=eo(inv(t,s+0.10+i*0.075,s+0.60+i*0.075));
+      el.style.opacity=p;
+      el.style.transform=`translateY(${(1-p)*62}px) scaleY(${0.90+0.10*p})`;
+      el.style.transformOrigin='bottom';
+    });
+    const rl=$('.s9-rule',S9);
+    rl.style.width=`${eo(inv(t,s+0.75,s+1.35))*560}px`;
+    /* rule ke baad bhi breathe kare */
+    rl.style.opacity=0.55+0.45*Math.sin((t-s)*0.9);
+    const ps=inv(t,s+1.10,s+1.55);
+    $('.s9-sub',S9).style.opacity=ps;
+    $('.s9-sub',S9).style.transform=`translateY(${(1-eo(ps))*18}px)`;
+    $('.s9-tags',S9).style.opacity=inv(t,s+1.65,s+2.10);
+    $('.s9-word',S9).style.transform=`scale(${1+0.014*inv(t,s+0.7,s+3.2)})`;
+    $('.s9-word',S9).style.transformOrigin='center';
+  }
+
+  document.getElementById('gr').style.transform=
+    `translate(${(Math.sin(t*7.1)*9).toFixed(1)}px,${(Math.cos(t*5.7)*9).toFixed(1)}px)`;
+  /* grain ko har frame pe re-seed karo — film grain "boils", static noise nahi */
+  const g=document.getElementById('gr');
+  if(g) g.style.backgroundPosition=`${(t*137)%180}px ${(t*211)%180}px`;
+}
+
+window.seek=seek; window.__duration=DUR;
+let raf, t0=null;
+function loop(ts){ if(t0===null)t0=ts; const t=((ts-t0)/1000)%DUR; seek(t); raf=requestAnimationFrame(loop); }
+const qp=new URLSearchParams(location.search);
+document.fonts.ready.then(()=>{ seek(qp.has('clean')?parseFloat(qp.get('t')||'0'):0);
+  window.__ready=true; if(!qp.has('clean')) raf=requestAnimationFrame(loop); });
+
+</script>
+</body></html>
