@@ -43,17 +43,17 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <div id="ghost"><b id="gnum">01</b></div>
 <div id="vig"></div><div class="fiber" id="fb"></div>
 <script>
-const DUR = 33.282;
+const DUR = 39.052;
 const CUES = [
- {n:'L01',s:0.000,e:2.260,t:'हर ऐप एक ख़याल से शुरू होता है।'},
- {n:'L02',s:2.540,e:7.440,t:'काग़ज़ पर नहीं। स्क्रीन पर।'},
- {n:'L03',s:7.720,e:9.820,t:'शुरू में सिर्फ़ एक ख़ाली फ़ाइल।'},
- {n:'L04',s:10.100,e:13.080,t:'फिर पहला बटन। जो सच में कुछ करता है।'},
- {n:'L05',s:13.360,e:17.780,t:'डिज़ाइन बाद में आता है। पहले चीज़ काम करती है।'},
- {n:'L06',s:18.060,e:21.520,t:'हर बग एक सवाल है। जवाब कोड में मिलता है।'},
- {n:'L07',s:21.800,e:26.140,t:'टेस्ट पास। तभी भरोसा।'},
- {n:'L08',s:26.420,e:29.760,t:'और फिर वो पल। जब कोई दूसरा उसे खोलता है।'},
- {n:'L09',s:30.040,e:33.260,t:'कोई ऐप कभी पूरा नहीं होता। बस शिप हो जाता है।'}
+ {n:'L01',s:0.180,e:4.040,t:'हर ऐप एक ख़याल से शुरू होता है।'},
+ {n:'L02',s:4.040,e:7.708,t:'काग़ज़ पर नहीं। स्क्रीन पर।'},
+ {n:'L03',s:7.708,e:10.776,t:'शुरू में सिर्फ़ एक ख़ाली फ़ाइल।'},
+ {n:'L04',s:10.776,e:15.956,t:'फिर पहला बटन। जो सच में काम करता है।'},
+ {n:'L05',s:15.956,e:20.344,t:'डिज़ाइन बाद में। पहले चीज़ काम करे।'},
+ {n:'L06',s:20.344,e:25.236,t:'हर बग एक सवाल है। जवाब कोड में।'},
+ {n:'L07',s:25.236,e:28.808,t:'टेस्ट पास। तभी भरोसा।'},
+ {n:'L08',s:28.808,e:34.012,t:'फिर वो पल। जब कोई और उसे खोलता है।'},
+ {n:'L09',s:34.012,e:39.052,t:'कोई ऐप पूरा नहीं होता। बस शिप होता है।'}
 ];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const inv=(t,a,b)=>clamp((t-a)/Math.max(b-a,1e-4),0,1);
@@ -88,7 +88,7 @@ const S1=mk('s1',`
 $('.s1-svg',S1).style.cssText='position:absolute;inset:0;width:1080px;height:1920px';
 $('.s1-arc',S1).style.cssText='stroke-dasharray:2739;stroke-dashoffset:2739';
 $('.s1-dot',S1).style.cssText='position:absolute;left:392px;top:748px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#0CA100;opacity:0';
-$('.s1-hd',S1).style.cssText='position:absolute;left:96px;right:110px;top:1206px;text-align:left;font-size:134px;font-weight:800;letter-spacing:-.055em;color:#0A0A0A;line-height:1;opacity:0';
+$('.s1-hd',S1).style.cssText='position:absolute;left:96px;right:110px;top:1206px;text-align:left;font-size:104px;font-weight:800;letter-spacing:-.048em;color:#0A0A0A;line-height:1.06;opacity:0';
 $('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1400px;text-align:left;font-size:32px;line-height:1.55;color:#5A5A5A;font-weight:500;opacity:0';
 
 /* ══ S2 · paper leaves, device arrives over it ══ */
@@ -97,9 +97,9 @@ const S2=mk('s2',`
   <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
   <div class="s2-txt"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
 `);
-$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-120px;width:1260px;height:1020px;background:#151515;transform:rotate(-2.4deg);box-shadow:0 30px 80px rgba(10,10,10,.30)';
+$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-120px;width:1260px;height:1020px;background:#151515;transform:rotate(-1.0deg);box-shadow:0 30px 80px rgba(10,10,10,.30)';
 $('.s2-lines',S2).style.cssText='position:absolute;left:170px;right:170px;top:250px;height:640px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.42) 0 2px,transparent 2px 52px)';
-$('.s2-x',S2).style.cssText='position:absolute;right:220px;bottom:120px;font-size:120px;font-weight:300;color:rgba(255,255,255,.65);line-height:1';
+$('.s2-x',S2).style.cssText='position:absolute;right:220px;bottom:120px;font-size:98px;font-weight:300;color:rgba(255,255,255,.60);line-height:1';
 $('.s2-dev',S2).style.cssText='position:absolute;left:474px;top:900px;width:780px;height:1080px;background:#FFFFFF;border:3px solid #0A0A0A;border-radius:48px;overflow:hidden;box-shadow:18px 18px 0 rgba(10,10,10,.18), 36px 44px 80px rgba(10,10,10,.30);opacity:0';
 $('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:88px;border-bottom:2px solid #0A0A0A;background:#0CA100';
 $('.s2-devbody',S2).style.cssText='position:absolute;left:58px;right:58px;top:150px;bottom:86px;background:repeating-linear-gradient(to bottom,#111 0 26px,transparent 26px 74px),repeating-linear-gradient(to bottom,transparent 0 60px,#0CA100 60px 62px,transparent 62px 148px)';
@@ -123,7 +123,7 @@ $('.s3-name',S3).style.cssText='position:absolute;left:0;right:0;top:150px;heigh
 $('.s3-ext',S3).style.cssText='color:#0CA100';
 $('.s3-gut',S3).style.cssText='position:absolute;left:0;top:246px;width:96px;bottom:0;border-right:1.5px solid #DCDCDC;text-align:center;font-size:24px;line-height:72px;color:#3A3A3A;padding-top:14px;font-variant-numeric:tabular-nums;background:#FAFAF8';
 $('.s3-caret',S3).style.cssText='position:absolute;left:136px;top:330px;width:5px;height:52px;background:#0CA100;box-shadow:0 0 22px rgba(12,161,0,.55)';
-$('.s3-bytes',S3).style.cssText='position:absolute;left:136px;top:430px;font-size:190px;font-weight:800;letter-spacing:-.06em;line-height:1;color:#0A0A0A;opacity:.10;font-variant-numeric:tabular-nums';
+$('.s3-bytes',S3).style.cssText='position:absolute;left:136px;top:430px;font-size:150px;font-weight:800;letter-spacing:-.05em;line-height:1;color:#0A0A0A;opacity:.10;font-variant-numeric:tabular-nums';
 $('.s3-tag',S3).style.cssText='position:absolute;left:136px;top:632px;font-size:19px;font-weight:700;letter-spacing:.34em;color:#0CA100';
 $('.s3-txt',S3).style.cssText='position:absolute;left:132px;right:96px;bottom:160px;text-align:left;font-size:56px;font-weight:700;letter-spacing:-.031em;line-height:1.3;color:#0A0A0A;opacity:0';
 
@@ -136,7 +136,7 @@ const S4=mk('s4',`
 $('.s4-btn',S4).style.cssText='position:absolute;left:104px;top:606px;width:286px;height:286px;border-radius:50%;background:#0CA100;display:flex;align-items:center;justify-content:center;box-shadow:14px 14px 0 rgba(10,10,10,.10), 30px 34px 62px rgba(10,10,10,.12);opacity:0';
 $('.s4-lbl',S4).style.cssText='font-size:46px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em';
 $('.s4-out',S4).style.cssText='position:absolute;left:0;right:-30px;top:966px;text-align:right';
-$('.s4-num',S4).style.cssText='font-size:336px;font-weight:800;letter-spacing:-.078em;color:#0A0A0A;line-height:1;font-variant-numeric:tabular-nums';
+$('.s4-num',S4).style.cssText='font-size:256px;font-weight:800;letter-spacing:-.062em;color:#0A0A0A;line-height:1;font-variant-numeric:tabular-nums';
 $('.s4-txt',S4).style.cssText='position:absolute;left:96px;right:200px;bottom:196px;text-align:left;font-size:46px;font-weight:700;letter-spacing:-.026em;line-height:1.34;color:#0A0A0A;opacity:0';
 $('.s4-em',S4).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
 
@@ -199,7 +199,7 @@ const S7=mk('s7',`
   <div class="s7-txt">टेस्ट पास।<br><span class="s7-em">तभी भरोसा।</span></div>
 `);
 $('.s7-count',S7).style.cssText='position:absolute;left:0;right:-24px;top:404px;text-align:right;font-variant-numeric:tabular-nums;line-height:.9;opacity:0';
-$('.s7-n',S7).style.cssText='font-size:304px;font-weight:800;letter-spacing:-.076em;color:#0A0A0A';
+$('.s7-n',S7).style.cssText='font-size:238px;font-weight:800;letter-spacing:-.060em;color:#0A0A0A';
 $('.s7-d',S7).style.cssText='font-size:96px;font-weight:700;letter-spacing:-.04em;color:#DBDBDB;margin-left:8px';
 $('.s7-bar',S7).style.cssText='position:absolute;left:120px;right:262px;top:800px;height:8px;background:#EDEDED;border-radius:4px;overflow:hidden;opacity:0';
 $('.s7-fill',S7).style.cssText='position:absolute;left:0;top:0;height:100%;width:0%;background:#0CA100;border-radius:4px';
@@ -234,7 +234,7 @@ const S9=mk('s9',`
   </div>
 `);
 $('.s9-wrap',S9).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 96px 180px';
-$('.s9-word',S9).style.cssText='display:flex;margin-left:-22px;font-size:300px;font-weight:800;letter-spacing:-.070em;color:#0A0A0A;line-height:.94';
+$('.s9-word',S9).style.cssText='display:flex;margin-left:-22px;font-size:228px;font-weight:800;letter-spacing:-.056em;color:#0A0A0A;line-height:1';
 $$('.s9-word span',S9).forEach(s=>s.style.cssText='display:inline-block;opacity:0');
 $('.s9-g',S9).style.color='#0CA100';
 $('.s9-rule',S9).style.cssText='width:0px;height:6px;background:#0CA100;margin-top:34px;margin-left:6px';
@@ -242,9 +242,9 @@ $('.s9-txt',S9).style.cssText='margin-top:58px;text-align:left;font-size:44px;fo
 $('.s9-em',S9).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
 
 const SHOTS=[
- {el:S1,s:0.000,e:2.540},{el:S2,s:2.540,e:7.720},{el:S3,s:7.720,e:10.100},
- {el:S4,s:10.100,e:13.360},{el:S5,s:13.360,e:18.060},{el:S6,s:18.060,e:21.800},
- {el:S7,s:21.800,e:26.420},{el:S8,s:26.420,e:30.040},{el:S9,s:30.040,e:33.282}
+ {el:S1,s:0.180,e:4.040},{el:S2,s:4.040,e:7.708},{el:S3,s:7.708,e:10.776},
+ {el:S4,s:10.776,e:15.956},{el:S5,s:15.956,e:20.344},{el:S6,s:20.344,e:25.236},
+ {el:S7,s:25.236,e:28.808},{el:S8,s:28.808,e:34.012},{el:S9,s:34.012,e:39.052}
 ];
 
 function liveAt(t){
@@ -260,29 +260,29 @@ function liveAt(t){
   /* S1 — arc draws, dot lands, breathing glow */
   {
     const arc=$('.s1-arc',S1);
-    const d=sm(inv(t,-0.55,1.35));
+    const d=sm(inv(t,-0.55,1.730));
     if(arc) arc.style.strokeDashoffset=(2739*(1-d)).toFixed(1);
     const dot=$('.s1-dot',S1);
     if(dot){
-      const dd=eo(inv(t,0.62,1.12));
+      const dd=eo(inv(t,0.73,1.23));
       dot.style.opacity=dd.toFixed(3);
       dot.style.transform=`scale(${(0.3+0.7*dd)*(1+0.055*Math.sin(t*2.4))})`;
       dot.style.boxShadow='0 12px 26px rgba(10,10,10,.22)';
     }
     const hd=$('.s1-hd',S1);
-    if(hd){ const p=eo(inv(t,-0.10,0.55)); hd.style.opacity=p; hd.style.transform=`translateY(${(1-p)*36}px)`; }
+    if(hd){ const p=eo(inv(t,0.08,0.68)); hd.style.opacity=p; hd.style.transform=`translateY(${(1-p)*36}px)`; }
     const sb=$('.s1-sub',S1);
-    if(sb){ const p=eo(inv(t,0.40,1.15)); sb.style.opacity=p; sb.style.transform=`translateY(${(1-p)*24}px)`; }
+    if(sb){ const p=eo(inv(t,0.53,1.23)); sb.style.opacity=p; sb.style.transform=`translateY(${(1-p)*24}px)`; }
   }
 
   /* S2 — paper slides out, device slides over, lines scroll */
   {
-    const s=2.540;
+    const s=4.040;
     const pOut=sm(inv(t,s+0.55,s+1.85));
     const pIn=eo(inv(t,s+1.45,s+2.55));
     const paper=$('.s2-paper',S2);
     if(paper){
-      paper.style.transform=`translate(${-160*pOut}px,${40*pOut}px) rotate(${-6*pOut}deg)`;
+      paper.style.transform=`translate(${-160*pOut}px,${26*pOut}px) rotate(${-2.2*pOut}deg)`;
       paper.style.opacity=(1-0.85*pOut).toFixed(3);
     }
     const dev=$('.s2-dev',S2);
@@ -299,7 +299,7 @@ function liveAt(t){
 
   /* S3 — empty sheet drifts, caret blinks */
   {
-    const s=7.720;
+    const s=7.708;
     const sh=$('.s3-sheet',S3);
     if(sh){
       const p=eo(inv(t,s-0.04,s+0.26));
@@ -315,7 +315,7 @@ function liveAt(t){
 
   /* S4 — press, counter climbs with it */
   {
-    const s=10.100;
+    const s=10.776;
     const press=inv(t,s+1.05,s+1.20);
     const rel=inv(t,s+1.20,s+1.34);
     const cnt=eo(inv(t,s+1.18,s+2.15));
@@ -335,7 +335,7 @@ function liveAt(t){
 
   /* S5 — wipe across, raw->styled, press->shipped */
   {
-    const s=13.360;
+    const s=15.956;
     const wp=sm(inv(t,s+0.55,s+1.55));
     const wipe=$('.s5-wipe',S5);
     if(wipe){
@@ -374,7 +374,7 @@ function liveAt(t){
 
   /* S6 — green scan runs down and stops on the bad line */
   {
-    const s=18.060;
+    const s=20.344;
     const code=$('.s6-code',S6);
     if(code){ const p=eo(inv(t,s+0.08,s+0.72)); code.style.opacity=p; code.style.transform=`translateY(${(1-p)*60}px)`; }
     const scan=$('.s6-scan',S6);
@@ -394,7 +394,7 @@ function liveAt(t){
 
   /* S7 — 0 -> 24, bar fills, tick lands */
   {
-    const s=21.800;
+    const s=25.236;
     const cnt=eo(inv(t,s+0.45,s+2.85));
     const n=$('.s7-n',S7);
     if(n) n.textContent=String(Math.round(24*cnt));
@@ -416,7 +416,7 @@ function liveAt(t){
 
   /* S8 — tilt in, straighten as it loads, skeleton breathes */
   {
-    const s=26.420;
+    const s=28.808;
     const dev=$('.s8-dev',S8);
     if(dev){
       const p=eo(inv(t,s-0.04,s+0.22));
@@ -437,7 +437,7 @@ function liveAt(t){
 
   /* S9 — letters resolve from blur, rule draws, keeps breathing */
   {
-    const s=30.040;
+    const s=34.012;
     $$('.s9-word span',S9).forEach((e,i)=>{
       const p=eo(inv(t,s+0.06+i*0.075,s+0.62+i*0.075));
       e.style.opacity=p;
@@ -482,14 +482,14 @@ function liveAt(t){
       for(let i=0;i<SHOTS.length;i++){ if(t<SHOTS[i].e){ idx=i; break; } }
       const cu=SHOTS[idx];
       gn.textContent=String(idx+1).padStart(2,'0');
-      const fs=1180;
+      const fs=920;
       gn.style.fontSize=fs+'px';
       const lp=clamp((t-cu.s)/Math.max(cu.e-cu.s,1e-3),0,1);
       /* long slow lateral drift + slight vertical sink, unique per scene parity */
       const dir=(idx%2===0)?1:-1;
       const x=-320+dir*(120*lp)+70*Math.sin(t*0.31);
       const y=180+idx*40-90*lp;
-      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(6+3*lp)).toFixed(2)}deg)`;
+      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(2+1.5*lp)).toFixed(2)}deg)`;
       gn.style.opacity=(0.075+0.030*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
       gn.style.color=(idx%3===2)?'#0CA100':'#0A0A0A';
     }
