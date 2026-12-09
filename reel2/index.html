@@ -249,8 +249,10 @@ const SHOTS=[
 
 function liveAt(t){
   for(const sh of SHOTS){
-    const inA=inv(t,sh.s-0.05,sh.s+0.06);
-    const outA=inv(t,sh.e-0.05,sh.e+0.02);
+    /* overlap-safe: next is fully up BEFORE prev starts leaving, so the
+       frame is never transparent. Hard cut feel, zero white flash. */
+    const inA=inv(t,sh.s-0.20,sh.s-0.02);
+    const outA=inv(t,sh.e-0.02,sh.e+0.16);
     const op=Math.min(inA,1-outA);
     sh.el.style.opacity=op.toFixed(4);
   }
@@ -258,19 +260,19 @@ function liveAt(t){
   /* S1 — arc draws, dot lands, breathing glow */
   {
     const arc=$('.s1-arc',S1);
-    const d=sm(inv(t,0.10,1.55));
+    const d=sm(inv(t,-0.55,1.35));
     if(arc) arc.style.strokeDashoffset=(2739*(1-d)).toFixed(1);
     const dot=$('.s1-dot',S1);
     if(dot){
-      const dd=eo(inv(t,1.10,1.62));
+      const dd=eo(inv(t,0.62,1.12));
       dot.style.opacity=dd.toFixed(3);
       dot.style.transform=`scale(${(0.3+0.7*dd)*(1+0.055*Math.sin(t*2.4))})`;
       dot.style.boxShadow='0 12px 26px rgba(10,10,10,.22)';
     }
     const hd=$('.s1-hd',S1);
-    if(hd){ const p=eo(inv(t,0.55,1.25)); hd.style.opacity=p; hd.style.transform=`translateY(${(1-p)*36}px)`; }
+    if(hd){ const p=eo(inv(t,-0.10,0.55)); hd.style.opacity=p; hd.style.transform=`translateY(${(1-p)*36}px)`; }
     const sb=$('.s1-sub',S1);
-    if(sb){ const p=eo(inv(t,0.95,1.75)); sb.style.opacity=p; sb.style.transform=`translateY(${(1-p)*24}px)`; }
+    if(sb){ const p=eo(inv(t,0.40,1.15)); sb.style.opacity=p; sb.style.transform=`translateY(${(1-p)*24}px)`; }
   }
 
   /* S2 — paper slides out, device slides over, lines scroll */
@@ -488,7 +490,7 @@ function liveAt(t){
       const x=-320+dir*(120*lp)+70*Math.sin(t*0.31);
       const y=180+idx*40-90*lp;
       gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(6+3*lp)).toFixed(2)}deg)`;
-      gn.style.opacity=(0.040+0.018*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
+      gn.style.opacity=(0.075+0.030*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
       gn.style.color=(idx%3===2)?'#0CA100':'#0A0A0A';
     }
   }
