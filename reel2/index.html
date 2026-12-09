@@ -163,7 +163,8 @@ const S5=mk('s5',`
     <div class="s5-ui">
       <div class="s5-hd"><span class="s5-dot"></span><span class="s5-ln"></span></div>
       <div class="s5-big">Works<br>first. <em>Then</em> pretty.</div>
-      <div class="s5-pill">ship it</div>
+      <div class="s5-pill"><span class="s5-plbl">ship it</span></div>
+      <div class="s5-rip"></div>
     </div>
     <div class="s5-tag">STYLED</div>
   </div>
@@ -173,13 +174,14 @@ $('.s5-l',S5).style.cssText+=';left:0;background:#17181D';
 $('.s5-r',S5).style.cssText+=';right:0;background:#E9E5DC';
 $('.s5-wf',S5).style.cssText='width:78%;display:flex;flex-direction:column;gap:18px';
 [...document.querySelectorAll('.s5-blk')].forEach(b=>b.style.cssText+=';border:1.5px dashed rgba(242,241,238,.52);border-radius:10px;background:rgba(242,241,238,.035)');
-$('.s5-ui',S5).style.cssText='width:88%';
+$('.s5-ui',S5).style.cssText='width:88%;position:relative';
 $('.s5-hd',S5).style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:44px';
 $('.s5-dot',S5).style.cssText='width:26px;height:26px;border-radius:7px;background:#C8F751;display:block';
 $('.s5-ln',S5).style.cssText='height:1px;flex:1;background:rgba(20,18,15,.28);display:block';
 $('.s5-big',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.045em;line-height:1.02;color:#0D0E12';
 [...document.querySelectorAll('.s5-big em')].forEach(e=>e.style.cssText='font-style:normal;color:#3D4A12');
 $('.s5-pill',S5).style.cssText='margin-top:44px;display:inline-block;padding:20px 44px;border-radius:999px;background:#0D0E12;color:#EDE9E1;font-size:24px;font-weight:600;letter-spacing:.02em';
+$('.s5-rip',S5).style.cssText='position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(200,247,81,.75);opacity:0;pointer-events:none';
 [...document.querySelectorAll('.s5-tag')].forEach(t=>t.style.cssText='position:absolute;bottom:150px;font-size:17px;letter-spacing:.34em;color:#3A3936;font-weight:600');
 $('.s5-l .s5-tag',S5).style.cssText+=';left:96px;color:#7C7A74';
 $('.s5-r .s5-tag',S5).style.cssText+=';left:60px;color:#8A8478';
@@ -211,15 +213,12 @@ const S7=mk('s7',`
     <div class="s7-row"><span class="s7-name">sync.spec</span><span class="s7-ck">✓</span></div>
   </div>
   <div class="s7-total"><b>24</b><span>passing · 0 failing</span></div>
-  <div class="s7-viz"></div>
   <div class="s7-cap">टेस्ट पास। तभी भरोसा।</div>`);
 $('.s7-hd',S7).style.cssText='position:absolute;left:96px;top:400px;font-size:19px;letter-spacing:.34em;color:#3A3936;font-weight:600';
 $('.s7-list',S7).style.cssText='position:absolute;left:96px;right:96px;top:480px';
 [...document.querySelectorAll('.s7-row')].forEach(r=>r.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:34px 0;border-bottom:1px solid rgba(242,241,238,.09);opacity:0');
 [...document.querySelectorAll('.s7-name')].forEach(n=>n.style.cssText='font-family:ui-monospace,monospace;font-size:29px;color:#A8A6A1');
 [...document.querySelectorAll('.s7-ck')].forEach(c=>c.style.cssText='font-size:30px;color:#C8F751;opacity:0');
-$('.s7-viz',S7).style.cssText='position:absolute;left:96px;right:96px;top:1330px;height:64px;display:flex;align-items:flex-end;gap:9px;opacity:0';
-for(let i=0;i<22;i++){const b=document.createElement('div');b.style.cssText='flex:1;height:8px;background:rgba(200,247,81,.30);border-radius:1px';$('.s7-viz',S7).appendChild(b);}
 $('.s7-total',S7).style.cssText='position:absolute;left:96px;top:1130px;display:flex;align-items:baseline;gap:22px;opacity:0';
 $('.s7-total b',S7).style.cssText='font-size:120px;font-weight:800;letter-spacing:-.05em;color:#C8F751;line-height:1;font-variant-numeric:tabular-nums';
 $('.s7-total span',S7).style.cssText='font-size:24px;color:#5C5B58;letter-spacing:.02em';
@@ -462,11 +461,31 @@ function seek(t){
     const pp=eo(inv(t,s+2.30,s+2.82));
     pill.style.opacity=pp;
     pill.style.transform=`translateY(${(1-pp)*22}px)`;
+    /* BEAT · pill ko actually press karte hain — VO kehti hai "kaam karti hai",
+       screen pe kuch kaam hona chahiye. Press -> ripple -> shipped state. */
+    const press=inv(t,s+3.30,s+3.44);
+    const rel=inv(t,s+3.44,s+3.62);
+    const rs=inv(t,s+3.40,s+4.10);
+    pill.style.transform=`translateY(${(1-pp)*22}px) scale(${1-0.055*press*(1-rel)})`;
+    const lbl=$('.s5-plbl',S5);
+    if(lbl) lbl.textContent = rs>0.5 ? 'shipped ✓' : 'ship it';
+    pill.style.background = rs>0.5 ? '#C8F751' : '#0D0E12';
+    pill.style.color = rs>0.5 ? '#0D0E12' : '#EDE9E1';
+    const rip=$('.s5-rip',S5);
+    if(rip){
+      /* ripple ko pill ke actual centre pe rakho — offsetLeft pre-transform
+         hai, isliye camera push ke scale se double-scale nahi hoga */
+      rip.style.left=(pill.offsetLeft+pill.offsetWidth/2)+'px';
+      rip.style.top=(pill.offsetTop+pill.offsetHeight/2)+'px';
+      rip.style.opacity=0.55*(1-rs)*inv(t,s+3.38,s+3.44);
+      rip.style.transform=`scale(${1+7.5*rs})`;
+    }
     // after pill lands, camera pushes in slowly (no dead hold)
-    const push=inv(t,s+2.85,s+4.62);
-    $('.s5-r',S5).style.transform=`scale(${1+0.045*push})`;
+    const push=inv(t,s+2.62,s+4.62);
+    const pe=sm(push);
+    $('.s5-r',S5).style.transform=`scale(${1+0.150*pe})`;
     $('.s5-r',S5).style.transformOrigin='62% 44%';
-    $('.s5-l',S5).style.transform=`scale(${1+0.030*push})`;
+    $('.s5-l',S5).style.transform=`scale(${1+0.105*pe})`;
     $('.s5-l',S5).style.transformOrigin='38% 44%';
     [...document.querySelectorAll('.s5-tag')].forEach((tg,i)=>{
       tg.style.opacity=inv(t,s+0.30+i*0.55,s+0.68+i*0.55);
@@ -526,21 +545,6 @@ function seek(t){
     });
     /* count wale number ko pulse karo */
     if(sweep>0){ tot.style.transform=`translateY(0px) scale(${(1+0.012*Math.sin((t-s)*2.2)).toFixed(4)})`; }
-    /* viz — test suite ka live meter. Har frame height badalti hai,
-       isliye S7 ke tail me koi frozen frame nahi. */
-    const vz=$('.s7-viz',S7); if(vz){
-      const pv=inv(t,s+2.60,s+3.10);
-      vz.style.opacity=pv;
-      if(pv>0){
-        const kids=vz.children;
-        for(let i=0;i<kids.length;i++){
-          const ph=(t-s)*2.6+i*0.61;
-          const h=10+46*Math.abs(Math.sin(ph))*(0.55+0.45*Math.sin(i*0.9+t*0.8));
-          kids[i].style.height=`${h.toFixed(1)}px`;
-          kids[i].style.background=`rgba(200,247,81,${(0.22+0.30*Math.abs(Math.sin(ph*0.7))).toFixed(3)})`;
-        }
-      }
-    }
   }
 
   /* ---------- S8 ---------- */
@@ -583,7 +587,7 @@ function seek(t){
     W.forEach((el,i)=>{
       const p=eo(inv(t,s+0.10+i*0.075,s+0.60+i*0.075));
       el.style.opacity=p;
-      el.style.transform=`translateY(${(1-p)*62 + 3.2*Math.sin((t-s)*1.15+i*0.8)}px) scaleY(${0.90+0.10*p})`;
+      el.style.transform=`translateY(${(1-p)*62}px) scaleY(${0.90+0.10*p})`;
       el.style.transformOrigin='bottom';
     });
     const rl=$('.s9-rule',S9);
