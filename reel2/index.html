@@ -111,16 +111,20 @@ $('.s2-b',S2).style.cssText='color:#7BE86A;font-style:italic;font-family:Georgia
 const S3=mk('s3',`
   <div class="s3-sheet">
     <div class="s3-name">untitled<span class="s3-ext">.tsx</span></div>
-    <div class="s3-gut"><span>1</span></div>
+    <div class="s3-gut"><span>1</span><br><span>2</span><br><span>3</span></div>
     <div class="s3-caret"></div>
+    <div class="s3-bytes">0 bytes</div>
+    <div class="s3-tag">EMPTY FILE</div>
   </div>
   <div class="s3-txt">शुरू में सिर्फ़<br>एक ख़ाली फ़ाइल।</div>
 `);
 $('.s3-sheet',S3).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#FFFFFF;opacity:0';
-$('.s3-name',S3).style.cssText='position:absolute;left:0;right:0;top:150px;height:74px;line-height:74px;padding-left:96px;border-bottom:1.5px solid #E8E8E8;font-size:22px;font-weight:600;color:#0A0A0A;letter-spacing:-.01em';
-$('.s3-ext',S3).style.cssText='color:#9B9B9B';
-$('.s3-gut',S3).style.cssText='position:absolute;left:0;top:224px;width:96px;bottom:0;border-right:1.5px solid #EDEDED;text-align:center;font-size:19px;color:#B4B4B4;padding-top:30px;font-variant-numeric:tabular-nums';
-$('.s3-caret',S3).style.cssText='position:absolute;left:132px;top:288px;width:3px;height:38px;background:#0CA100';
+$('.s3-name',S3).style.cssText='position:absolute;left:0;right:0;top:150px;height:96px;line-height:96px;padding-left:110px;border-bottom:2px solid #0A0A0A;background:#0A0A0A;font-size:38px;font-weight:700;color:#FFFFFF;letter-spacing:-.02em';
+$('.s3-ext',S3).style.cssText='color:#0CA100';
+$('.s3-gut',S3).style.cssText='position:absolute;left:0;top:246px;width:96px;bottom:0;border-right:1.5px solid #DCDCDC;text-align:center;font-size:24px;line-height:72px;color:#3A3A3A;padding-top:14px;font-variant-numeric:tabular-nums;background:#FAFAF8';
+$('.s3-caret',S3).style.cssText='position:absolute;left:136px;top:330px;width:5px;height:52px;background:#0CA100;box-shadow:0 0 22px rgba(12,161,0,.55)';
+$('.s3-bytes',S3).style.cssText='position:absolute;left:136px;top:430px;font-size:190px;font-weight:800;letter-spacing:-.06em;line-height:1;color:#0A0A0A;opacity:.10;font-variant-numeric:tabular-nums';
+$('.s3-tag',S3).style.cssText='position:absolute;left:136px;top:632px;font-size:19px;font-weight:700;letter-spacing:.34em;color:#0CA100';
 $('.s3-txt',S3).style.cssText='position:absolute;left:132px;right:96px;bottom:160px;text-align:left;font-size:56px;font-weight:700;letter-spacing:-.031em;line-height:1.3;color:#0A0A0A;opacity:0';
 
 /* ══ S4 · one button, a real counter ══ */
@@ -207,13 +211,13 @@ $('.s7-em',S7).style.cssText='color:#0CA100;font-style:italic;font-family:Georgi
 /* ══ S8 · device tilts in and straightens ══ */
 const S8=mk('s8',`
   <div class="s8-dev">
-    <div class="s8-top"></div>
+    <div class="s8-top"><span>app.preview</span></div>
     <div class="s8-skel"><div class="s8-sk"></div><div class="s8-sk"></div><div class="s8-sk"></div></div>
   </div>
   <div class="s8-txt">और फिर वो पल।<br><span class="s8-em">जब कोई दूसरा उसे खोलता है।</span></div>
 `);
 $('.s8-dev',S8).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#F4F3EF;overflow:hidden;transform-origin:50% 50%;opacity:0';
-$('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:104px;border-bottom:2px solid #0A0A0A;background:#FDFDFD';
+$('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:104px;line-height:104px;padding-left:96px;border-bottom:2px solid #0A0A0A;background:#0A0A0A;color:#FFFFFF;font-size:26px;font-weight:600;letter-spacing:-.01em';
 $('.s8-skel',S8).style.cssText='position:absolute;left:96px;right:96px;top:302px';
 $('.s8-sk',S8).style.cssText='height:186px;background:#FFFFFF;border:1.5px solid #131313;border-radius:14px;margin-bottom:34px;box-shadow:8px 8px 0 rgba(10,10,10,.09)';
 $('.s8-txt',S8).style.cssText='position:absolute;left:96px;right:96px;bottom:150px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0;text-shadow:0 2px 0 #F4F3EF, 0 0 30px #F4F3EF';
@@ -296,7 +300,7 @@ function liveAt(t){
     const s=7.720;
     const sh=$('.s3-sheet',S3);
     if(sh){
-      const p=eo(inv(t,s+0.10,s+0.85));
+      const p=eo(inv(t,s-0.04,s+0.26));
       const push=1+0.05*sm(inv(t,s+0.6,s+2.38));
       sh.style.opacity=p;
       sh.style.transform=`translateY(${(1-p)*60}px) scale(${(0.97+0.03*p)*push})`;
@@ -304,7 +308,7 @@ function liveAt(t){
     const c=$('.s3-caret',S3);
     if(c) c.style.opacity=(0.25+0.75*(0.5+0.5*Math.sin((t-s)*7.4))).toFixed(3);
     const tx=$('.s3-txt',S3);
-    if(tx){ const p=eo(inv(t,s+0.85,s+1.55)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
+    if(tx){ const p=eo(inv(t,s+0.30,s+1.05)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
   }
 
   /* S4 — press, counter climbs with it */
@@ -413,8 +417,8 @@ function liveAt(t){
     const s=26.420;
     const dev=$('.s8-dev',S8);
     if(dev){
-      const p=eo(inv(t,s+0.10,s+1.05));
-      const scroll=sm(inv(t,s+0.8,s+3.5));
+      const p=eo(inv(t,s-0.04,s+0.22));
+      const scroll=sm(inv(t,s+0.55,s+3.4));
       dev.style.opacity=p;
       /* full-bleed screen: the page inside scrolls, camera doesn't move */
       const sk=$('.s8-skel',S8);
@@ -426,7 +430,7 @@ function liveAt(t){
       e.style.opacity=lp.toFixed(3);
     });
     const tx=$('.s8-txt',S8);
-    if(tx){ const p=eo(inv(t,s+1.6,s+2.4)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*28}px)`; }
+    if(tx){ const p=eo(inv(t,s+0.85,s+1.60)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*28}px)`; }
   }
 
   /* S9 — letters resolve from blur, rule draws, keeps breathing */
