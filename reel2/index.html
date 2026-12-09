@@ -88,18 +88,19 @@ $('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1400p
 
 /* ══ S2 · paper leaves, device arrives over it ══ */
 const S2=mk('s2',`
-  <div class="s2-paper"><div class="s2-lines"></div></div>
+  <div class="s2-paper"><div class="s2-lines"></div><div class="s2-x">✕</div></div>
   <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
   <div class="s2-txt"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
 `);
-$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-140px;width:1260px;height:1000px;background:#F1F0EC;border-bottom:2px solid #0A0A0A;transform:rotate(-2.4deg);box-shadow:0 30px 70px rgba(10,10,10,.20)';
-$('.s2-lines',S2).style.cssText='position:absolute;left:150px;right:150px;top:300px;height:620px;transform:rotate(2.4deg);background:repeating-linear-gradient(to bottom,#CFCEC8 0 2px,transparent 2px 46px)';
-$('.s2-dev',S2).style.cssText='position:absolute;left:502px;top:1006px;width:760px;height:1010px;background:#FFFFFF;border:2.5px solid #0A0A0A;border-radius:44px;overflow:hidden;box-shadow:18px 18px 0 rgba(10,10,10,.16), 34px 40px 76px rgba(10,10,10,.26);opacity:0';
-$('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:74px;border-bottom:1.5px solid #DBDBDB;background:#FCFCFC';
-$('.s2-devbody',S2).style.cssText='position:absolute;left:54px;right:54px;top:130px;bottom:80px;background:repeating-linear-gradient(to bottom,#EFEFEF 0 14px,transparent 14px 56px)';
-$('.s2-txt',S2).style.cssText='position:absolute;left:120px;right:96px;top:1052px;text-align:left;font-size:48px;font-weight:700;letter-spacing:-.033em;line-height:1.38;color:#0A0A0A;opacity:0';
-$('.s2-a',S2).style.cssText='color:#9B9B9B';
-$('.s2-b',S2).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-120px;width:1260px;height:1020px;background:#151515;transform:rotate(-2.4deg);box-shadow:0 30px 80px rgba(10,10,10,.30)';
+$('.s2-lines',S2).style.cssText='position:absolute;left:170px;right:170px;top:250px;height:640px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.42) 0 2px,transparent 2px 52px)';
+$('.s2-x',S2).style.cssText='position:absolute;right:220px;bottom:120px;font-size:120px;font-weight:300;color:rgba(255,255,255,.65);line-height:1';
+$('.s2-dev',S2).style.cssText='position:absolute;left:474px;top:900px;width:780px;height:1080px;background:#FFFFFF;border:3px solid #0A0A0A;border-radius:48px;overflow:hidden;box-shadow:18px 18px 0 rgba(10,10,10,.18), 36px 44px 80px rgba(10,10,10,.30);opacity:0';
+$('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:88px;border-bottom:2px solid #0A0A0A;background:#0CA100';
+$('.s2-devbody',S2).style.cssText='position:absolute;left:58px;right:58px;top:150px;bottom:86px;background:repeating-linear-gradient(to bottom,#111 0 26px,transparent 26px 74px),repeating-linear-gradient(to bottom,transparent 0 60px,#0CA100 60px 62px,transparent 62px 148px)';
+$('.s2-txt',S2).style.cssText='position:absolute;left:96px;right:230px;top:560px;text-align:left;font-size:62px;font-weight:800;letter-spacing:-.038em;line-height:1.24;color:#FFFFFF;opacity:0';
+$('.s2-a',S2).style.cssText='color:#8C8C8C';
+$('.s2-b',S2).style.cssText='color:#7BE86A;font-style:italic;font-family:Georgia,serif;font-weight:600';
 
 /* ══ S3 · one empty file, a live caret ══ */
 const S3=mk('s3',`
@@ -267,7 +268,7 @@ function liveAt(t){
   {
     const s=2.540;
     const pOut=sm(inv(t,s+0.55,s+1.85));
-    const pIn=eo(inv(t,s+1.05,s+2.15));
+    const pIn=eo(inv(t,s+1.45,s+2.55));
     const paper=$('.s2-paper',S2);
     if(paper){
       paper.style.transform=`translate(${-160*pOut}px,${40*pOut}px) rotate(${-6*pOut}deg)`;
@@ -275,14 +276,14 @@ function liveAt(t){
     }
     const dev=$('.s2-dev',S2);
     if(dev){
-      const push=1+0.055*sm(inv(t,s+2.6,s+5.0));
+      const push=1+0.075*sm(inv(t,s+2.4,s+5.1));
       dev.style.opacity=pIn.toFixed(3);
-      dev.style.transform=`translateY(${(1-pIn)*130}px) scale(${(0.94+0.06*pIn)*push})`;
+      dev.style.transform=`translateY(${(1-pIn)*300}px) scale(${(0.90+0.10*pIn)*push})`;
     }
     const ln=$('.s2-lines',S2);
     if(ln) ln.style.backgroundPosition=`0 ${(t*26).toFixed(1)}px`;
     const tx=$('.s2-txt',S2);
-    if(tx){ const p=eo(inv(t,s+2.3,s+3.1)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*30}px)`; }
+    if(tx){ const p=eo(inv(t,s+0.35,s+1.15)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*36}px)`; }
   }
 
   /* S3 — empty sheet drifts, caret blinks */
