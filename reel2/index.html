@@ -29,6 +29,10 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 #vig{position:absolute;inset:0;pointer-events:none;z-index:880;
   background:radial-gradient(130% 90% at 38% 32%,transparent 52%,rgba(10,10,10,.055) 100%)}
 .shot{position:absolute;inset:0;opacity:0;will-change:opacity}
+#ghost{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:60;pointer-events:none;
+  overflow:hidden}
+#ghost b{position:absolute;display:block;font-weight:800;letter-spacing:-.09em;line-height:.72;
+  color:#0A0A0A;opacity:.055;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style></head><body>
 <div id="stage"></div>
 <div id="head">
@@ -36,6 +40,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
   <div class="h-r"><span id="hn">01</span><span class="h-tot"> / 09</span></div>
   <div class="h-rule"><i id="hrf"></i></div>
 </div>
+<div id="ghost"><b id="gnum">01</b></div>
 <div id="vig"></div><div class="fiber" id="fb"></div>
 <script>
 const DUR = 33.282;
@@ -455,16 +460,40 @@ function liveAt(t){
 
   /* global camera — continuous push across the whole piece, never static */
   {
-    const cp=sm(clamp(t/DUR,0,1));
-    stage.style.transform=`scale(${(1.000+0.032*cp).toFixed(5)})`;
-    stage.style.transformOrigin='50% 46%';
+    const cp=t/DUR;
+    /* continuous, accelerating push — the piece never holds still */
+    const z=1.000+0.145*(0.35*cp+0.65*cp*cp);
+    stage.style.transform=`scale(${z.toFixed(5)})`;
+    stage.style.transformOrigin=(42+9*Math.sin(t*0.23)).toFixed(2)+'% '+(44+7*Math.cos(t*0.19)).toFixed(2)+'%';
+  }
+
+  /* ghost numeral parallax — giant editorial index drifting behind everything.
+     Gives every hold real frame movement (RULE ZERO) without clutter. */
+  {
+    const gn=$('#gnum');
+    if(gn){
+      let idx=SHOTS.length-1;
+      for(let i=0;i<SHOTS.length;i++){ if(t<SHOTS[i].e){ idx=i; break; } }
+      const cu=SHOTS[idx];
+      gn.textContent=String(idx+1).padStart(2,'0');
+      const fs=1180;
+      gn.style.fontSize=fs+'px';
+      const lp=clamp((t-cu.s)/Math.max(cu.e-cu.s,1e-3),0,1);
+      /* long slow lateral drift + slight vertical sink, unique per scene parity */
+      const dir=(idx%2===0)?1:-1;
+      const x=-320+dir*(120*lp)+70*Math.sin(t*0.31);
+      const y=180+idx*40-90*lp;
+      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(6+3*lp)).toFixed(2)}deg)`;
+      gn.style.opacity=(0.040+0.018*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
+      gn.style.color=(idx%3===2)?'#0CA100':'#0A0A0A';
+    }
   }
 
   /* global — fibre re-seeds, vignette breathes. Nothing ever frozen. */
   const fb=$('#fb');
   if(fb){
-    fb.style.opacity=(0.024+0.010*Math.abs(Math.sin(t*0.9))).toFixed(4);
-    fb.style.backgroundPosition=`${(t*37)%220}px ${(t*53)%220}px`;
+    fb.style.opacity=(0.030+0.014*Math.abs(Math.sin(t*1.7))).toFixed(4);
+    fb.style.backgroundPosition=`${(t*118)%220}px ${(t*161)%220}px`;
   }
   const vg=$('#vig');
   if(vg) vg.style.opacity=(0.85+0.15*Math.sin(t*0.62)).toFixed(3);
