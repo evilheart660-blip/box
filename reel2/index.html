@@ -19,11 +19,23 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 .fiber{position:absolute;inset:-60px;pointer-events:none;z-index:900;opacity:.028;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
   mix-blend-mode:multiply;isolation:isolate}
+#head{position:absolute;left:0;right:0;top:0;height:150px;z-index:950;pointer-events:none;
+  font-size:19px;font-weight:600;letter-spacing:.30em;color:#9B9B9B;text-transform:uppercase}
+.h-l{position:absolute;left:96px;top:92px}
+.h-r{position:absolute;right:96px;top:92px;font-variant-numeric:tabular-nums;letter-spacing:.10em;color:#0A0A0A}
+.h-tot{color:#C9C9C9}
+.h-rule{position:absolute;left:96px;right:96px;top:140px;height:1px;background:#E2E2E2}
+.h-rule i{position:absolute;left:0;top:0;height:1px;width:0;background:#0CA100;display:block}
 #vig{position:absolute;inset:0;pointer-events:none;z-index:880;
   background:radial-gradient(130% 90% at 38% 32%,transparent 52%,rgba(10,10,10,.055) 100%)}
 .shot{position:absolute;inset:0;opacity:0;will-change:opacity}
 </style></head><body>
 <div id="stage"></div>
+<div id="head">
+  <div class="h-l">THIS IS HOW AN APP IS BUILT</div>
+  <div class="h-r"><span id="hn">01</span><span class="h-tot"> / 09</span></div>
+  <div class="h-rule"><i id="hrf"></i></div>
+</div>
 <div id="vig"></div><div class="fiber" id="fb"></div>
 <script>
 const DUR = 33.282;
@@ -226,8 +238,8 @@ const SHOTS=[
 
 function liveAt(t){
   for(const sh of SHOTS){
-    const inA=inv(t,sh.s-0.26,sh.s+0.05);
-    const outA=inv(t,sh.e-0.24,sh.e+0.02);
+    const inA=inv(t,sh.s-0.05,sh.s+0.06);
+    const outA=inv(t,sh.e-0.05,sh.e+0.02);
     const op=Math.min(inA,1-outA);
     sh.el.style.opacity=op.toFixed(4);
   }
@@ -422,6 +434,27 @@ function liveAt(t){
     if(rule){ const rp=sm(inv(t,s+0.55,s+1.15)); rule.style.width=(340*rp).toFixed(1)+'px'; }
     const tx=$('.s9-txt',S9);
     if(tx){ const p=eo(inv(t,s+0.95,s+1.70)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
+  }
+
+  /* running head — index tracks the shot, green rule fills with progress */
+  {
+    let idx=0;
+    for(let i=0;i<SHOTS.length;i++) if(t>=SHOTS[i].s-0.02) idx=i;
+    const hn=document.getElementById('hn');
+    if(hn) hn.textContent=String(idx+1).padStart(2,'0');
+    const hrf=document.getElementById('hrf');
+    if(hrf){
+      const seg=(SHOTS[idx].e-SHOTS[idx].s);
+      const lp=clamp((t-SHOTS[idx].s)/Math.max(seg,1e-3),0,1);
+      hrf.style.width=(lp*100).toFixed(2)+'%';
+    }
+  }
+
+  /* global camera — continuous push across the whole piece, never static */
+  {
+    const cp=sm(clamp(t/DUR,0,1));
+    stage.style.transform=`scale(${(1.000+0.032*cp).toFixed(5)})`;
+    stage.style.transformOrigin='50% 46%';
   }
 
   /* global — fibre re-seeds, vignette breathes. Nothing ever frozen. */
