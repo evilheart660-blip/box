@@ -92,9 +92,9 @@ const S2=mk('s2',`
   <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
   <div class="s2-txt"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
 `);
-$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-120px;width:1260px;height:980px;background:#FFFFFF;border-bottom:1.5px solid #DBDBDB;transform:rotate(-2.4deg);box-shadow:0 26px 60px rgba(10,10,10,.10)';
-$('.s2-lines',S2).style.cssText='position:absolute;left:150px;right:150px;top:300px;height:620px;background:repeating-linear-gradient(to bottom,#E4E4E4 0 2px,transparent 2px 46px)';
-$('.s2-dev',S2).style.cssText='position:absolute;left:560px;top:1010px;width:760px;height:1010px;background:#FFFFFF;border:2px solid #0A0A0A;border-radius:44px;overflow:hidden;box-shadow:16px 16px 0 rgba(10,10,10,.07), 30px 36px 70px rgba(10,10,10,.12);opacity:0';
+$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-140px;width:1260px;height:1000px;background:#F1F0EC;border-bottom:2px solid #0A0A0A;transform:rotate(-2.4deg);box-shadow:0 30px 70px rgba(10,10,10,.20)';
+$('.s2-lines',S2).style.cssText='position:absolute;left:150px;right:150px;top:300px;height:620px;transform:rotate(2.4deg);background:repeating-linear-gradient(to bottom,#CFCEC8 0 2px,transparent 2px 46px)';
+$('.s2-dev',S2).style.cssText='position:absolute;left:502px;top:1006px;width:760px;height:1010px;background:#FFFFFF;border:2.5px solid #0A0A0A;border-radius:44px;overflow:hidden;box-shadow:18px 18px 0 rgba(10,10,10,.16), 34px 40px 76px rgba(10,10,10,.26);opacity:0';
 $('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:74px;border-bottom:1.5px solid #DBDBDB;background:#FCFCFC';
 $('.s2-devbody',S2).style.cssText='position:absolute;left:54px;right:54px;top:130px;bottom:80px;background:repeating-linear-gradient(to bottom,#EFEFEF 0 14px,transparent 14px 56px)';
 $('.s2-txt',S2).style.cssText='position:absolute;left:120px;right:96px;top:1052px;text-align:left;font-size:48px;font-weight:700;letter-spacing:-.033em;line-height:1.38;color:#0A0A0A;opacity:0';
@@ -206,28 +206,29 @@ const S8=mk('s8',`
   </div>
   <div class="s8-txt">और फिर वो पल।<br><span class="s8-em">जब कोई दूसरा उसे खोलता है।</span></div>
 `);
-$('.s8-dev',S8).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#FFFFFF;overflow:hidden;transform-origin:50% 50%;opacity:0';
-$('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:92px;border-bottom:1.5px solid #E2E2E2;background:#FDFDFD';
+$('.s8-dev',S8).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#F4F3EF;overflow:hidden;transform-origin:50% 50%;opacity:0';
+$('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:104px;border-bottom:2px solid #0A0A0A;background:#FDFDFD';
 $('.s8-skel',S8).style.cssText='position:absolute;left:96px;right:96px;top:302px';
-$('.s8-sk',S8).style.cssText='height:150px;background:#F1F1F1;border-radius:14px;margin-bottom:30px';
-$('.s8-txt',S8).style.cssText='position:absolute;left:96px;right:96px;bottom:170px;text-align:left;font-size:50px;font-weight:700;letter-spacing:-.027em;line-height:1.38;color:#0A0A0A;opacity:0';
+$('.s8-sk',S8).style.cssText='height:186px;background:#FFFFFF;border:1.5px solid #131313;border-radius:14px;margin-bottom:34px;box-shadow:8px 8px 0 rgba(10,10,10,.09)';
+$('.s8-txt',S8).style.cssText='position:absolute;left:96px;right:96px;bottom:150px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0;text-shadow:0 2px 0 #F4F3EF, 0 0 30px #F4F3EF';
 $('.s8-em',S8).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
 
 /* ══ S9 · BUILD resolves, rule underlines, keeps breathing ══ */
 const S9=mk('s9',`
   <div class="s9-wrap">
     <div class="s9-word">
-      <span>B</span><span>U</span><span>I</span><span>L</span><span>D</span>
+      <span>B</span><span>U</span><span>I</span><span>L</span><span class="s9-g">D</span>
     </div>
     <div class="s9-rule"></div>
     <div class="s9-txt">कोई ऐप कभी पूरा नहीं होता।<br><span class="s9-em">बस शिप हो जाता है।</span></div>
   </div>
 `);
 $('.s9-wrap',S9).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 96px 180px';
-$('.s9-word',S9).style.cssText='display:flex;margin-left:-16px;font-size:242px;font-weight:800;letter-spacing:-.062em;color:#0A0A0A;line-height:1';
+$('.s9-word',S9).style.cssText='display:flex;margin-left:-22px;font-size:300px;font-weight:800;letter-spacing:-.070em;color:#0A0A0A;line-height:.94';
 $$('.s9-word span',S9).forEach(s=>s.style.cssText='display:inline-block;opacity:0');
-$('.s9-rule',S9).style.cssText='width:0px;height:5px;background:#0CA100;margin-top:38px;margin-left:4px;border-radius:3px';
-$('.s9-txt',S9).style.cssText='margin-top:64px;text-align:left;font-size:42px;font-weight:700;letter-spacing:-.022em;line-height:1.42;color:#0A0A0A;max-width:760px;opacity:0';
+$('.s9-g',S9).style.color='#0CA100';
+$('.s9-rule',S9).style.cssText='width:0px;height:6px;background:#0CA100;margin-top:34px;margin-left:6px';
+$('.s9-txt',S9).style.cssText='margin-top:58px;text-align:left;font-size:44px;font-weight:700;letter-spacing:-.023em;line-height:1.4;color:#0A0A0A;max-width:800px;opacity:0';
 $('.s9-em',S9).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
 
 const SHOTS=[
