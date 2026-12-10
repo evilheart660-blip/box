@@ -3,6 +3,25 @@ W="${BOX_ROOT:-$GITHUB_WORKSPACE/work}"
 cd "$W/reel2" || { echo FATAL_NO_REEL2; exit 9; }
 [ -f index.html ] || { echo FATAL_NO_INDEX; exit 9; }
 [ -f vo.mp3 ] || { echo FATAL_NO_VO; exit 9; }
+
+VO_DUR=$(python3 -c "
+import subprocess,re
+d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','vo.mp3'],capture_output=True,text=True).stdout.strip())
+h=open('index.html',encoding='utf-8').read()
+m=re.search(r'const DUR = ([0-9.]+);',h)
+print(f'{d} {float(m.group(1))}')
+")
+set -- $VO_DUR
+python3 -c "
+import sys
+a,b=float('$1'),float('$2')
+print(f'VO={a:.3f}s DUR={b:.3f}s')
+sys.exit(0 if abs(a-b)<0.35 else 1)
+" || { echo VO_DURATION_MISMATCH; exit 7; }
+
+echo "=== RULE ZERO GATE ==="
+python3 rule0_gate.py || { echo RULE_ZERO_FAIL; exit 8; }
+
 echo "=== T0 ==="; date -u +%H:%M:%S
 
 export CHROME_BIN=$(command -v chromium || command -v chromium-browser || command -v google-chrome-stable || true)
@@ -21,10 +40,10 @@ node -e "import('puppeteer-core').then(()=>console.log('PPTR_OK'))" 2>/dev/null 
 
 echo "=== FULL RENDER ==="
 rm -rf frames && mkdir -p frames
-timeout 1500 node render.mjs full 30 frames 2>&1 | tail -5
+timeout 1200 node render.mjs full 30 frames 2>&1 | tail -5
 NF=$(ls frames/*.png 2>/dev/null | wc -l)
 echo "FRAMES=$NF"
-[ "$NF" -ge 990 ] || { echo RENDER_FAIL n=$NF; exit 4; }
+[ "$NF" -ge 620 ] || { echo RENDER_FAIL n=$NF; exit 4; }
 echo "=== T2 ==="; date -u +%H:%M:%S
 
 echo "=== ENCODE ==="

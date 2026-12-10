@@ -1,5 +1,9 @@
-refs/
-reel/frames/
-reel/keys/
-*.mp4
-node_modules/
+reel2/frames/
+reel2/keys/
+reel2/video_only.mp4
+reel2/MEASURE_BUILD.mp4
+reel2/contact.png
+reel2/vo_new2.wav
+master.zip
+*.zip
+__pycache__/
