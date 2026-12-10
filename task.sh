@@ -1,50 +1,56 @@
 #!/usr/bin/env bash
-# REA smoke test in GitHub Actions runner
 set -uo pipefail
-echo "=== ENV ==="
-uname -a; node -v; npm -v; echo "cpu=$(nproc)"
+W="${BOX_ROOT:-$PWD}/rea"
+mkdir -p "$W/app"
+echo "=== Node: $(node -v) ==="
 
-echo "=== INSTALL (npm global, pinned) ==="
-npm install -g rea-agents@7.1.0 --no-audit --no-fund 2>&1 | tail -n 15
-echo "install_rc=$?"
-which rea || true
-
-echo "=== VERSION ==="
-timeout 120 rea --version 2>&1 | tail -n 5
-
-echo "=== HELP (head) ==="
-timeout 120 rea --help 2>&1 | head -n 60
-
-echo "=== DOCTOR ==="
-timeout 240 rea doctor --json 2>&1 | head -c 3000; echo
+echo "=== INSTALL ==="
+npm install -g rea-agents@7.1.0 --no-audit --no-fund 2>&1 | tail -n 3
+which rea; rea --version
 
 echo "=== BUILD TINY JS APP ==="
-mkdir -p /work/app
-cat > /work/app/package.json <<'JSON'
+cat > "$W/app/package.json" <<'JSON'
 {"name":"demo","version":"1.0.0","main":"index.js"}
 JSON
-cat > /work/app/index.js <<'JS'
-const secret = "hunter2";
+cat > "$W/app/index.js" <<'JS'
+const API_KEY = "hunter2-abcdef";
 function makeCode(seed){ return ((seed * 2654435761) >>> 0) % 1000000; }
-module.exports = { makeCode, secret };
+function url(){ return "https://api.example.com/v1/codes"; }
+module.exports = { makeCode, API_KEY, url };
 JS
-echo "throw new Error('must not execute');" >> /work/app/index.js
+echo "throw new Error('MUST NOT EXECUTE');" >> "$W/app/index.js"
+ls -la "$W/app"
 
-echo "=== ANALYZE JS APP (JSON) ==="
-timeout 420 rea analyze-javascript-application /work/app --json > /work/out.json 2> /work/err.txt
-echo "analyze_rc=$?"
-echo "--- stderr (tail) ---"; tail -n 20 /work/err.txt
-echo "--- stdout bytes: $(wc -c < /work/out.json) ---"
-head -c 2500 /work/out.json; echo
-echo "--- top-level keys ---"
-node -e 'const fs=require("fs");try{const d=JSON.parse(fs.readFileSync("/work/out.json","utf8"));console.log(Object.keys(d).join(","));console.log("stats:",JSON.stringify(d?.data?.normalized_result?.statistics||{}).slice(0,600));}catch(e){console.log("parse_fail",e.message)}'
+echo "=== ANALYZE JS APP ==="
+timeout 420 rea analyze-javascript-application "$W/app" --json > "$W/out.json" 2> "$W/err.txt"
+RC=$?
+echo "analyze_rc=$RC"
+echo "--- stderr tail ---"; tail -n 15 "$W/err.txt"
+echo "--- stdout bytes: $(wc -c < "$W/out.json") ---"
+head -c 1200 "$W/out.json"; echo
+echo "--- keys/stats ---"
+node -e '
+const fs=require("fs");
+try{
+ const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+ console.log("top_keys:",Object.keys(d).join(","));
+ const nr=d?.data?.normalized_result||{};
+ console.log("nr_keys:",Object.keys(nr).join(","));
+ console.log("stats:",JSON.stringify(nr.statistics||{}).slice(0,500));
+ const s=JSON.stringify(d);
+ for(const k of ["hunter2","makeCode","api.example.com","MUST NOT EXECUTE"]) console.log("contains",k,":",s.includes(k));
+}catch(e){console.log("parse_fail",e.message)}
+' "$W/out.json"
 
-echo "=== UNSUPPORTED TARGET PATH ==="
-timeout 200 rea analyze-javascript-application /work/app/index.js --json > /work/out2.json 2>/dev/null
+echo "=== SINGLE FILE (expect unsupported_target) ==="
+timeout 200 rea analyze-javascript-application "$W/app/index.js" --json > "$W/o2.json" 2>/dev/null
 echo "single_file_rc=$?"
-head -c 600 /work/out2.json; echo
+head -c 500 "$W/o2.json"; echo
 
-echo "=== TERMUX-RELATED DEPS PRESENT? ==="
-ls "$(npm root -g)/rea-agents/dist" 2>/dev/null | head -20
+echo "=== CAPABILITIES ==="
+timeout 200 rea capabilities --json 2>&1 | head -c 1200; echo
+
+echo "=== TERMUX BUILD NOTE ==="
+node -e 'const p=require(require("child_process").execSync("npm root -g").toString().trim()+"/rea-agents/package.json");console.log("bin:",JSON.stringify(p.bin),"engines:",JSON.stringify(p.engines))'
 echo "=== DONE ==="
-# task-id: 1796916529617811447
+# task-id: 1796916676764276448
