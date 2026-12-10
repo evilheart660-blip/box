@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="hi"><head>
+<meta charset="utf-8">
+<title>BUILD</title>
+<style>
+@font-face{font-family:'Inter';src:url('fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#FDFDFD}
+body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
+#stage{position:absolute;inset:0;overflow:hidden;background:#FDFDFD}
+:root{
+  --paper:#FDFDFD;
+  --ink:#0A0A0A;
+  --ink-2:#5A5A5A;
+  --ink-3:#9B9B9B;
+  --green:#0CA100;
+  --rule:#DBDBDB;
+}
+.fiber{position:absolute;inset:-60px;pointer-events:none;z-index:900;opacity:.028;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;isolation:isolate}
+#head{position:absolute;left:0;right:0;top:0;height:150px;z-index:950;pointer-events:none;
+  font-size:19px;font-weight:600;letter-spacing:.30em;color:#9B9B9B;text-transform:uppercase}
+.h-l{position:absolute;left:96px;top:92px}
+.h-r{position:absolute;right:96px;top:92px;font-variant-numeric:tabular-nums;letter-spacing:.10em;color:#0A0A0A}
+.h-tot{color:#C9C9C9}
+.h-rule{position:absolute;left:96px;right:96px;top:140px;height:1px;background:#E2E2E2}
+.h-rule i{position:absolute;left:0;top:0;height:1px;width:0;background:#0CA100;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:880;
+  background:radial-gradient(130% 90% at 38% 32%,transparent 52%,rgba(10,10,10,.055) 100%)}
+.shot{position:absolute;inset:0;opacity:0;will-change:opacity}
+#ghost{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:60;pointer-events:none;
+  overflow:hidden}
+#ghost b{position:absolute;display:block;font-weight:800;letter-spacing:-.09em;line-height:.72;
+  color:#0A0A0A;opacity:.055;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style></head><body>
+<div id="stage"></div>
+<div id="head">
+  <div class="h-l">THIS IS HOW AN APP IS BUILT</div>
+  <div class="h-r"><span id="hn">01</span><span class="h-tot"> / 09</span></div>
+  <div class="h-rule"><i id="hrf"></i></div>
+</div>
+<div id="ghost"><b id="gnum">01</b></div>
+<div id="vig"></div><div class="fiber" id="fb"></div>
+<script>
+const DUR = 39.052;
+const CUES = [
+ {n:'L01',s:0.180,e:4.040,t:'हर ऐप एक ख़याल से शुरू होता है।'},
+ {n:'L02',s:4.040,e:7.708,t:'काग़ज़ पर नहीं। स्क्रीन पर।'},
+ {n:'L03',s:7.708,e:10.776,t:'शुरू में सिर्फ़ एक ख़ाली फ़ाइल।'},
+ {n:'L04',s:10.776,e:15.956,t:'फिर पहला बटन। जो सच में काम करता है।'},
+ {n:'L05',s:15.956,e:20.344,t:'डिज़ाइन बाद में। पहले चीज़ काम करे।'},
+ {n:'L06',s:20.344,e:25.236,t:'हर बग एक सवाल है। जवाब कोड में।'},
+ {n:'L07',s:25.236,e:28.808,t:'टेस्ट पास। तभी भरोसा।'},
+ {n:'L08',s:28.808,e:34.012,t:'फिर वो पल। जब कोई और उसे खोलता है।'},
+ {n:'L09',s:34.012,e:39.052,t:'कोई ऐप पूरा नहीं होता। बस शिप होता है।'}
+];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const inv=(t,a,b)=>clamp((t-a)/Math.max(b-a,1e-4),0,1);
+const sm=x=>x*x*(3-2*x);
+const eo=x=>1-Math.pow(1-x,3);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const stage=$('#stage');
+
+/* REFERENCE DNA measured from refB_vertical.mp4:
+   paper #FDFDFD 80.76% | ink #0A0A0A | accent #0CA100 0.30%
+   50-60% negative space | ONE oversized gesture per shot
+   depth = hard offset shadow + soft blurred shadow
+   type = heavy black sans / italic green serif / grey caption */
+
+function mk(id,html){
+  const d=document.createElement('div');
+  d.className='shot'; d.id=id; d.innerHTML=html; stage.appendChild(d);
+  return d;
+}
+
+/* ══ S1 · the idea — one enormous arc draws, a green dot lands ══ */
+const S1=mk('s1',`
+  <svg class="s1-svg" viewBox="0 0 1080 1920">
+    <circle class="s1-arc" cx="828" cy="748" r="436" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+  </svg>
+  <div class="s1-dot"></div>
+  <div class="s1-hd">ख़याल</div>
+  <div class="s1-sub">एक ऐप एक ख़याल से<br>शुरू होता है।</div>
+`);
+$('.s1-svg',S1).style.cssText='position:absolute;inset:0;width:1080px;height:1920px';
+$('.s1-arc',S1).style.cssText='stroke-dasharray:2739;stroke-dashoffset:2739';
+$('.s1-dot',S1).style.cssText='position:absolute;left:392px;top:748px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#0CA100;opacity:0';
+$('.s1-hd',S1).style.cssText='position:absolute;left:96px;right:110px;top:1206px;text-align:left;font-size:104px;font-weight:800;letter-spacing:-.048em;color:#0A0A0A;line-height:1.06;opacity:0';
+$('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1400px;text-align:left;font-size:32px;line-height:1.55;color:#5A5A5A;font-weight:500;opacity:0';
+
+/* ══ S2 · paper leaves, device arrives over it ══ */
+const S2=mk('s2',`
+  <div class="s2-paper"><div class="s2-lines"></div><div class="s2-x">✕</div></div>
+  <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
+  <div class="s2-txt"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
+`);
+$('.s2-paper',S2).style.cssText='position:absolute;left:-90px;top:-120px;width:1260px;height:1020px;background:#151515;transform:rotate(-1.0deg);box-shadow:0 30px 80px rgba(10,10,10,.30)';
+$('.s2-lines',S2).style.cssText='position:absolute;left:170px;right:170px;top:250px;height:640px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.42) 0 2px,transparent 2px 52px)';
+$('.s2-x',S2).style.cssText='position:absolute;right:220px;bottom:120px;font-size:98px;font-weight:300;color:rgba(255,255,255,.60);line-height:1';
+$('.s2-dev',S2).style.cssText='position:absolute;left:474px;top:900px;width:780px;height:1080px;background:#FFFFFF;border:3px solid #0A0A0A;border-radius:48px;overflow:hidden;box-shadow:18px 18px 0 rgba(10,10,10,.18), 36px 44px 80px rgba(10,10,10,.30);opacity:0';
+$('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:88px;border-bottom:2px solid #0A0A0A;background:#0CA100';
+$('.s2-devbody',S2).style.cssText='position:absolute;left:58px;right:58px;top:150px;bottom:86px;background:repeating-linear-gradient(to bottom,#111 0 26px,transparent 26px 74px),repeating-linear-gradient(to bottom,transparent 0 60px,#0CA100 60px 62px,transparent 62px 148px)';
+$('.s2-txt',S2).style.cssText='position:absolute;left:96px;right:230px;top:560px;text-align:left;font-size:62px;font-weight:800;letter-spacing:-.038em;line-height:1.24;color:#FFFFFF;opacity:0';
+$('.s2-a',S2).style.cssText='color:#8C8C8C';
+$('.s2-b',S2).style.cssText='color:#7BE86A;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+/* ══ S3 · one empty file, a live caret ══ */
+const S3=mk('s3',`
+  <div class="s3-sheet">
+    <div class="s3-name">untitled<span class="s3-ext">.tsx</span></div>
+    <div class="s3-gut"><span>1</span><br><span>2</span><br><span>3</span></div>
+    <div class="s3-caret"></div>
+    <div class="s3-bytes">0 bytes</div>
+    <div class="s3-tag">EMPTY FILE</div>
+  </div>
+  <div class="s3-txt">शुरू में सिर्फ़<br>एक ख़ाली फ़ाइल।</div>
+`);
+$('.s3-sheet',S3).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#FFFFFF;opacity:0';
+$('.s3-name',S3).style.cssText='position:absolute;left:0;right:0;top:150px;height:96px;line-height:96px;padding-left:110px;border-bottom:2px solid #0A0A0A;background:#0A0A0A;font-size:38px;font-weight:700;color:#FFFFFF;letter-spacing:-.02em';
+$('.s3-ext',S3).style.cssText='color:#0CA100';
+$('.s3-gut',S3).style.cssText='position:absolute;left:0;top:246px;width:96px;bottom:0;border-right:1.5px solid #DCDCDC;text-align:center;font-size:24px;line-height:72px;color:#3A3A3A;padding-top:14px;font-variant-numeric:tabular-nums;background:#FAFAF8';
+$('.s3-caret',S3).style.cssText='position:absolute;left:136px;top:330px;width:5px;height:52px;background:#0CA100;box-shadow:0 0 22px rgba(12,161,0,.55)';
+$('.s3-bytes',S3).style.cssText='position:absolute;left:136px;top:430px;font-size:150px;font-weight:800;letter-spacing:-.05em;line-height:1;color:#0A0A0A;opacity:.10;font-variant-numeric:tabular-nums';
+$('.s3-tag',S3).style.cssText='position:absolute;left:136px;top:632px;font-size:19px;font-weight:700;letter-spacing:.34em;color:#0CA100';
+$('.s3-txt',S3).style.cssText='position:absolute;left:132px;right:96px;bottom:160px;text-align:left;font-size:56px;font-weight:700;letter-spacing:-.031em;line-height:1.3;color:#0A0A0A;opacity:0';
+
+/* ══ S4 · one button, a real counter ══ */
+const S4=mk('s4',`
+  <div class="s4-btn"><span class="s4-lbl">Run</span></div>
+  <div class="s4-out"><span class="s4-num">0</span></div>
+  <div class="s4-txt">पहला बटन। जो सच में<br>कुछ <span class="s4-em">करता</span> है।</div>
+`);
+$('.s4-btn',S4).style.cssText='position:absolute;left:104px;top:606px;width:286px;height:286px;border-radius:50%;background:#0CA100;display:flex;align-items:center;justify-content:center;box-shadow:14px 14px 0 rgba(10,10,10,.10), 30px 34px 62px rgba(10,10,10,.12);opacity:0';
+$('.s4-lbl',S4).style.cssText='font-size:46px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em';
+$('.s4-out',S4).style.cssText='position:absolute;left:0;right:-30px;top:966px;text-align:right';
+$('.s4-num',S4).style.cssText='font-size:256px;font-weight:800;letter-spacing:-.062em;color:#0A0A0A;line-height:1;font-variant-numeric:tabular-nums';
+$('.s4-txt',S4).style.cssText='position:absolute;left:96px;right:200px;bottom:196px;text-align:left;font-size:46px;font-weight:700;letter-spacing:-.026em;line-height:1.34;color:#0A0A0A;opacity:0';
+$('.s4-em',S4).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+/* ══ S5 · raw -> styled wipe, press -> shipped ══ */
+const S5=mk('s5',`
+  <div class="s5-raw">
+    <div class="s5-rt">RAW</div>
+    <div class="s5-rl"></div><div class="s5-rl"></div><div class="s5-rl"></div>
+    <div class="s5-rbtn">submit</div>
+  </div>
+  <div class="s5-pretty">
+    <div class="s5-pt">STYLED</div>
+    <div class="s5-ph">Works first.</div>
+    <div class="s5-ps">Then pretty.</div>
+    <div class="s5-pbtn"><span class="s5-plbl">ship it</span></div>
+    <div class="s5-rip"></div>
+  </div>
+  <div class="s5-wipe"></div>
+`);
+$('.s5-raw',S5).style.cssText='position:absolute;left:0;top:0;width:540px;height:1920px;background:#0A0A0A;padding:620px 62px 0;opacity:0';
+$('.s5-rt',S5).style.cssText='font-size:17px;letter-spacing:.32em;font-weight:700;color:#5A5A5A;margin-bottom:48px';
+$('.s5-rl',S5).style.cssText='height:15px;background:#242424;margin-bottom:26px;width:100%';
+$$('.s5-rl',S5)[1].style.width='74%';
+$$('.s5-rl',S5)[2].style.width='88%';
+$('.s5-rbtn',S5).style.cssText='margin-top:60px;display:inline-block;padding:18px 40px;border:1.5px solid #3A3A3A;color:#8A8A8A;font-size:23px;font-weight:600';
+$('.s5-pretty',S5).style.cssText='position:absolute;left:540px;top:0;width:540px;height:1920px;background:#FDFDFD;padding:640px 76px 0;opacity:0';
+$('.s5-pt',S5).style.cssText='font-size:17px;letter-spacing:.32em;font-weight:700;color:#0CA100;margin-bottom:52px';
+$('.s5-ph',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.048em;color:#0A0A0A;line-height:1.02';
+$('.s5-ps',S5).style.cssText='font-size:66px;font-weight:600;letter-spacing:-.032em;color:#0CA100;font-style:italic;font-family:Georgia,serif;line-height:1.06;margin-top:4px';
+$('.s5-pbtn',S5).style.cssText='position:relative;margin-top:70px;display:inline-block;padding:22px 52px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font-size:26px;font-weight:600;box-shadow:0 10px 26px rgba(10,10,10,.18);opacity:0';
+$('.s5-rip',S5).style.cssText='position:absolute;left:0;top:0;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:2.5px solid rgba(12,161,0,.8);opacity:0;pointer-events:none';
+$('.s5-wipe',S5).style.cssText='position:absolute;left:0;top:0;width:4px;height:1920px;background:#0CA100;opacity:0;z-index:5;box-shadow:0 0 34px rgba(12,161,0,.55)';
+
+/* ══ S6 · bug as question, scan line stops on it ══ */
+const S6=mk('s6',`
+  <div class="s6-code">
+    <div class="s6-ln"><span class="s6-g">14</span><span class="s6-c">const user = <b>null</b>;</span></div>
+    <div class="s6-ln"><span class="s6-g">15</span><span class="s6-c"><b>return</b> user.name;</span></div>
+    <div class="s6-ln s6-bad"><span class="s6-g">16</span><span class="s6-c">user.<b class="s6-u">profile</b>.id</span></div>
+  </div>
+  <div class="s6-scan"></div>
+  <div class="s6-txt">हर बग एक सवाल है।<br><span class="s6-em">जवाब कोड में मिलता है।</span></div>
+`);
+$('.s6-code',S6).style.cssText='position:absolute;left:-96px;top:396px;width:1032px;height:676px;background:#0A0A0A;border-radius:10px;padding:56px 48px;box-shadow:16px 16px 0 rgba(10,10,10,.10), 30px 36px 66px rgba(10,10,10,.16);opacity:0';
+$('.s6-ln',S6).style.cssText='display:flex;gap:30px;font-family:ui-monospace,Menlo,monospace;font-size:29px;line-height:2.1;color:#E8E8E8';
+$('.s6-g',S6).style.cssText='color:#4A4A4A;width:44px;text-align:right;flex:none';
+$('.s6-c',S6).style.cssText='flex:1';
+$$('.s6-c b',S6).forEach(b=>b.style.color='#8FE87F');
+$('.s6-u',S6).style.cssText='color:#E8543C;border-bottom:2px solid #E8543C';
+$('.s6-bad',S6).style.cssText+=';border-left:3px solid #E8543C;margin-left:-48px;padding-left:45px;margin-right:-48px;padding-right:48px';
+$('.s6-scan',S6).style.cssText='position:absolute;left:-96px;right:-96px;top:396px;height:3px;background:#0CA100;opacity:0;z-index:4;box-shadow:0 0 18px rgba(12,161,0,.7)';
+$('.s6-txt',S6).style.cssText='position:absolute;left:96px;right:150px;bottom:170px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.027em;line-height:1.36;color:#0A0A0A;opacity:0';
+$('.s6-em',S6).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+/* ══ S7 · count climbs, bar fills ══ */
+const S7=mk('s7',`
+  <div class="s7-count"><span class="s7-n">0</span><span class="s7-d">/24</span></div>
+  <div class="s7-bar"><div class="s7-fill"></div></div>
+  <div class="s7-row"><span class="s7-ck">✓</span><span class="s7-t">24 passing</span></div>
+  <div class="s7-txt">टेस्ट पास।<br><span class="s7-em">तभी भरोसा।</span></div>
+`);
+$('.s7-count',S7).style.cssText='position:absolute;left:0;right:-24px;top:404px;text-align:right;font-variant-numeric:tabular-nums;line-height:.9;opacity:0';
+$('.s7-n',S7).style.cssText='font-size:238px;font-weight:800;letter-spacing:-.060em;color:#0A0A0A';
+$('.s7-d',S7).style.cssText='font-size:96px;font-weight:700;letter-spacing:-.04em;color:#DBDBDB;margin-left:8px';
+$('.s7-bar',S7).style.cssText='position:absolute;left:120px;right:262px;top:800px;height:8px;background:#EDEDED;border-radius:4px;overflow:hidden;opacity:0';
+$('.s7-fill',S7).style.cssText='position:absolute;left:0;top:0;height:100%;width:0%;background:#0CA100;border-radius:4px';
+$('.s7-row',S7).style.cssText='position:absolute;left:120px;right:262px;top:856px;text-align:left;font-size:28px;font-weight:600;color:#0A0A0A;opacity:0';
+$('.s7-ck',S7).style.cssText='color:#0CA100;margin-right:10px;font-weight:800';
+$('.s7-txt',S7).style.cssText='position:absolute;left:186px;right:96px;bottom:186px;text-align:right;font-size:48px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0';
+$('.s7-em',S7).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+/* ══ S8 · device tilts in and straightens ══ */
+const S8=mk('s8',`
+  <div class="s8-dev">
+    <div class="s8-top"><span>app.preview</span></div>
+    <div class="s8-skel"><div class="s8-sk"></div><div class="s8-sk"></div><div class="s8-sk"></div></div>
+  </div>
+  <div class="s8-txt">और फिर वो पल।<br><span class="s8-em">जब कोई दूसरा उसे खोलता है।</span></div>
+`);
+$('.s8-dev',S8).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;background:#F4F3EF;overflow:hidden;transform-origin:50% 50%;opacity:0';
+$('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:104px;line-height:104px;padding-left:96px;border-bottom:2px solid #0A0A0A;background:#0A0A0A;color:#FFFFFF;font-size:26px;font-weight:600;letter-spacing:-.01em';
+$('.s8-skel',S8).style.cssText='position:absolute;left:96px;right:96px;top:302px';
+$('.s8-sk',S8).style.cssText='height:186px;background:#FFFFFF;border:1.5px solid #131313;border-radius:14px;margin-bottom:34px;box-shadow:8px 8px 0 rgba(10,10,10,.09)';
+$('.s8-txt',S8).style.cssText='position:absolute;left:96px;right:96px;bottom:150px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0;text-shadow:0 2px 0 #F4F3EF, 0 0 30px #F4F3EF';
+$('.s8-em',S8).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+/* ══ S9 · BUILD resolves, rule underlines, keeps breathing ══ */
+const S9=mk('s9',`
+  <div class="s9-wrap">
+    <div class="s9-word">
+      <span>B</span><span>U</span><span>I</span><span>L</span><span class="s9-g">D</span>
+    </div>
+    <div class="s9-rule"></div>
+    <div class="s9-txt">कोई ऐप कभी पूरा नहीं होता।<br><span class="s9-em">बस शिप हो जाता है।</span></div>
+  </div>
+`);
+$('.s9-wrap',S9).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 96px 180px';
+$('.s9-word',S9).style.cssText='display:flex;margin-left:-22px;font-size:228px;font-weight:800;letter-spacing:-.056em;color:#0A0A0A;line-height:1';
+$$('.s9-word span',S9).forEach(s=>s.style.cssText='display:inline-block;opacity:0');
+$('.s9-g',S9).style.color='#0CA100';
+$('.s9-rule',S9).style.cssText='width:0px;height:6px;background:#0CA100;margin-top:34px;margin-left:6px';
+$('.s9-txt',S9).style.cssText='margin-top:58px;text-align:left;font-size:44px;font-weight:700;letter-spacing:-.023em;line-height:1.4;color:#0A0A0A;max-width:800px;opacity:0';
+$('.s9-em',S9).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+
+const SHOTS=[
+ {el:S1,s:0.180,e:4.040},{el:S2,s:4.040,e:7.708},{el:S3,s:7.708,e:10.776},
+ {el:S4,s:10.776,e:15.956},{el:S5,s:15.956,e:20.344},{el:S6,s:20.344,e:25.236},
+ {el:S7,s:25.236,e:28.808},{el:S8,s:28.808,e:34.012},{el:S9,s:34.012,e:39.052}
+];
+
+function liveAt(t){
+  for(const sh of SHOTS){
+    /* overlap-safe: next is fully up BEFORE prev starts leaving, so the
+       frame is never transparent. Hard cut feel, zero white flash. */
+    const inA=inv(t,sh.s-0.20,sh.s-0.02);
+    const outA=inv(t,sh.e-0.02,sh.e+0.16);
+    const op=Math.min(inA,1-outA);
+    sh.el.style.opacity=op.toFixed(4);
+  }
+
+  /* S1 — arc draws, dot lands, breathing glow */
+  {
+    const arc=$('.s1-arc',S1);
+    const d=sm(inv(t,-0.55,1.730));
+    if(arc) arc.style.strokeDashoffset=(2739*(1-d)).toFixed(1);
+    const dot=$('.s1-dot',S1);
+    if(dot){
+      const dd=eo(inv(t,0.73,1.23));
+      dot.style.opacity=dd.toFixed(3);
+      dot.style.transform=`scale(${(0.3+0.7*dd)*(1+0.055*Math.sin(t*2.4))})`;
+      dot.style.boxShadow='0 12px 26px rgba(10,10,10,.22)';
+    }
+    const hd=$('.s1-hd',S1);
+    if(hd){ const p=eo(inv(t,0.08,0.68)); hd.style.opacity=p; hd.style.transform=`translateY(${(1-p)*36}px)`; }
+    const sb=$('.s1-sub',S1);
+    if(sb){ const p=eo(inv(t,0.53,1.23)); sb.style.opacity=p; sb.style.transform=`translateY(${(1-p)*24}px)`; }
+  }
+
+  /* S2 — paper slides out, device slides over, lines scroll */
+  {
+    const s=4.040;
+    const pOut=sm(inv(t,s+0.55,s+1.85));
+    const pIn=eo(inv(t,s+1.45,s+2.55));
+    const paper=$('.s2-paper',S2);
+    if(paper){
+      paper.style.transform=`translate(${-160*pOut}px,${26*pOut}px) rotate(${-2.2*pOut}deg)`;
+      paper.style.opacity=(1-0.85*pOut).toFixed(3);
+    }
+    const dev=$('.s2-dev',S2);
+    if(dev){
+      const push=1+0.075*sm(inv(t,s+2.4,s+5.1));
+      dev.style.opacity=pIn.toFixed(3);
+      dev.style.transform=`translateY(${(1-pIn)*300}px) scale(${(0.90+0.10*pIn)*push})`;
+    }
+    const ln=$('.s2-lines',S2);
+    if(ln) ln.style.backgroundPosition=`0 ${(t*26).toFixed(1)}px`;
+    const tx=$('.s2-txt',S2);
+    if(tx){ const p=eo(inv(t,s+0.35,s+1.15)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*36}px)`; }
+  }
+
+  /* S3 — empty sheet drifts, caret blinks */
+  {
+    const s=7.708;
+    const sh=$('.s3-sheet',S3);
+    if(sh){
+      const p=eo(inv(t,s-0.04,s+0.26));
+      const push=1+0.05*sm(inv(t,s+0.6,s+2.38));
+      sh.style.opacity=p;
+      sh.style.transform=`translateY(${(1-p)*60}px) scale(${(0.97+0.03*p)*push})`;
+    }
+    const c=$('.s3-caret',S3);
+    if(c) c.style.opacity=(0.25+0.75*(0.5+0.5*Math.sin((t-s)*7.4))).toFixed(3);
+    const tx=$('.s3-txt',S3);
+    if(tx){ const p=eo(inv(t,s+0.30,s+1.05)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
+  }
+
+  /* S4 — press, counter climbs with it */
+  {
+    const s=10.776;
+    const press=inv(t,s+1.05,s+1.20);
+    const rel=inv(t,s+1.20,s+1.34);
+    const cnt=eo(inv(t,s+1.18,s+2.15));
+    const btn=$('.s4-btn',S4);
+    if(btn){
+      const p=eo(inv(t,s+0.10,s+0.80));
+      const sc=1-0.085*press*(1-rel)+0.02*Math.sin((t-s)*3.1);
+      btn.style.opacity=p;
+      btn.style.transform=`translateY(${(1-p)*70}px) scale(${sc})`;
+      btn.style.boxShadow=`${12-4*press}px ${12-4*press}px 0 rgba(10,10,10,.10), ${(26+18*cnt).toFixed(1)}px ${(30+18*cnt).toFixed(1)}px ${(64+20*cnt).toFixed(1)}px rgba(10,10,10,${(0.10+0.07*cnt).toFixed(3)})`;
+    }
+    const num=$('.s4-num',S4);
+    if(num) num.textContent=String(Math.round(24*cnt));
+    const tx=$('.s4-txt',S4);
+    if(tx){ const p=eo(inv(t,s+2.0,s+2.75)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*28}px)`; }
+  }
+
+  /* S5 — wipe across, raw->styled, press->shipped */
+  {
+    const s=15.956;
+    const wp=sm(inv(t,s+0.55,s+1.55));
+    const wipe=$('.s5-wipe',S5);
+    if(wipe){
+      wipe.style.opacity=(wp>0.001&&wp<0.999)?0.95:0;
+      wipe.style.left=(540+wp*540).toFixed(1)+'px';
+    }
+    const raw=$('.s5-raw',S5);
+    if(raw){ const p=eo(inv(t,s+0.05,s+0.70)); raw.style.opacity=p; raw.style.transform=`translateX(${-(1-p)*80}px)`; }
+    const pr=$('.s5-pretty',S5);
+    if(pr){
+      const p=eo(inv(t,s+0.75,s+1.45));
+      const push=1+0.075*sm(inv(t,s+1.5,s+4.6));
+      pr.style.opacity=p;
+      pr.style.transform=`translateX(${(1-p)*90}px) scale(${(0.97+0.03*p)*push})`;
+    }
+    const pill=$('.s5-pbtn',S5);
+    if(pill){
+      const pp=eo(inv(t,s+2.10,s+2.60));
+      const press=inv(t,s+3.30,s+3.44);
+      const rel=inv(t,s+3.44,s+3.62);
+      const rs=inv(t,s+3.40,s+4.10);
+      pill.style.opacity=pp;
+      pill.style.transform=`translateY(${(1-pp)*24}px) scale(${1-0.06*press*(1-rel)})`;
+      const lbl=$('.s5-plbl',S5);
+      if(lbl) lbl.textContent = rs>0.5 ? 'shipped ✓' : 'ship it';
+      pill.style.background = rs>0.5 ? '#0CA100' : '#0A0A0A';
+      const rip=$('.s5-rip',S5);
+      if(rip){
+        rip.style.left=(pill.offsetLeft+pill.offsetWidth/2)+'px';
+        rip.style.top=(pill.offsetTop+pill.offsetHeight/2)+'px';
+        rip.style.opacity=(0.6*(1-rs)*inv(t,s+3.36,s+3.44)).toFixed(3);
+        rip.style.transform=`scale(${1+8*rs})`;
+      }
+    }
+  }
+
+  /* S6 — green scan runs down and stops on the bad line */
+  {
+    const s=20.344;
+    const code=$('.s6-code',S6);
+    if(code){ const p=eo(inv(t,s+0.08,s+0.72)); code.style.opacity=p; code.style.transform=`translateY(${(1-p)*60}px)`; }
+    const scan=$('.s6-scan',S6);
+    if(scan){
+      const sp=sm(inv(t,s+0.75,s+1.85));
+      scan.style.top=(396+676*sp).toFixed(1)+'px';
+      scan.style.opacity=(sp>0.002&&sp<0.99)?0.9:0;
+    }
+    const bad=$('.s6-bad',S6);
+    if(bad){
+      const bp=inv(t,s+1.80,s+1.95);
+      bad.style.background=`rgba(232,84,60,${(0.10*bp).toFixed(3)})`;
+    }
+    const tx=$('.s6-txt',S6);
+    if(tx){ const p=eo(inv(t,s+2.0,s+2.8)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*28}px)`; }
+  }
+
+  /* S7 — 0 -> 24, bar fills, tick lands */
+  {
+    const s=25.236;
+    const cnt=eo(inv(t,s+0.45,s+2.85));
+    const n=$('.s7-n',S7);
+    if(n) n.textContent=String(Math.round(24*cnt));
+    const fill=$('.s7-fill',S7);
+    if(fill) fill.style.width=(100*cnt).toFixed(2)+'%';
+    const cw=$('.s7-count',S7);
+    if(cw){
+      const p=eo(inv(t,s+0.10,s+0.70));
+      cw.style.opacity=p;
+      cw.style.transform=`translateY(${(1-p)*54}px) scale(${(0.96+0.04*p)*(1+0.012*Math.sin((t-s)*2.6))})`;
+    }
+    const bar=$('.s7-bar',S7);
+    if(bar) bar.style.opacity=eo(inv(t,s+0.5,s+0.9));
+    const row=$('.s7-row',S7);
+    if(row){ const p=eo(inv(t,s+2.7,s+3.3)); row.style.opacity=p; row.style.transform=`translateY(${(1-p)*20}px)`; }
+    const tx=$('.s7-txt',S7);
+    if(tx){ const p=eo(inv(t,s+3.3,s+4.0)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
+  }
+
+  /* S8 — tilt in, straighten as it loads, skeleton breathes */
+  {
+    const s=28.808;
+    const dev=$('.s8-dev',S8);
+    if(dev){
+      const p=eo(inv(t,s-0.04,s+0.22));
+      const scroll=sm(inv(t,s+0.55,s+3.4));
+      dev.style.opacity=p;
+      /* full-bleed screen: the page inside scrolls, camera doesn't move */
+      const sk=$('.s8-skel',S8);
+      if(sk) sk.style.transform=`translateY(${(-190*scroll).toFixed(1)}px)`;
+      dev.style.transform=`scale(${(1.0+0.045*p).toFixed(4)})`;
+    }
+    $$('.s8-sk',S8).forEach((e,i)=>{
+      const lp=0.35+0.65*Math.abs(Math.sin((t-s)*1.5+i*0.9));
+      e.style.opacity=lp.toFixed(3);
+    });
+    const tx=$('.s8-txt',S8);
+    if(tx){ const p=eo(inv(t,s+0.85,s+1.60)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*28}px)`; }
+  }
+
+  /* S9 — letters resolve from blur, rule draws, keeps breathing */
+  {
+    const s=34.012;
+    $$('.s9-word span',S9).forEach((e,i)=>{
+      const p=eo(inv(t,s+0.06+i*0.075,s+0.62+i*0.075));
+      e.style.opacity=p;
+      e.style.filter=`blur(${(3.6*(1-p)).toFixed(2)}px)`;
+      e.style.transform=`translateY(${((1-p)*40 + 3.4*Math.sin((t-s)*1.7+i*0.7)).toFixed(2)}px)`;
+    });
+    const rule=$('.s9-rule',S9);
+    if(rule){ const rp=sm(inv(t,s+0.55,s+1.15)); rule.style.width=(340*rp).toFixed(1)+'px'; }
+    const tx=$('.s9-txt',S9);
+    if(tx){ const p=eo(inv(t,s+0.95,s+1.70)); tx.style.opacity=p; tx.style.transform=`translateY(${(1-p)*26}px)`; }
+  }
+
+  /* running head — index tracks the shot, green rule fills with progress */
+  {
+    let idx=0;
+    for(let i=0;i<SHOTS.length;i++) if(t>=SHOTS[i].s-0.02) idx=i;
+    const hn=document.getElementById('hn');
+    if(hn) hn.textContent=String(idx+1).padStart(2,'0');
+    const hrf=document.getElementById('hrf');
+    if(hrf){
+      const seg=(SHOTS[idx].e-SHOTS[idx].s);
+      const lp=clamp((t-SHOTS[idx].s)/Math.max(seg,1e-3),0,1);
+      hrf.style.width=(lp*100).toFixed(2)+'%';
+    }
+  }
+
+  /* global camera — continuous push across the whole piece, never static */
+  {
+    const cp=t/DUR;
+    /* continuous, accelerating push — the piece never holds still */
+    const z=1.000+0.145*(0.35*cp+0.65*cp*cp);
+    stage.style.transform=`scale(${z.toFixed(5)})`;
+    stage.style.transformOrigin=(42+9*Math.sin(t*0.23)).toFixed(2)+'% '+(44+7*Math.cos(t*0.19)).toFixed(2)+'%';
+  }
+
+  /* ghost numeral parallax — giant editorial index drifting behind everything.
+     Gives every hold real frame movement (RULE ZERO) without clutter. */
+  {
+    const gn=$('#gnum');
+    if(gn){
+      let idx=SHOTS.length-1;
+      for(let i=0;i<SHOTS.length;i++){ if(t<SHOTS[i].e){ idx=i; break; } }
+      const cu=SHOTS[idx];
+      gn.textContent=String(idx+1).padStart(2,'0');
+      const fs=920;
+      gn.style.fontSize=fs+'px';
+      const lp=clamp((t-cu.s)/Math.max(cu.e-cu.s,1e-3),0,1);
+      /* long slow lateral drift + slight vertical sink, unique per scene parity */
+      const dir=(idx%2===0)?1:-1;
+      const x=-320+dir*(120*lp)+70*Math.sin(t*0.31);
+      const y=180+idx*40-90*lp;
+      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(2+1.5*lp)).toFixed(2)}deg)`;
+      gn.style.opacity=(0.075+0.030*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
+      gn.style.color=(idx%3===2)?'#0CA100':'#0A0A0A';
+    }
+  }
+
+  /* global — fibre re-seeds, vignette breathes. Nothing ever frozen. */
+  const fb=$('#fb');
+  if(fb){
+    fb.style.opacity=(0.030+0.014*Math.abs(Math.sin(t*1.7))).toFixed(4);
+    fb.style.backgroundPosition=`${(t*118)%220}px ${(t*161)%220}px`;
+  }
+  const vg=$('#vig');
+  if(vg) vg.style.opacity=(0.85+0.15*Math.sin(t*0.62)).toFixed(3);
+}
+
+window.__duration=DUR;
+window.seek=(t)=>liveAt(clamp(t,0,DUR));
+liveAt(0);
+window.__ready=true;
+</script></body></html>
