@@ -4,9 +4,11 @@
 <title>BUILD</title>
 <style>
 @font-face{font-family:'Inter';src:url('fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:'NotoDeva';src:url('fonts/NotoSansDevanagari.ttf') format('truetype');font-weight:100 900;font-display:block}
+.dev{font-family:'NotoDeva','Inter',sans-serif;letter-spacing:0!important;font-kerning:normal;font-feature-settings:'kern' 1;word-spacing:.02em}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#F7F6F2}
-body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
+body{font-family:'Inter','NotoDeva',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
 #stage{position:absolute;inset:0;overflow:hidden;
   background:
     radial-gradient(120% 78% at 16% -8%, #FFFFFF 0%, rgba(255,255,255,0) 62%),
@@ -89,8 +91,8 @@ const S1=mk('s1',`
     <circle class="s1-arc" cx="828" cy="748" r="436" fill="none" stroke="#0A0A0A" stroke-width="3"/>
   </svg>
   <div class="s1-dot"></div>
-  <div class="s1-hd">ख़याल</div>
-  <div class="s1-sub">एक ऐप एक ख़याल से<br>शुरू होता है।</div>
+  <div class="s1-hd dev">ख़याल</div>
+  <div class="s1-sub dev">एक ऐप एक ख़याल से<br>शुरू होता है।</div>
 `);
 $('.s1-svg',S1).style.cssText='position:absolute;inset:0;width:1080px;height:1920px';
 $('.s1-arc',S1).style.cssText='stroke-dasharray:2739;stroke-dashoffset:2739;stroke-linecap:round;filter:drop-shadow(0 0 14px rgba(12,161,0,.22))';
@@ -104,7 +106,7 @@ $('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1400p
 const S2=mk('s2',`
   <div class="s2-paper"><div class="s2-lines"></div><div class="s2-x">✕</div></div>
   <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
-  <div class="s2-txt"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
+  <div class="s2-txt dev"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
 `);
 $('.s2-paper',S2).style.cssText='position:absolute;left:44px;top:112px;width:992px;height:864px;background:linear-gradient(150deg,#232323 0%,#141414 38%,#0B0B0B 76%,#1C1C1C 100%); border-radius:28px;transform:rotate(-1.0deg); box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -60px 90px rgba(0,0,0,.55),0 34px 90px rgba(10,10,10,.34)';
 $('.s2-lines',S2).style.cssText='position:absolute;left:170px;right:170px;top:250px;height:640px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.42) 0 2px,transparent 2px 52px)';
@@ -125,7 +127,7 @@ const S3=mk('s3',`
     <div class="s3-bytes">0 bytes</div>
     <div class="s3-tag">EMPTY FILE</div>
   </div>
-  <div class="s3-txt">शुरू में सिर्फ़<br>एक ख़ाली फ़ाइल।</div>
+  <div class="s3-txt dev">शुरू में सिर्फ़<br>एक ख़ाली फ़ाइल।</div>
 `);
 $('.s3-sheet',S3).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px; background:linear-gradient(176deg,#FFFFFF 0%,#FBFAF6 40%,#F2F0E9 78%,#EAE7DE 100%);opacity:0';
 $('.s3-name',S3).style.cssText='position:absolute;left:0;right:0;top:150px;height:96px;line-height:96px;padding-left:110px; border-bottom:2px solid #0A0A0A; background:linear-gradient(180deg,#2A2A2A 0%,#141414 52%,#080808 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 26px rgba(10,10,10,.22); font-size:38px;font-weight:700;color:#FFFFFF;letter-spacing:-.02em';
@@ -140,7 +142,7 @@ $('.s3-txt',S3).style.cssText='position:absolute;left:132px;right:96px;bottom:16
 const S4=mk('s4',`
   <div class="s4-btn"><span class="s4-lbl">Run</span></div>
   <div class="s4-out"><span class="s4-num">0</span></div>
-  <div class="s4-txt">पहला बटन। जो सच में<br>कुछ <span class="s4-em">करता</span> है।</div>
+  <div class="s4-txt dev">पहला बटन। जो सच में<br>कुछ <span class="s4-em">करता</span> है।</div>
 `);
 $('.s4-btn',S4).style.cssText='position:absolute;left:104px;top:606px;width:286px;height:286px;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0; background:radial-gradient(62% 58% at 32% 24%,#7DF06A 0%,#2FD41C 30%,#0CA100 62%,#077A00 88%,#045C00 100%); box-shadow: inset 0 3px 10px rgba(255,255,255,.42),inset 0 -14px 26px rgba(0,52,0,.46), 0 0 0 10px rgba(12,161,0,.075), 14px 16px 0 rgba(10,10,10,.10),34px 40px 74px rgba(10,10,10,.22)';
 $('.s4-lbl',S4).style.cssText='font-size:46px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em';
@@ -187,7 +189,7 @@ const S6=mk('s6',`
     <div class="s6-ln s6-bad"><span class="s6-g">16</span><span class="s6-c">user.<b class="s6-u">profile</b>.id</span></div>
   </div>
   <div class="s6-scan"></div>
-  <div class="s6-txt">हर बग एक सवाल है।<br><span class="s6-em">जवाब कोड में मिलता है।</span></div>
+  <div class="s6-txt dev">हर बग एक सवाल है।<br><span class="s6-em">जवाब कोड में मिलता है।</span></div>
 `);
 $('.s6-code',S6).style.cssText='position:absolute;left:56px;top:392px;width:968px;height:672px;border-radius:22px;padding:56px 48px;opacity:0; background:linear-gradient(158deg,#262626 0%,#141414 42%,#070707 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 70px rgba(0,0,0,.6),18px 20px 0 rgba(10,10,10,.09),32px 40px 78px rgba(10,10,10,.24)';
 $('.s6-ln',S6).style.cssText='display:flex;gap:30px;font-family:ui-monospace,Menlo,monospace;font-size:29px;line-height:2.1;color:#E8E8E8';
@@ -205,7 +207,7 @@ const S7=mk('s7',`
   <div class="s7-count"><span class="s7-n">0</span><span class="s7-d">/24</span></div>
   <div class="s7-bar"><div class="s7-fill"></div></div>
   <div class="s7-row"><span class="s7-ck">✓</span><span class="s7-t">24 passing</span></div>
-  <div class="s7-txt">टेस्ट पास।<br><span class="s7-em">तभी भरोसा।</span></div>
+  <div class="s7-txt dev">टेस्ट पास।<br><span class="s7-em">तभी भरोसा।</span></div>
 `);
 $('.s7-count',S7).style.cssText='position:absolute;left:0;right:52px;top:404px;text-align:right;font-variant-numeric:tabular-nums;line-height:.9;opacity:0';
 $('.s7-n',S7).style.cssText='font-size:224px;font-weight:800;letter-spacing:-.058em; background:linear-gradient(174deg,#1E1E1E 0%,#0A0A0A 50%,#5E5E5E 100%); -webkit-background-clip:text;background-clip:text;color:transparent';
@@ -223,7 +225,7 @@ const S8=mk('s8',`
     <div class="s8-top"><span>app.preview</span></div>
     <div class="s8-skel"><div class="s8-sk"></div><div class="s8-sk"></div><div class="s8-sk"></div></div>
   </div>
-  <div class="s8-txt">और फिर वो पल।<br><span class="s8-em">जब कोई दूसरा उसे खोलता है।</span></div>
+  <div class="s8-txt dev">और फिर वो पल।<br><span class="s8-em">जब कोई दूसरा उसे खोलता है।</span></div>
 `);
 $('.s8-dev',S8).style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:50% 50%;opacity:0; background: radial-gradient(90% 52% at 22% 6%,#FFFFFF 0%,rgba(255,255,255,0) 64%), linear-gradient(178deg,#F8F7F3 0%,#F1EFE8 58%,#E7E4DB 100%)';
 $('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height:104px;line-height:104px;padding-left:96px;border-bottom:2px solid #0A0A0A;background:#0A0A0A;color:#FFFFFF;font-size:26px;font-weight:600;letter-spacing:-.01em';
@@ -239,7 +241,7 @@ const S9=mk('s9',`
       <span>B</span><span>U</span><span>I</span><span>L</span><span class="s9-g">D</span>
     </div>
     <div class="s9-rule"></div>
-    <div class="s9-txt">कोई ऐप कभी पूरा नहीं होता।<br><span class="s9-em">बस शिप हो जाता है।</span></div>
+    <div class="s9-txt dev">कोई ऐप कभी पूरा नहीं होता।<br><span class="s9-em">बस शिप हो जाता है।</span></div>
   </div>
 `);
 $('.s9-wrap',S9).style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 96px 180px';

@@ -25,6 +25,21 @@ const page = await browser.newPage();
 page.on('pageerror', e => console.log('[pageerror]', e.message));
 
 await page.goto(url, { waitUntil: 'networkidle0', timeout: 90000 });
+
+// HARD font gate — without this every Devanagari glyph renders as tofu
+await page.evaluate(() => document.fonts.ready);
+const fontOK = await page.evaluate(() => ({
+  deva: document.fonts.check('700 100px "NotoDeva"'),
+  inter: document.fonts.check('700 100px "Inter"'),
+  loaded: [...document.fonts].map(f => `${f.family}:${f.status}`),
+}));
+console.log('FONTS', JSON.stringify(fontOK));
+if (!fontOK.deva) {
+  console.log('FATAL Devanagari font not loaded — text would render as tofu boxes');
+  await browser.close();
+  process.exit(1);
+}
+
 try {
   await page.waitForFunction('window.__ready === true', { timeout: 45000 });
 } catch (e) { console.log('[warn] __ready timeout'); }
