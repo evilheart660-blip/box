@@ -108,7 +108,7 @@ const S2=mk('s2',`
   <div class="s2-dev"><div class="s2-devbar"></div><div class="s2-devbody"></div></div>
   <div class="s2-txt dev"><span class="s2-a">काग़ज़ पर नहीं।</span><br><span class="s2-b">स्क्रीन पर।</span></div>
 `);
-$('.s2-paper',S2).style.cssText='position:absolute;left:44px;top:112px;width:992px;height:864px;background:linear-gradient(150deg,#232323 0%,#141414 38%,#0B0B0B 76%,#1C1C1C 100%); border-radius:28px;transform:rotate(-1.0deg); box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -60px 90px rgba(0,0,0,.55),0 34px 90px rgba(10,10,10,.34)';
+$('.s2-paper',S2).style.cssText='position:absolute;left:44px;top:112px;width:992px;height:864px;background:linear-gradient(150deg,#232323 0%,#141414 38%,#0B0B0B 76%,#1C1C1C 100%); border-radius:28px;transform:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -60px 90px rgba(0,0,0,.55),0 34px 90px rgba(10,10,10,.34)';
 $('.s2-lines',S2).style.cssText='position:absolute;left:170px;right:170px;top:250px;height:640px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.42) 0 2px,transparent 2px 52px)';
 $('.s2-x',S2).style.cssText='position:absolute;right:220px;bottom:120px;font-size:98px;font-weight:300;color:rgba(255,255,255,.60);line-height:1';
 $('.s2-dev',S2).style.cssText='position:absolute;left:452px;top:886px;width:584px;height:950px; background:linear-gradient(168deg,#FFFFFF 0%,#F8F7F3 58%,#EEECE5 100%); border:3px solid #0A0A0A;border-radius:46px;overflow:hidden; box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 0 46px rgba(10,10,10,.06),16px 16px 0 rgba(10,10,10,.16),34px 42px 84px rgba(10,10,10,.30);opacity:0';
@@ -292,7 +292,7 @@ function liveAt(t){
     const pIn=eo(inv(t,s+1.45,s+2.55));
     const paper=$('.s2-paper',S2);
     if(paper){
-      paper.style.transform=`translate(${-160*pOut}px,${26*pOut}px) rotate(${-2.2*pOut}deg)`;
+      paper.style.transform=`translate(${-160*pOut}px,${26*pOut}px)`;
       paper.style.opacity=(1-0.85*pOut).toFixed(3);
     }
     const dev=$('.s2-dev',S2);
@@ -499,7 +499,7 @@ function liveAt(t){
       const dir=(idx%2===0)?1:-1;
       const x=58+dir*(84*lp)+52*Math.sin(t*0.31);
       const y=196+idx*34-78*lp;
-      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(dir*(2+1.5*lp)).toFixed(2)}deg)`;
+      gn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
       gn.style.opacity=(0.062+0.026*Math.abs(Math.sin(t*0.75+idx))).toFixed(4);
       gn.style.color=(idx%3===2)?'#0CA100':'#0A0A0A';
     }
