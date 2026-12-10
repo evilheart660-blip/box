@@ -1,26 +1,26 @@
 set -u
-mkdir -p s && cd s
-pf() { # prompt, w, h, name
-  S=$(date +%s)
-  curl -sS -m 150 -o "$4" -w "$4 http=%{http_code} bytes=%{size_download} ct=%{content_type}\n" \
-   "https://image.pollinations.ai/prompt/$1?width=$2&height=$3&nologo=true&seed=$RANDOM&model=flux"
-  E=$(date +%s); echo "  secs=$((E-S))"
-}
-echo "--- 1 carousel slide 4:5 ---"
-pf "flat%20vector%20instagram%20carousel%20slide%2C%20cream%20background%2C%20huge%20bold%20serif%20headline%20reading%20FOCUS%2C%20minimal%20editorial%20layout%2C%20generous%20whitespace%2C%20one%20accent%20circle" 864 1080 slide45.jpg
-sleep 46
-echo "--- 2 photoreal 1:1 ---"
-pf "photorealistic%20portrait%20of%20a%20young%20indian%20man%20in%20a%20beige%20shirt%20sitting%20at%20a%20cafe%20window%2C%20soft%20golden%20hour%20light%2C%2050mm%2C%20shallow%20depth%20of%20field" 768 768 photo_sq.jpg
-sleep 46
-echo "--- 3 illustration 9:16 ---"
-pf "bold%20flat%20illustration%20of%20a%20person%20climbing%20a%20staircase%20made%20of%20books%2C%20limited%20palette%20of%20terracotta%20cream%20and%20navy%2C%20grain%20texture%2C%20editorial%20poster%20style" 576 1024 illus916.jpg
-echo "--- sizes ---"
-python3 -c "
-from PIL import Image;import os
-for f in sorted(os.listdir('.')):
-    if f.endswith('.jpg'):
-        try:
-            im=Image.open(f);w,h=im.size
-            print(f, im.format, f'{w}x{h}', os.path.getsize(f),'B', round(w*h/1e6,3),'MP')
-        except Exception as e: print(f,'BAD',open(f,'rb').read()[:120])"
-# task-id: 1796918725168581412
+cd "$(dirname "$0")"
+python3 -m pip install --quiet --disable-pip-version-check pillow 2>/dev/null || pip install --quiet pillow 2>/dev/null || true
+python3 -c "import PIL;print('pillow',PIL.__version__)" 2>/dev/null || echo "no pillow"
+echo "===== LIST ====="
+python3 imgen.py --list
+echo "===== 1 carousel 4:5 (pollinations) ====="
+python3 imgen.py "flat vector instagram carousel slide, cream paper background, huge bold serif headline reading FOCUS, one terracotta accent circle, minimal editorial layout, generous whitespace" --ratio 4:5 -o s1_slide.jpg --provider pollinations,horde --retries 3
+echo "===== 2 photoreal 1:1 (pollinations) ====="
+python3 imgen.py "photorealistic candid portrait of a young indian man in a beige linen shirt at a cafe window, soft golden hour backlight, 50mm, shallow depth of field, natural skin texture" --ratio 1:1 -o s2_photo.jpg --provider pollinations --retries 3
+echo "===== 3 illustration 9:16 (pollinations) ====="
+python3 imgen.py "bold flat illustration of a person climbing a staircase made of books, limited palette of terracotta cream and deep navy, subtle grain, editorial poster style" --ratio 9:16 -o s3_illus.jpg --provider pollinations --retries 3
+echo "===== 4 horde fallback only 4:5 ====="
+python3 imgen.py "minimal cream carousel slide with a single navy line drawing of a mountain and bold sans headline" --ratio 4:5 -o s4_horde.jpg --provider horde --retries 1
+echo "===== MEASURE ====="
+python3 - <<'PY'
+import os,glob
+from PIL import Image
+for f in sorted(glob.glob('s*.jpg'))+sorted(glob.glob('s*.webp')):
+    try:
+        im=Image.open(f); w,h=im.size
+        print(f"{f}\t{im.format}\t{w}x{h}\t{os.path.getsize(f)}B\t{round(w*h/1e6,3)}MP")
+    except Exception as e:
+        print(f, 'BAD', repr(open(f,'rb').read()[:120]))
+PY
+# task-id: 1796919836768062918
