@@ -5,7 +5,7 @@
 <style>
 @font-face{font-family:'Inter';src:url('fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
 @font-face{font-family:'NotoDeva';src:url('fonts/NotoSansDevanagari.ttf') format('truetype');font-weight:100 900;font-display:block}
-.dev{font-family:'NotoDeva','Inter',sans-serif;letter-spacing:0!important;font-kerning:normal;font-feature-settings:'kern' 1;word-spacing:.02em}
+.dev{font-family:NotoDeva!important;font-kerning:normal;font-feature-settings:'kern' 1;word-spacing:.02em}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#F7F6F2}
 body{font-family:'Inter','NotoDeva',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
@@ -99,8 +99,8 @@ $('.s1-arc',S1).style.cssText='stroke-dasharray:2739;stroke-dashoffset:2739;stro
 $('.s1-svg',S1).insertAdjacentHTML('beforeend','<defs><linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A0A0A"/><stop offset=".62" stop-color="#0CA100"/><stop offset="1" stop-color="#7BE86A"/></linearGradient></defs>');
 $('.s1-arc',S1).setAttribute('stroke','url(#arcg)');
 $('.s1-dot',S1).style.cssText='position:absolute;left:392px;top:748px;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(38% 38% at 34% 30%,#C9FFB8 0%,#2FD41C 42%,#0CA100 74%,#077A00 100%);box-shadow:0 0 0 9px rgba(12,161,0,.10),0 0 34px rgba(12,161,0,.45),inset 0 -3px 8px rgba(0,60,0,.35);opacity:0';
-$('.s1-hd',S1).style.cssText='position:absolute;left:96px;right:110px;top:1206px;text-align:left;font-size:92px;font-weight:800;letter-spacing:-.044em;line-height:1.08;opacity:0; background:linear-gradient(172deg,#1A1A1A 0%,#0A0A0A 54%,#3E3E3E 100%); -webkit-background-clip:text;background-clip:text;color:transparent';
-$('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1400px;text-align:left;font-size:32px;line-height:1.55;color:#5A5A5A;font-weight:500;opacity:0';
+$('.s1-hd',S1).style.cssText='position:absolute;left:96px;right:110px;top:1206px;text-align:left;font-size:110px;font-weight:900;line-height:1.0;opacity:0;letter-spacing:0; background:linear-gradient(172deg,#1A1A1A 0%,#0A0A0A 54%,#3E3E3E 100%); -webkit-background-clip:text;background-clip:text;color:transparent';
+$('.s1-sub',S1).style.cssText='position:absolute;left:96px;right:250px;top:1424px;text-align:left;font-size:40px;line-height:1.5;color:#5A5A5A;font-weight:300;opacity:0;letter-spacing:0';
 
 /* ══ S2 · paper leaves, device arrives over it ══ */
 const S2=mk('s2',`
@@ -116,7 +116,7 @@ $('.s2-devbar',S2).style.cssText='position:absolute;left:0;right:0;top:0;height:
 $('.s2-devbody',S2).style.cssText='position:absolute;left:58px;right:58px;top:150px;bottom:86px;background:repeating-linear-gradient(to bottom,#111 0 26px,transparent 26px 74px),repeating-linear-gradient(to bottom,transparent 0 60px,#0CA100 60px 62px,transparent 62px 148px)';
 $('.s2-txt',S2).style.cssText='position:absolute;left:96px;right:230px;top:560px;text-align:left;font-size:62px;font-weight:800;letter-spacing:-.038em;line-height:1.24;color:#FFFFFF;opacity:0';
 $('.s2-a',S2).style.cssText='color:#8C8C8C';
-$('.s2-b',S2).style.cssText='color:#7BE86A;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s2-b',S2).style.cssText='display:inline-block;margin-top:10px;color:#7BE86A;font-family:NotoDeva;font-weight:300;font-size:.72em;letter-spacing:0';
 
 /* ══ S3 · one empty file, a live caret ══ */
 const S3=mk('s3',`
@@ -149,7 +149,7 @@ $('.s4-lbl',S4).style.cssText='font-size:46px;font-weight:800;color:#FFFFFF;lett
 $('.s4-out',S4).style.cssText='position:absolute;left:0;right:52px;top:966px;text-align:right';
 $('.s4-num',S4).style.cssText='font-size:238px;font-weight:800;letter-spacing:-.058em;line-height:1;font-variant-numeric:tabular-nums; background:linear-gradient(175deg,#1E1E1E 0%,#0A0A0A 48%,#565656 100%); -webkit-background-clip:text;background-clip:text;color:transparent';
 $('.s4-txt',S4).style.cssText='position:absolute;left:96px;right:200px;bottom:196px;text-align:left;font-size:46px;font-weight:700;letter-spacing:-.026em;line-height:1.34;color:#0A0A0A;opacity:0';
-$('.s4-em',S4).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s4-em',S4).style.cssText='color:#0CA100;font-family:NotoDeva;font-weight:900;font-size:1.22em;letter-spacing:0'
 
 /* ══ S5 · raw -> styled wipe, press -> shipped ══ */
 const S5=mk('s5',`
@@ -176,7 +176,7 @@ $('.s5-rbtn',S5).style.cssText='margin-top:60px;display:inline-block;padding:18p
 $('.s5-pretty',S5).style.cssText='position:absolute;left:540px;top:0;width:540px;height:1920px;padding:640px 76px 0;opacity:0; background:linear-gradient(196deg,#FFFFFF 0%,#FBFAF6 46%,#EFEDE6 100%); box-shadow:inset 1px 0 0 rgba(255,255,255,.9)';
 $('.s5-pt',S5).style.cssText='font-size:17px;letter-spacing:.32em;font-weight:700;color:#0CA100;margin-bottom:52px';
 $('.s5-ph',S5).style.cssText='font-size:66px;font-weight:800;letter-spacing:-.048em;color:#0A0A0A;line-height:1.02';
-$('.s5-ps',S5).style.cssText='font-size:66px;font-weight:600;letter-spacing:-.032em;color:#0CA100;font-style:italic;font-family:Georgia,serif;line-height:1.06;margin-top:4px';
+$('.s5-ps',S5).style.cssText='font-size:66px;font-weight:600;letter-spacing:-.032em;color:#0CA100;font-style:italic;font-family:NotoDeva;line-height:1.06;margin-top:4px';
 $('.s5-pbtn',S5).style.cssText='position:relative;margin-top:70px;display:inline-block;padding:22px 52px;border-radius:999px;color:#FFFFFF;font-size:26px;font-weight:600;opacity:0; background:linear-gradient(180deg,#3A3A3A 0%,#161616 52%,#050505 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 0 #000,0 12px 28px rgba(10,10,10,.30)';
 $('.s5-rip',S5).style.cssText='position:absolute;left:0;top:0;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:2.5px solid rgba(12,161,0,.8);opacity:0;pointer-events:none';
 $('.s5-wipe',S5).style.cssText='position:absolute;left:0;top:0;width:4px;height:1920px;background:#0CA100;opacity:0;z-index:5;box-shadow:0 0 34px rgba(12,161,0,.55)';
@@ -200,7 +200,7 @@ $('.s6-u',S6).style.cssText='color:#E8543C;border-bottom:2px solid #E8543C';
 $('.s6-bad',S6).style.cssText+=';border-left:3px solid #E8543C;margin-left:-6px;padding-left:26px;margin-right:0;padding-right:0';
 $('.s6-scan',S6).style.cssText='position:absolute;left:56px;right:56px;top:396px;height:3px;opacity:0;z-index:4; background:linear-gradient(90deg,rgba(12,161,0,0) 0%,#7BE86A 22%,#0CA100 78%,rgba(12,161,0,0) 100%); box-shadow:0 0 22px rgba(12,161,0,.72)';
 $('.s6-txt',S6).style.cssText='position:absolute;left:96px;right:150px;bottom:170px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.027em;line-height:1.36;color:#0A0A0A;opacity:0';
-$('.s6-em',S6).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s6-em',S6).style.cssText='display:inline-block;margin-top:12px;color:#0CA100;font-family:NotoDeva;font-weight:300;font-size:.7em;letter-spacing:0'
 
 /* ══ S7 · count climbs, bar fills ══ */
 const S7=mk('s7',`
@@ -217,7 +217,7 @@ $('.s7-fill',S7).style.cssText='position:absolute;left:0;top:0;height:100%;width
 $('.s7-row',S7).style.cssText='position:absolute;left:120px;right:262px;top:856px;text-align:left;font-size:28px;font-weight:600;color:#0A0A0A;opacity:0';
 $('.s7-ck',S7).style.cssText='color:#0CA100;margin-right:10px;font-weight:800';
 $('.s7-txt',S7).style.cssText='position:absolute;left:186px;right:96px;bottom:186px;text-align:right;font-size:48px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0';
-$('.s7-em',S7).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s7-em',S7).style.cssText='display:inline-block;margin-top:12px;color:#0CA100;font-family:NotoDeva;font-weight:300;font-size:.7em;letter-spacing:0'
 
 /* ══ S8 · device tilts in and straightens ══ */
 const S8=mk('s8',`
@@ -232,7 +232,7 @@ $('.s8-top',S8).style.cssText='position:absolute;left:0;right:0;top:150px;height
 $('.s8-skel',S8).style.cssText='position:absolute;left:96px;right:96px;top:302px';
 $('.s8-sk',S8).style.cssText='height:186px;border:1.5px solid #131313;border-radius:18px;margin-bottom:34px; background:linear-gradient(166deg,#FFFFFF 0%,#FAF9F5 54%,#F0EEE7 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.95),10px 12px 0 rgba(10,10,10,.075),20px 26px 48px rgba(10,10,10,.10)';
 $('.s8-txt',S8).style.cssText='position:absolute;left:96px;right:96px;bottom:150px;text-align:left;font-size:52px;font-weight:700;letter-spacing:-.028em;line-height:1.36;color:#0A0A0A;opacity:0;text-shadow:0 2px 0 #F4F3EF, 0 0 30px #F4F3EF';
-$('.s8-em',S8).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s8-em',S8).style.cssText='display:inline-block;margin-top:12px;color:#0CA100;font-family:NotoDeva;font-weight:300;font-size:.7em;letter-spacing:0'
 
 /* ══ S9 · BUILD resolves, rule underlines, keeps breathing ══ */
 const S9=mk('s9',`
@@ -249,7 +249,7 @@ $('.s9-word',S9).style.cssText='display:flex;margin-left:0;font-size:176px;font-
 $$('.s9-word span',S9).forEach(s=>s.style.cssText='display:inline-block;opacity:0'); $('.s9-g',S9).style.cssText='background:linear-gradient(176deg,#7DF06A 0%,#0CA100 46%,#045C00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(12,161,0,.30))';
 $('.s9-rule',S9).style.cssText='width:0px;height:6px;background:#0CA100;margin-top:34px;margin-left:0';
 $('.s9-txt',S9).style.cssText='margin-top:58px;text-align:left;font-size:44px;font-weight:700;letter-spacing:-.023em;line-height:1.4;color:#0A0A0A;max-width:800px;opacity:0';
-$('.s9-em',S9).style.cssText='color:#0CA100;font-style:italic;font-family:Georgia,serif;font-weight:600';
+$('.s9-em',S9).style.cssText='display:inline-block;margin-top:14px;color:#0CA100;font-family:NotoDeva;font-weight:300;font-size:.68em;letter-spacing:0'
 
 const SHOTS=[
  {el:S1,s:0.180,e:4.040},{el:S2,s:4.040,e:7.708},{el:S3,s:7.708,e:10.776},
