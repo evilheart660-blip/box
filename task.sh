@@ -27,6 +27,7 @@ import base64
 import json
 import os
 import random
+import re
 import struct
 import sys
 import time
@@ -47,6 +48,8 @@ PROVIDER_ENV = {
 }
 
 DEFAULT_CHAIN = "cloudflare,together,hf,pollinations,horde"
+
+_last_pollinations = 0.0  # module-level rate-limit clock
 
 # ratio -> (w, h) at Instagram-friendly pixel sizes
 RATIOS = {
@@ -244,7 +247,14 @@ def gen_hf(prompt, w, h, seed):
 
 
 def gen_pollinations(prompt, w, h, seed):
-    """Classic API: no key, but hard 1 image / 45 s per IP and 768x768 area cap."""
+    """Classic API: no key, but hard 1 image / 45 s per IP and 768x768 area cap.
+    Enforces a local 46s spacing so a batch run doesn't just eat 402s."""
+    global _last_pollinations
+    gap = 46 - (time.time() - _last_pollinations)
+    if _last_pollinations and gap > 0:
+        log(f"    (pollinations free tier: waiting {gap:.0f}s for next slot)")
+        time.sleep(gap)
+    _last_pollinations = time.time()
     area_cap = 768 * 768
     scale = min(1.0, (area_cap / (w * h)) ** 0.5)
     rw, rh = max(256, int(w * scale)), max(256, int(h * scale))
@@ -256,6 +266,7 @@ def gen_pollinations(prompt, w, h, seed):
         _, headers, raw = http_bytes(url)
     except urllib.error.HTTPError as e:
         body = e.read()
+        txt = body[:200].decode("utf-8", "replace")
         wait = None
         try:
             wait = float((json.loads(body) or {}).get("retry_after") or 0) or None
@@ -266,10 +277,15 @@ def gen_pollinations(prompt, w, h, seed):
                 wait = float(e.headers.get("Retry-After") or 0) or None
             except Exception:
                 pass
+        if not wait:
+            m = re.search(r"[Rr]etry after (\d+)", txt)
+            if m:
+                wait = float(m.group(1))
         if e.code == 402:
-            raise ProviderError("pollinations", "free limit reached (1 img/45s per IP)", retryable=True, wait=wait or 45)
-        raise ProviderError("pollinations", f"HTTP {e.code} {body[:160].decode('utf-8','replace')}",
-                            retryable=e.code in (429, 503), wait=wait)
+            raise ProviderError("pollinations", "free limit reached (1 img/45s per IP)",
+                                retryable=True, wait=wait or 46)
+        raise ProviderError("pollinations", f"HTTP {e.code} {txt[:160]}",
+                            retryable=e.code in (429, 502, 503), wait=wait or (12 if e.code == 503 else 46))
     if not sniff_image(raw):
         raise ProviderError("pollinations", f"non-image body: {raw[:160]!r}", retryable=True, wait=15)
     return raw, "jpg"
@@ -451,18 +467,16 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 PYEOF
-python3 -m pip install --quiet pillow 2>&1 | tail -1
+python3 -m pip install --quiet pillow 2>&1|tail -1
 python3 -c "import PIL;print('pillow',PIL.__version__)"
 echo "===== LIST ====="
 python3 imgen.py --list
 echo "===== 1 carousel 4:5 ====="
-python3 imgen.py "flat vector instagram carousel slide, cream paper background, huge bold serif headline reading FOCUS, one terracotta accent circle, minimal editorial layout, generous whitespace" --ratio 4:5 -o s1_slide.jpg --provider pollinations,horde --retries 3
+python3 imgen.py "flat vector instagram carousel slide, cream paper background, huge bold serif headline reading FOCUS, one terracotta accent circle, minimal editorial layout, generous whitespace" --ratio 4:5 -o s1_slide.jpg --provider pollinations --retries 4
 echo "===== 2 photoreal 1:1 ====="
-python3 imgen.py "photorealistic candid portrait of a young indian man in a beige linen shirt at a cafe window, soft golden hour backlight, 50mm, shallow depth of field, natural skin texture" --ratio 1:1 -o s2_photo.jpg --provider pollinations --retries 3
+python3 imgen.py "photorealistic candid portrait of a young indian man in a beige linen shirt at a cafe window, soft golden hour backlight, 50mm lens, shallow depth of field, natural skin texture" --ratio 1:1 -o s2_photo.jpg --provider pollinations --retries 4
 echo "===== 3 illustration 9:16 ====="
-python3 imgen.py "bold flat illustration of a person climbing a staircase made of books, limited palette of terracotta cream and deep navy, subtle grain, editorial poster style" --ratio 9:16 -o s3_illus.jpg --provider pollinations --retries 3
-echo "===== 4 horde 4:5 ====="
-python3 imgen.py "minimal cream carousel slide with a single navy line drawing of a mountain and bold sans headline" --ratio 4:5 -o s4_horde.jpg --provider horde --retries 1
+python3 imgen.py "bold flat illustration of a person climbing a staircase made of books, limited palette of terracotta cream and deep navy, subtle grain, editorial poster style" --ratio 9:16 -o s3_illus.jpg --provider pollinations --retries 4
 echo "===== MEASURE ====="
 python3 - <<'PY'
 import os,glob
@@ -475,4 +489,4 @@ for f in sorted(glob.glob('s*.*')):
     except Exception:
         print(f,'BAD',repr(open(f,'rb').read()[:120]))
 PY
-# task-id: 1796919942249673694
+# task-id: 1796921266721752450
