@@ -1,75 +1,10 @@
-set -uo pipefail
-W="${BOX_ROOT:-$GITHUB_WORKSPACE/work}"
-cd "$W/reel2" || { echo FATAL_NO_REEL2; exit 9; }
-[ -f index.html ] || { echo FATAL_NO_INDEX; exit 9; }
-[ -f vo.mp3 ] || { echo FATAL_NO_VO; exit 9; }
-
-VO_DUR=$(python3 -c "
-import subprocess,re
-d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','vo.mp3'],capture_output=True,text=True).stdout.strip())
-h=open('index.html',encoding='utf-8').read()
-m=re.search(r'const DUR = ([0-9.]+);',h)
-print(f'{d} {float(m.group(1))}')
-")
-set -- $VO_DUR
-python3 -c "
-import sys
-a,b=float('$1'),float('$2')
-print(f'VO={a:.3f}s DUR={b:.3f}s')
-sys.exit(0 if abs(a-b)<0.35 else 1)
-" || { echo VO_DURATION_MISMATCH; exit 7; }
-
-echo "=== RULE ZERO GATE ==="
-python3 rule0_gate.py || { echo RULE_ZERO_FAIL; exit 8; }
-
-echo "=== T0 ==="; date -u +%H:%M:%S
-
-export CHROME_BIN=$(command -v chromium || command -v chromium-browser || command -v google-chrome-stable || true)
-[ -n "$CHROME_BIN" ] || { echo NO_CHROME; exit 2; }
-echo "CHROME=$CHROME_BIN"
-
-./ffbin.sh || { echo FFBIN_FAIL; exit 1; }
-source ./ffenv.sh
-"$FFMPEG" -version 2>&1 | head -1 || { echo FFMPEG_BROKEN; exit 1; }
-echo "=== T1 ==="; date -u +%H:%M:%S
-
-node -e "import('puppeteer-core').then(()=>console.log('PPTR_OK'))" 2>/dev/null || {
-  timeout 200 npm i -q --no-audit --no-fund puppeteer-core@23 >/dev/null 2>&1
-  node -e "import('puppeteer-core').then(()=>console.log('PPTR_OK'))" || { echo PPTR_FAIL; exit 3; }
-}
-
-echo "=== FULL RENDER ==="
-rm -rf frames && mkdir -p frames
-timeout 1200 node render.mjs full 30 frames 2>&1 | tail -5
-NF=$(ls frames/*.png 2>/dev/null | wc -l)
-echo "FRAMES=$NF"
-[ "$NF" -ge 620 ] || { echo RENDER_FAIL n=$NF; exit 4; }
-echo "=== T2 ==="; date -u +%H:%M:%S
-
-echo "=== ENCODE ==="
-FPNG=$(ls frames/*.png 2>/dev/null | head -1)
-echo "FIRST_FRAME=$FPNG"
-[ -n "$FPNG" ] || { echo NO_FRAMES; exit 5; }
-"$FFMPEG" -hide_banner -loglevel error -y -framerate 30 -start_number 0 -i frames/f_%05d.png \
-  -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -profile:v high -level 4.2 \
-  -x264-params "keyint=60:min-keyint=30:scenecut=0" video_only.mp4
-[ -s video_only.mp4 ] || { echo ENCODE_FAIL; exit 5; }
-ls -la video_only.mp4
-echo "=== T3 ==="; date -u +%H:%M:%S
-
-echo "=== MUX ==="
-"$FFMPEG" -hide_banner -loglevel error -y -i video_only.mp4 -i vo.mp3 \
-  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart MEASURE_BUILD.mp4
-[ -s MEASURE_BUILD.mp4 ] || { echo MUX_FAIL; exit 6; }
-ls -la MEASURE_BUILD.mp4
-"$FFPROBE" -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,nb_frames \
-  -of default=nw=1 MEASURE_BUILD.mp4
-echo "=== T4 ==="; date -u +%H:%M:%S
-
-echo "=== CONTACT ==="
-"$FFMPEG" -hide_banner -loglevel error -y -i MEASURE_BUILD.mp4 -vf "fps=0.45,scale=300:-1,tile=7x3" -frames:v 1 contact.png || true
-ls -la contact.png 2>/dev/null
-
-cd "$W" && rm -f master.zip && zip -q master.zip reel2/MEASURE_BUILD.mp4 reel2/contact.png 2>/dev/null
-ls -la master.zip
-echo "=== MASTER_OK ==="
+set -x
+env | grep -icE 'HF_|HUGGING|CF_|GEMINI|TOGETHER|POLLINATIONS' || echo "no img env vars"
+which curl jq identify convert ffprobe python3 || true
+echo "=== POLLINATIONS legacy GET ==="
+time curl -sS -m 90 -o p1.jpg -w "http=%{http_code} size=%{size_download} ct=%{content_type}\n" \
+  "https://image.pollinations.ai/prompt/a%20red%20apple%20on%20a%20table?width=768&height=1365&nologo=true&seed=42"
+file p1.jpg; head -c 300 p1.jpg | strings | head -5
+echo "=== POLLINATIONS gen API ==="
+curl -sS -m 30 -w "\nhttp=%{http_code}\n" "https://gen.pollinations.ai/image/models" | head -c 600
+# task-id: 1796916046774688036
