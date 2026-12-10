@@ -1,0 +1,40 @@
+name: reel
+# Dedicated reel render workflow. Isolated on purpose: the generic run.yml is
+# shared with other jobs/agents and kept getting rewritten, which silently
+# dropped the reel pipeline. Nothing else should edit this file.
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_min: {description: job timeout minutes, required: false, default: "40", type: string}
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(github.event.inputs.timeout_min) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: work }
+      - name: render
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/logs"
+          cd "$GITHUB_WORKSPACE/work"
+          export BOX_ROOT="$GITHUB_WORKSPACE/work"
+          bash reel2/task_reel.sh 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+      - name: upload-mp4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-mp4
+          path: |
+            work/reel2/MEASURE_BUILD.mp4
+            work/reel2/video_only.mp4
+            work/reel2/contact.png
+          if-no-files-found: warn
+      - name: upload-log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-log
+          path: logs/stdout.txt
+          if-no-files-found: warn
