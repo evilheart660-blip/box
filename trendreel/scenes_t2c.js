@@ -55,7 +55,7 @@ export function tension(node,dur){
     // snap recoil: posts kick outward
     const kick=spring(t,SNAP+0.05,0.08,0.5);
     postL.style.transform=`translateX(${-kick*90}px) rotate(${-kick*5}deg)`;
-    pR.style.transform=`translateX(${kick*90}px) rotate(${kick*5}deg)`;
+    postR.style.transform=`translateX(${kick*90}px) rotate(${kick*5}deg)`;
     snapTxt.textContent = t<SNAP ? typed('TENSION  '+lerp(0,100,seg(t,0.1,SNAP)).toFixed(0)+'%',t,0.2,40)
                                  : typed('SNAP',t,SNAP+0.02,20);
     snapTxt.style.color = t>=SNAP&&t<SNAP+0.4 ? C.green : '#5A5A5A';

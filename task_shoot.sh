@@ -1,62 +1,84 @@
 #!/usr/bin/env bash
-# task_shoot.sh — render keyframe contact sheets for all three trends inside the sandbox.
-# Runs in the repo root. Produces work/shoot_out.zip so the artifact actually uploads.
+# task_shoot.sh — real screenshots + keyframe contact sheets for t1/t2/t3.
+# Serves trendreel over http://127.0.0.1 so fonts/modules/assets never hit
+# file:// restrictions (that was the "A network error occurred" font failure).
 set -uo pipefail
 
 echo "== env =="
-node -v; python3 -V
+node -v; python3 -V; pwd
 CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
 echo "CHROME=$CHROME"
 [ -z "$CHROME" ] && { echo "FATAL no chrome"; exit 1; }
 export CHROME_BIN="$CHROME"
 export PUPPETEER_SKIP_DOWNLOAD=1
 
-mkdir -p work out fonts_check
-cd trendreel || { echo "FATAL no trendreel dir"; exit 1; }
-
-echo "== fonts on disk =="
-ls -l fonts/ || true
-for f in fonts/inter-var.woff2 fonts/deva-var.woff2; do
-  [ -f "$f" ] && echo "FONT_OK $f $(stat -c%s "$f")" || echo "FONT_MISSING $f"
-done
-
-echo "== npm =="
 npm i --no-audit --no-fund puppeteer-core@23 >/dev/null 2>&1 || npm i --no-audit --no-fund puppeteer-core@23
 echo "PPTR=$(node -e "console.log(require('puppeteer-core/package.json').version)" 2>/dev/null || echo FAIL)"
 
-echo "== render keyframes =="
-FAIL=0
+cd trendreel || { echo "FATAL no trendreel dir"; exit 1; }
+
+echo "== font sanity =="
+echo "INLINE_FONTS=$(grep -c 'data:font/woff2;base64' t1.html || true)"
+
+echo "== static server =="
+PORT=8199
+python3 -m http.server $PORT --bind 127.0.0.1 >/tmp/srv.log 2>&1 &
+SRV=$!
+OK=0
+for i in $(seq 1 40); do
+  if curl -sf "http://127.0.0.1:$PORT/t1.html" -o /dev/null; then OK=1; break; fi
+  sleep 0.3
+done
+[ "$OK" = 1 ] && echo "SERVER_OK" || { echo "FATAL server down"; cat /tmp/srv.log; exit 1; }
+export BASE_URL="http://127.0.0.1:$PORT"
+
+echo "== real screenshots (raw assets) =="
+node shoot.mjs 2>&1 | tail -25
+ASSET_N=$(ls assets/*.png 2>/dev/null | wc -l)
+echo "ASSET_COUNT=$ASSET_N"
+
+echo "== keyframes =="
+OUTROOT="$PWD/_shots"
+rm -rf "$OUTROOT"; mkdir -p "$OUTROOT"
 for T in t1 t2 t3; do
   echo "---- $T ----"
-  node render_trend.mjs "$T" keys 30 "../work/$T" 2>&1 | tail -40 || FAIL=1
+  node render_trend.mjs "$T" keys 30 "$OUTROOT/$T" 2>&1 | tail -40
 done
 
-echo "== package =="
-cd /workspace 2>/dev/null || cd ..
-pwd
-ls -la work/ 2>/dev/null | head -20
-COUNT=$(find work -type f -name '*.jpg' 2>/dev/null | wc -l)
+COUNT=$(find "$OUTROOT" \( -name '*.jpg' -o -name '*.png' \) | wc -l)
 echo "SHOTS=$COUNT"
-if [ "$COUNT" -eq 0 ]; then echo "FATAL zero shots produced"; exit 1; fi
+kill $SRV 2>/dev/null || true
 
-# contact sheets (one per trend) if python has PIL
-python3 - <<'PY' || echo "PIL_SKIP"
-import glob, os
-from PIL import Image
+[ "$COUNT" -eq 0 ] && { echo "FATAL zero shots"; exit 1; }
+
+echo "== contact sheets =="
+python3 - "$OUTROOT" <<'PY' || echo "PIL_SKIP"
+import glob, os, sys
+from PIL import Image, ImageDraw
+root = sys.argv[1]
 for tag in ('t1','t2','t3'):
-    fs = sorted(glob.glob(f'work/{tag}/*.jpg'))
-    if not fs: print('no files for', tag); continue
-    ims = [Image.open(f) for f in fs[:12]]
-    tw, th = 270, 480
-    cols = min(4, len(ims)); rows = (len(ims)+cols-1)//cols
-    sheet = Image.new('RGB', (cols*tw, rows*th), (245,243,239))
+    fs = sorted(glob.glob(f'{root}/{tag}/*.jpg')) or sorted(glob.glob(f'{root}/{tag}/*.png'))
+    if not fs:
+        print('no files for', tag); continue
+    ims = [Image.open(f) for f in fs]
+    tw, th = 216, 384
+    cols = 6; rows = (len(ims)+cols-1)//cols
+    sheet = Image.new('RGB', (cols*tw, rows*(th+22)), (245,243,239))
+    d = ImageDraw.Draw(sheet)
     for i, im in enumerate(ims):
-        sheet.paste(im.resize((tw,th)), ((i%cols)*tw, (i//cols)*th))
-    out = f'work/{tag}_sheet.jpg'
-    sheet.save(out, quality=86)
-    print('SHEET', out, os.path.getsize(out))
+        x, y = (i%cols)*tw, (i//cols)*(th+22)
+        sheet.paste(im.convert('RGB').resize((tw,th)), (x, y))
+        d.text((x+4, y+th+4), os.path.basename(fs[i])[:31], fill=(17,17,17))
+    out = f'{root}/{tag}_sheet.jpg'
+    sheet.save(out, quality=88)
+    print('SHEET', out, os.path.getsize(out), 'from', len(ims), 'frames')
 PY
 
-cd work && rm -f ../shoot_out.zip && zip -qr ../shoot_out.zip . && cd ..
-ls -l shoot_out.zip && echo "ZIP_OK sizes:"
-unzip -l shoot_out.zip | tail -5
+echo "== package =="
+cd "${BOX_ROOT:-..}" 2>/dev/null || cd ..
+pwd
+rm -f shoot_out.zip
+zip -qr shoot_out.zip trendreel/_shots trendreel/assets 2>/dev/null || true
+ls -l shoot_out.zip 2>/dev/null || echo "ZIP_MISSING"
+echo "ZIP_ENTRIES=$(unzip -l shoot_out.zip 2>/dev/null | tail -1)"
+echo "DONE_OK"

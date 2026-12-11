@@ -14,7 +14,8 @@ const meta = JSON.parse(fs.readFileSync('timeline.json','utf8'))[TREND];
 if (!meta) { console.log('FATAL no trend', TREND); process.exit(1); }
 const DUR = meta.total;
 
-const url = 'file://' + path.resolve(`${TREND}.html`);
+const BASE = process.env.BASE_URL || '';
+const url = BASE ? `${BASE}/${TREND}.html` : 'file://' + path.resolve(`${TREND}.html`);
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: 'new',
   args: ['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--hide-scrollbars',
