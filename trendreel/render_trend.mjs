@@ -41,13 +41,32 @@ page.on('response', r => {
 await page.goto(url, { waitUntil:'networkidle0', timeout:120000 });
 await page.evaluate(() => document.fonts.ready);
 
-const fontOK = await page.evaluate(() => ({
-  inter: document.fonts.check('700 100px "Inter"'),
-  deva:  document.fonts.check('700 100px "NotoDeva"'),
-  loaded:[...document.fonts].map(f=>`${f.family}:${f.status}`),
-}));
+// Verify by MEASUREMENT, not document.fonts.check(): check() reports false for
+// system-installed fonts and for faces that were never explicitly load()ed.
+// If Inter is really in use, its advance width differs from the fallback.
+const fontOK = await page.evaluate(() => {
+  const m = (family) => {
+    const c = document.createElement('canvas').getContext('2d');
+    const t = 'Hermes Agent Workflow 0123';
+    c.font = `700 100px ${family}`;
+    return c.measureText(t).width;
+  };
+  const inter = m('"Inter"'), sys = m('system-ui'), mono = m('monospace');
+  const devaC = document.createElement('canvas').getContext('2d');
+  devaC.font = '700 100px "NotoDeva"';
+  const devaW = devaC.measureText('मेरा एजेंट').width;
+  devaC.font = '700 100px monospace';
+  const devaFallback = devaC.measureText('मेरा एजेंट').width;
+  return {
+    inter, sys, mono,
+    interDistinct: Math.abs(inter - sys) > 0.5 || Math.abs(inter - mono) > 0.5,
+    devaWidth: devaW, devaFallback, devaDistinct: Math.abs(devaW - devaFallback) > 0.5,
+    faces: [...document.fonts].map(f=>`${f.family}:${f.status}`),
+    computed: getComputedStyle(document.body).fontFamily,
+  };
+});
 console.log('FONTS', JSON.stringify(fontOK));
-if (!fontOK.inter) { console.log('FATAL Inter missing'); await browser.close(); process.exit(1); }
+if (!fontOK.interDistinct) { console.log('FATAL Inter not distinct from fallback'); await browser.close(); process.exit(1); }
 
 try { await page.waitForFunction('window.__ready===true',{timeout:60000}); }
 catch { console.log('[warn] __ready timeout'); }
