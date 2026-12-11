@@ -39,6 +39,18 @@ import * as S3 from './scenes_t1c.js';
 const ALL = {...S1,...S2,...S3};
 const BLANK = ()=>()=>{};   // safe placeholder if a slug is missing
 
+// fonts are self-hosted; force the browser to actually fetch them before any build
+const fontProbe = await Promise.all([
+  document.fonts.load('400 100px "Inter"'),
+  document.fonts.load('700 100px "Inter"'),
+  document.fonts.load('900 100px "Inter"'),
+  document.fonts.load('700 100px "NotoDeva"'),
+]).then(r=>r.map(a=>a.length)).catch(e=>'ERR:'+e.message);
+await document.fonts.ready;
+window.__fontsOK = document.fonts.check('700 100px "Inter"');
+console.log('FONT_PROBE', JSON.stringify({probe:fontProbe, ok:window.__fontsOK,
+  faces:[...document.fonts].map(f=>f.family+':'+f.status)}));
+
 const res = await fetch('timeline.json');
 const TL = (await res.json()).t1;
 const stage = document.getElementById('stage');
