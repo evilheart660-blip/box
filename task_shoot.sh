@@ -17,11 +17,9 @@ echo "PPTR=$(node -e "console.log(require('puppeteer-core/package.json').version
 
 cd trendreel || { echo "FATAL no trendreel dir"; exit 1; }
 
-echo "== fonts: use @fontsource packages (6.3k stars, OFL-1.1) =="
-npm i --no-audit --no-fund @fontsource/inter @fontsource/noto-sans-devanagari >/dev/null 2>&1 || \
-  npm i --no-audit --no-fund @fontsource/inter @fontsource/noto-sans-devanagari
-python3 wire_fonts.py 2>&1 | tail -20
-echo "FS_CSS=$(grep -c 'font-face' fonts/fs.css 2>/dev/null || echo 0)"
+echo "== fonts: @fontsource via jsDelivr (OFL-1.1, no npm) =="
+python3 wire_fonts.py 2>&1 | tail -22
+[ -f fonts/fs.css ] || { echo "FATAL fs.css missing"; exit 1; }
 
 echo "== static server =="
 PORT=8199

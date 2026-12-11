@@ -1,99 +1,92 @@
 #!/usr/bin/env python3
 """
-wire_fonts.py — use the maintained @fontsource packages instead of hand-rolling
-font conversion.
+wire_fonts.py — pull official static-weight woff2 files from the @fontsource
+packages (fontsource/fontsource, ~6.3k stars, OFL-1.1) and wire them into
+t1/t2/t3.html as a normal <link>ed stylesheet.
 
-@fontsource/inter and @fontsource/noto-sans-devanagari ship official Google Fonts
-subsets as plain .woff2 (OFL-1.1). We point @font-face at those files directly and
-serve everything over http, so Chromium never takes the woff2-from-data-URI path
-that was failing with "A network error occurred".
+Why plain files and not base64 data-URIs: data-URI + variable-weight faces made
+Chromium report "A network error occurred" and every face ended up status=error.
+Static per-weight .woff2 served over http is the boring path that actually loads.
 
-Run inside the sandbox AFTER `npm i @fontsource/inter @fontsource/noto-sans-devanagari`.
+No npm needed - files come straight off jsDelivr's CDN mirror of the package.
+Run inside the sandbox (needs curl).
 """
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-NM = ROOT / "node_modules" / "@fontsource"
-OUT = ROOT / "fonts"
+OUT = ROOT / "fonts" / "fs"
 TAGS = ("t1", "t2", "t3")
-WEIGHTS = (400, 700, 900)
 
-# (package dir, css family name, subsets in preference order, family alias in our HTML)
-WANTED = [
-    ("inter", "Inter", ["latin", "latin-ext"], "Inter"),
-    ("noto-sans-devanagari", "NotoDeva", ["devanagari", "latin"], "NotoDeva"),
+CDN = "https://cdn.jsdelivr.net/npm"
+FILES = [
+    ("@fontsource/inter@5.3.1", "inter-latin-300-normal.woff2", "Inter", 300),
+    ("@fontsource/inter@5.3.1", "inter-latin-400-normal.woff2", "Inter", 400),
+    ("@fontsource/inter@5.3.1", "inter-latin-500-normal.woff2", "Inter", 500),
+    ("@fontsource/inter@5.3.1", "inter-latin-700-normal.woff2", "Inter", 700),
+    ("@fontsource/inter@5.3.1", "inter-latin-900-normal.woff2", "Inter", 900),
+    ("@fontsource/noto-sans-devanagari@5.3.2",
+     "noto-sans-devanagari-devanagari-400-normal.woff2", "NotoDeva", 400),
+    ("@fontsource/noto-sans-devanagari@5.3.2",
+     "noto-sans-devanagari-devanagari-700-normal.woff2", "NotoDeva", 700),
 ]
 
 
-def pick(pkg_dir: pathlib.Path, subset: str, weight: int):
-    """Find the shipped woff2 for this subset/weight, allowing near-misses."""
-    files = sorted(pkg_dir.glob("files/*.woff2"))
-    for w in (weight, 400, 700):
-        exact = [f for f in files
-                 if f"-{subset}-{w}-normal.woff2" in f.name]
-        if exact:
-            return exact[0]
-    return None
+def fetch(pkg, name, dest):
+    url = "%s/%s/files/%s" % (CDN, pkg, name)
+    subprocess.run(["curl", "-sfL", "--max-time", "60", "-o", str(dest), url],
+                   check=True)
+    return dest.stat().st_size
 
 
-def main() -> int:
-    if not NM.exists():
-        print("FATAL node_modules/@fontsource missing — npm i first")
-        return 1
-
-    OUT.mkdir(exist_ok=True)
-    css_lines = []
-    problems = []
-
-    for pkg, family, subsets, alias in WANTED:
-        pdir = NM / pkg
-        if not pdir.exists():
-            problems.append(f"package missing: @fontsource/{pkg}")
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    faces, bad = [], []
+    for pkg, name, alias, weight in FILES:
+        dest = OUT / name
+        try:
+            size = fetch(pkg, name, dest)
+        except subprocess.CalledProcessError:
+            bad.append(name)
+            print("  MISS " + name)
             continue
-        print(f"-- {family} from @fontsource/{pkg}")
-        for weight in WEIGHTS:
-            found = None
-            for subset in subsets:
-                found = pick(pdir, subset, weight)
-                if found:
-                    break
-            if not found:
-                problems.append(f"{family} {weight}: no woff2 found")
-                print(f"   {weight}: MISSING")
-                continue
-            rel = f"fs/{found.name}"
-            dest = OUT / "fs" / found.name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(found.read_bytes())
-            css_lines.append(
-                f"@font-face{{font-family:'{alias}';font-weight:{weight};"
-                f"font-style:normal;font-display:block;"
-                f"src:url('{rel}') format('woff2');}}")
-            print(f"   {weight}: {found.name} ({dest.stat().st_size}B)")
+        sig = dest.read_bytes()[:4]
+        ok = sig == b"wOF2"
+        print("  %s %d: %s %dB sig=%r %s" %
+              (alias, weight, name, size, sig, "OK" if ok else "BAD"))
+        if not ok:
+            bad.append(name)
+            continue
+        faces.append(
+            "@font-face{font-family:'%s';font-weight:%d;font-style:normal;"
+            "font-display:block;src:url('fs/%s') format('woff2');}"
+            % (alias, weight, name))
 
-    if problems:
-        print("PROBLEMS:", *problems, sep="\n  ")
-    if not css_lines:
-        print("FATAL no font faces produced")
+    if bad:
+        print("BAD_FILES: " + ", ".join(bad))
+    if len(faces) < 6:
+        print("FATAL not enough faces")
         return 1
 
-    css = "\n".join(css_lines) + "\n"
-    (OUT / "fs.css").write_text(css)
-    print(f"WROTE fonts/fs.css ({len(css)}B, {len(css_lines)} faces)")
+    css = "\n".join(faces) + "\n"
+    (ROOT / "fonts" / "fs.css").write_text(css)
+    print("FS_CSS=%d faces" % len(faces))
 
     link = '<link rel="stylesheet" href="fonts/fs.css">'
     for tag in TAGS:
-        p = ROOT / f"{tag}.html"
+        p = ROOT / (tag + ".html")
         s = p.read_text()
-        # rip out every inline @font-face (the giant base64 blobs)
-        s2 = re.sub(r"@font-face\{[^}]*\}", "", s)
-        if link not in s2:
-            s2 = s2.replace("</head>", link + "\n</head>", 1)
-        p.write_text(s2)
-        print(f"   {tag}: inline_faces_left={s2.count('@font-face')} "
-              f"has_link={link in s2} size={len(s)}->{len(s2)}")
+        before = len(s)
+        s = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", s)
+        if link not in s:
+            s = s.replace("</style></head>", "</style>\n" + link + "\n</head>", 1)
+            if link not in s:
+                s = s.replace("</head>", link + "\n</head>", 1)
+        p.write_text(s)
+        print("  %s: inline_faces=%d linked=%s %d->%dB" %
+              (tag, s.count("@font-face"), link in s, before, len(s)))
 
     print("WIRE_FONTS_OK")
     return 0

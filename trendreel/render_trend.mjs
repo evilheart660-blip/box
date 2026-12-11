@@ -41,32 +41,53 @@ page.on('response', r => {
 await page.goto(url, { waitUntil:'networkidle0', timeout:120000 });
 await page.evaluate(() => document.fonts.ready);
 
-// Verify by MEASUREMENT, not document.fonts.check(): check() reports false for
-// system-installed fonts and for faces that were never explicitly load()ed.
-// If Inter is really in use, its advance width differs from the fallback.
-const fontOK = await page.evaluate(() => {
-  const m = (family) => {
-    const c = document.createElement('canvas').getContext('2d');
-    const t = 'Hermes Agent Workflow 0123';
-    c.font = `700 100px ${family}`;
-    return c.measureText(t).width;
-  };
-  const inter = m('"Inter"'), sys = m('system-ui'), mono = m('monospace');
-  const devaC = document.createElement('canvas').getContext('2d');
-  devaC.font = '700 100px "NotoDeva"';
-  const devaW = devaC.measureText('मेरा एजेंट').width;
-  devaC.font = '700 100px monospace';
-  const devaFallback = devaC.measureText('मेरा एजेंट').width;
+// Font health gate. document.fonts.check() lies in both directions, and
+// measuring against a *named* fallback proves nothing (an unknown family
+// silently measures the default). What actually matters:
+//   1. the @font-face entries exist and are status 'loaded'
+//   2. a webfont actually rendered text (fonts.size / real glyph metrics)
+const fontOK = await page.evaluate(async () => {
+  const faces = [...document.fonts].map(f => ({
+    family: f.family, weight: f.weight, status: f.status,
+  }));
+  const loaded = faces.filter(f => f.status === 'loaded').length;
+  const errored = faces.filter(f => f.status === 'error').length;
+
+  // measure the SAME string with a family we know is absent vs Inter
+  const cv = document.createElement('canvas').getContext('2d');
+  const sample = 'Hermes Agent 0123';
+  cv.font = '700 100px "__no_such_family_xyz__"';
+  const baseline = cv.measureText(sample).width;
+  cv.font = '700 100px "Inter", "__no_such_family_xyz__"';
+  const withInter = cv.measureText(sample).width;
+
+  // Devanagari: if NotoDeva loaded, the string has real advances
+  const dv = document.createElement('canvas').getContext('2d');
+  dv.font = '700 100px "NotoDeva", "__no_such_family_xyz__"';
+  const devaWidth = dv.measureText('मेरा एजेंट').width;
+
+  // best evidence: webfont requests that actually returned 200
+  const perf = performance.getEntriesByType('resource')
+    .filter(e => /woff2?$/.test(e.name.split('?')[0]))
+    .map(e => ({ file: e.name.split('/').pop(), size: e.transferSize }));
+
   return {
-    inter, sys, mono,
-    interDistinct: Math.abs(inter - sys) > 0.5 || Math.abs(inter - mono) > 0.5,
-    devaWidth: devaW, devaFallback, devaDistinct: Math.abs(devaW - devaFallback) > 0.5,
-    faces: [...document.fonts].map(f=>`${f.family}:${f.status}`),
+    faces, loaded, errored, baseline, withInter, devaWidth, perf,
+    interChanged: Math.abs(baseline - withInter) > 0.01,
     computed: getComputedStyle(document.body).fontFamily,
   };
 });
 console.log('FONTS', JSON.stringify(fontOK));
-if (!fontOK.interDistinct) { console.log('FATAL Inter not distinct from fallback'); await browser.close(); process.exit(1); }
+
+if (fontOK.loaded === 0) {
+  console.log('FATAL no @font-face reached status=loaded');
+  await browser.close(); process.exit(1);
+}
+if (!fontOK.interChanged) {
+  console.log('FATAL Inter did not change glyph metrics — real font not in use');
+  await browser.close(); process.exit(1);
+}
+console.log('FONT_GATE_PASS', 'loaded=' + fontOK.loaded, 'errored=' + fontOK.errored);
 
 try { await page.waitForFunction('window.__ready===true',{timeout:60000}); }
 catch { console.log('[warn] __ready timeout'); }
@@ -98,7 +119,7 @@ if (mode === 'keys') {
     // sample 3 points per scene: start+15%, middle, end-8%
     const t0=s.start, d=s.end-s.start;
     for (const [lbl,tt] of [['a',t0+d*0.18],['b',t0+d*0.55],['c',t0+d*0.90]]) {
-      const f=path.join(dir,`${String(s.idx).padStart(2,'0')}${s.concept.slice(0,10)}_${lbl}_t${tt.toFixed(2)}.jpg`);
+      const f=path.join(dir,`${String(s.i ?? s.idx).padStart(2,'0')}_${s.concept.slice(0,12)}_${lbl}_t${tt.toFixed(2)}.jpg`);
       await shot(tt,f);
       console.log('KEY',s.idx,s.concept,lbl,tt.toFixed(2),fs.statSync(f).size);
     }
