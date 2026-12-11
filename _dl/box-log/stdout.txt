@@ -1,0 +1,167 @@
++ running task.sh
+== env ==
+v22.23.5
+Python 3.12.3
+/home/runner/work/box/box/work
+CHROME=/usr/bin/chromium-browser
+PPTR=23.11.1
+== fonts: @fontsource via jsDelivr (OFL-1.1, no npm) ==
+  Inter 300: inter-latin-300-normal.woff2 23916B sig=b'wOF2' OK
+  Inter 400: inter-latin-400-normal.woff2 23664B sig=b'wOF2' OK
+  Inter 500: inter-latin-500-normal.woff2 24272B sig=b'wOF2' OK
+  Inter 700: inter-latin-700-normal.woff2 24356B sig=b'wOF2' OK
+  Inter 900: inter-latin-900-normal.woff2 23900B sig=b'wOF2' OK
+  NotoDeva 400: noto-sans-devanagari-devanagari-400-normal.woff2 49840B sig=b'wOF2' OK
+  NotoDeva 700: noto-sans-devanagari-devanagari-700-normal.woff2 53308B sig=b'wOF2' OK
+FS_CSS=7 faces
+  t1: inline_faces=0 linked=True 4672->4672B
+  t2: inline_faces=0 linked=True 4672->4672B
+  t3: inline_faces=0 linked=True 4648->4648B
+WIRE_FONTS_OK
+== static server ==
+SERVER_OK
+== real screenshots (raw assets) ==
+OK t1_repo 491379
+OK t1_tree 491379
+OK t2_repo 616452
+OK t2_tree 498187
+OK t3_repo 559954
+OK t3_tree 300297
+OK t1_readme 659673
+SHOTS_DONE
+ASSET_COUNT=7
+== keyframes ==
+---- t1 ----
+[console:log] SCENE_ERRS {}
+[console:log] MISSING []
+FONTS {"faces":[{"family":"Inter","weight":"300","status":"loaded"},{"family":"Inter","weight":"400","status":"loaded"},{"family":"Inter","weight":"500","status":"loaded"},{"family":"Inter","weight":"700","status":"loaded"},{"family":"Inter","weight":"900","status":"loaded"},{"family":"NotoDeva","weight":"400","status":"unloaded"},{"family":"NotoDeva","weight":"700","status":"loaded"}],"loaded":6,"errored":0,"baseline":838.671875,"withInter":962.01171875,"devaWidth":357.7996520996094,"perf":[{"file":"inter-latin-300-normal.woff2","size":24216},{"file":"inter-latin-400-normal.woff2","size":23964},{"file":"inter-latin-500-normal.woff2","size":24572},{"file":"inter-latin-700-normal.woff2","size":24656},{"file":"inter-latin-900-normal.woff2","size":24200},{"file":"noto-sans-devanagari-devanagari-700-normal.woff2","size":53608}],"interChanged":true,"computed":"Inter, system-ui, -apple-system, sans-serif"}
+FONT_GATE_PASS loaded=6 errored=0
+INFO {"hasSeek":true,"dur":40,"scenes":["typefall","crack","morph_frame","forcefield","scale_in","lattice","drawon","parallax","carve","cta"],"imgs":[{"s":"t1_repo.png","ok":true,"w":1800},{"s":"t1_tree.png","ok":true,"w":1800},{"s":"t1_tree.png","ok":true,"w":1800},{"s":"t1_repo.png","ok":true,"w":1800}]}
+KEY undefined typefall a 0.74 72645
+KEY undefined typefall b 2.27 98260
+KEY undefined typefall c 3.72 81051
+KEY undefined crack a 5.31 15989
+KEY undefined crack b 7.74 41342
+KEY undefined crack c 10.04 41456
+KEY undefined morph_frame a 11.39 18560
+KEY undefined morph_frame b 12.82 38030
+KEY undefined morph_frame c 14.17 37354
+KEY undefined forcefield a 15.10 266199
+KEY undefined forcefield b 16.23 271510
+KEY undefined forcefield c 17.30 272369
+KEY undefined scale_in a 18.21 237121
+KEY undefined scale_in b 19.48 252231
+KEY undefined scale_in c 20.67 259849
+KEY undefined lattice a 21.78 295540
+KEY undefined lattice b 23.37 291726
+KEY undefined lattice c 24.87 294464
+KEY undefined drawon a 25.86 217754
+KEY undefined drawon b 27.02 229448
+KEY undefined drawon c 28.12 237163
+KEY undefined parallax a 29.21 348797
+KEY undefined parallax b 30.81 360199
+KEY undefined parallax c 32.33 355860
+KEY undefined carve a 33.27 22709
+KEY undefined carve b 34.33 37441
+KEY undefined carve c 35.33 40721
+KEY undefined cta a 36.24 269969
+KEY undefined cta b 37.53 292409
+KEY undefined cta c 38.75 292918
+KEYS_DONE 30
+SCENE_ERRS {}
+SCENE_ERR_COUNT 0
+PAGE_ERRORS 1 ["Failed to load resource: the server responded with a status of 404 (File not found)"]
+RENDER_OK
+---- t2 ----
+FONT_GATE_PASS loaded=6 errored=0
+INFO {"hasSeek":true,"dur":32.4,"scenes":["macro_open","claymorph","drop","orbit","press","macro_close","assemble","carve_clay","tension","gravity_cta","cta"],"imgs":[{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_tree.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800},{"s":"t2_repo.png","ok":true,"w":1800}]}
+KEY undefined macro_open a 0.42 281054
+KEY undefined macro_open b 1.29 345996
+KEY undefined macro_open c 2.11 353465
+KEY undefined claymorph a 2.73 286937
+KEY undefined claymorph b 3.52 338797
+KEY undefined claymorph c 4.27 334481
+KEY undefined drop a 4.97 288949
+KEY undefined drop b 5.99 284626
+KEY undefined drop c 6.95 285486
+KEY undefined orbit a 7.81 278686
+KEY undefined orbit b 9.04 304701
+KEY undefined orbit c 10.19 304827
+KEY undefined press a 11.01 339468
+KEY undefined press b 12.01 350931
+KEY undefined press c 12.95 353761
+KEY undefined macro_close a 13.76 127177
+KEY undefined macro_close b 14.88 171854
+KEY undefined macro_close c 15.94 171849
+KEY undefined assemble a 16.82 333897
+KEY undefined assemble b 18.01 351938
+KEY undefined assemble c 19.14 365285
+KEY undefined carve_clay a 20.10 334153
+KEY undefined carve_clay b 21.43 349614
+KEY undefined carve_clay c 22.68 348154
+KEY undefined tension a 23.49 64054
+KEY undefined tension b 24.41 64402
+KEY undefined tension c 25.29 66210
+KEY undefined gravity_cta a 26.12 264464
+KEY undefined gravity_cta b 27.31 396958
+KEY undefined gravity_cta c 28.44 394846
+KEY undefined cta a 29.25 270941
+KEY undefined cta b 30.27 292821
+KEY undefined cta c 31.23 292853
+KEYS_DONE 33
+SCENE_ERRS {}
+SCENE_ERR_COUNT 0
+PAGE_ERRORS 1 ["Failed to load resource: the server responded with a status of 404 (File not found)"]
+RENDER_OK
+---- t3 ----
+[resp] 200 127.0.0.1:8199/timeline.json
+[console:log] READY scenes=9 dur=30.13
+[console:log] SCENE_ERRS {}
+[console:log] MISSING []
+[console:error] Failed to load resource: the server responded with a status of 404 (File not found)
+FONTS {"faces":[{"family":"Inter","weight":"300","status":"loaded"},{"family":"Inter","weight":"400","status":"loaded"},{"family":"Inter","weight":"500","status":"loaded"},{"family":"Inter","weight":"700","status":"loaded"},{"family":"Inter","weight":"900","status":"loaded"},{"family":"NotoDeva","weight":"400","status":"unloaded"},{"family":"NotoDeva","weight":"700","status":"loaded"}],"loaded":6,"errored":0,"baseline":838.671875,"withInter":962.01171875,"devaWidth":357.7996520996094,"perf":[{"file":"inter-latin-300-normal.woff2","size":24216},{"file":"inter-latin-400-normal.woff2","size":23964},{"file":"inter-latin-500-normal.woff2","size":24572},{"file":"inter-latin-700-normal.woff2","size":24656},{"file":"inter-latin-900-normal.woff2","size":24200},{"file":"noto-sans-devanagari-devanagari-700-normal.woff2","size":53608}],"interChanged":true,"computed":"Inter, system-ui, -apple-system, sans-serif"}
+FONT_GATE_PASS loaded=6 errored=0
+INFO {"hasSeek":true,"dur":30.13,"scenes":["mass_fall","lattice_split","punch","parallax_pan","og_roll","bend","underline_rise","dolly_out","collapse"],"imgs":[]}
+KEY undefined mass_fall a 0.44 267765
+KEY undefined mass_fall b 1.34 272177
+KEY undefined mass_fall c 2.20 272188
+KEY undefined lattice_split a 2.77 266360
+KEY undefined lattice_split b 3.45 264452
+KEY undefined lattice_split c 4.10 264089
+KEY undefined punch a 5.38 56145
+KEY undefined punch b 7.65 43971
+KEY undefined punch c 9.79 44121
+KEY undefined parallax_pan a 10.80 268733
+KEY undefined parallax_pan b 11.61 262398
+KEY undefined parallax_pan c 12.38 258035
+KEY undefined og_roll a 13.27 264070
+KEY undefined og_roll b 14.65 268005
+KEY undefined og_roll c 15.95 270801
+KEY undefined bend a 16.85 266699
+KEY undefined bend b 17.95 266722
+KEY undefined bend c 18.98 266506
+KEY undefined underline_rise a 20.00 267235
+KEY undefined underline_rise b 21.48 272627
+KEY undefined underline_rise c 22.88 272632
+KEY undefined dolly_out a 23.90 149483
+KEY undefined dolly_out b 25.17 267203
+KEY undefined dolly_out c 26.38 266987
+KEY undefined collapse a 27.18 270301
+KEY undefined collapse b 28.13 272841
+KEY undefined collapse c 29.02 277109
+KEYS_DONE 27
+SCENE_ERRS {}
+SCENE_ERR_COUNT 0
+PAGE_ERRORS 1 ["Failed to load resource: the server responded with a status of 404 (File not found)"]
+RENDER_OK
+SHOTS=90
+== contact sheets ==
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+ModuleNotFoundError: No module named 'PIL'
+PIL_SKIP
+== package ==
+/home/runner/work/box/box/work
+-rw-r--r-- 1 runner runner 13195719 Dec 11 18:30 shoot_out.zip
+ZIP_ENTRIES= 25061695                     102 files
+DONE_OK

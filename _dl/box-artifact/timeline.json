@@ -1,0 +1,311 @@
+{
+ "t1": {
+  "trend": "t1",
+  "name": "AI Workflow",
+  "repo": "Hmzbo/animation-skills",
+  "slug": "T1",
+  "fps": 30,
+  "w": 1080,
+  "h": 1920,
+  "total": 40.0,
+  "scenes": [
+   {
+    "i": 1,
+    "concept": "typefall",
+    "vo": "T1_L01.wav",
+    "vo_dur": 3.78,
+    "start": 0.0,
+    "end": 4.13,
+    "dur": 4.13
+   },
+   {
+    "i": 2,
+    "concept": "crack",
+    "vo": "T1_L02.wav",
+    "vo_dur": 6.22,
+    "start": 4.13,
+    "end": 10.7,
+    "dur": 6.57
+   },
+   {
+    "i": 3,
+    "concept": "morph_frame",
+    "vo": "T1_L03.wav",
+    "vo_dur": 3.5,
+    "start": 10.7,
+    "end": 14.55,
+    "dur": 3.85
+   },
+   {
+    "i": 4,
+    "concept": "forcefield",
+    "vo": "T1_L04.wav",
+    "vo_dur": 2.7,
+    "start": 14.55,
+    "end": 17.6,
+    "dur": 3.05
+   },
+   {
+    "i": 5,
+    "concept": "scale_in",
+    "vo": "T1_L05.wav",
+    "vo_dur": 3.06,
+    "start": 17.6,
+    "end": 21.01,
+    "dur": 3.41
+   },
+   {
+    "i": 6,
+    "concept": "lattice",
+    "vo": "T1_L06.wav",
+    "vo_dur": 3.94,
+    "start": 21.01,
+    "end": 25.3,
+    "dur": 4.29
+   },
+   {
+    "i": 7,
+    "concept": "drawon",
+    "vo": "T1_L07.wav",
+    "vo_dur": 2.78,
+    "start": 25.3,
+    "end": 28.43,
+    "dur": 3.13
+   },
+   {
+    "i": 8,
+    "concept": "parallax",
+    "vo": "T1_L08.wav",
+    "vo_dur": 3.98,
+    "start": 28.43,
+    "end": 32.76,
+    "dur": 4.33
+   },
+   {
+    "i": 9,
+    "concept": "carve",
+    "vo": "T1_L09.wav",
+    "vo_dur": 2.5,
+    "start": 32.76,
+    "end": 35.61,
+    "dur": 2.85
+   },
+   {
+    "i": 10,
+    "concept": "cta",
+    "vo": "T1_L10.wav",
+    "vo_dur": 3.14,
+    "start": 35.61,
+    "end": 39.1,
+    "dur": 3.49
+   }
+  ],
+  "vo_total": 35.6
+ },
+ "t2": {
+  "trend": "t2",
+  "name": "3D Puffy Clay",
+  "repo": "mrdoob/three.js",
+  "slug": "T2",
+  "fps": 30,
+  "w": 1080,
+  "h": 1920,
+  "total": 32.4,
+  "scenes": [
+   {
+    "i": 1,
+    "concept": "macro_open",
+    "vo": "T2_L01.wav",
+    "vo_dur": 2.02,
+    "start": 0.0,
+    "end": 2.34,
+    "dur": 2.34
+   },
+   {
+    "i": 2,
+    "concept": "claymorph",
+    "vo": "T2_L02.wav",
+    "vo_dur": 1.82,
+    "start": 2.34,
+    "end": 4.48,
+    "dur": 2.14
+   },
+   {
+    "i": 3,
+    "concept": "drop",
+    "vo": "T2_L03.wav",
+    "vo_dur": 2.42,
+    "start": 4.48,
+    "end": 7.22,
+    "dur": 2.74
+   },
+   {
+    "i": 4,
+    "concept": "orbit",
+    "vo": "T2_L04.wav",
+    "vo_dur": 2.98,
+    "start": 7.22,
+    "end": 10.52,
+    "dur": 3.3
+   },
+   {
+    "i": 5,
+    "concept": "press",
+    "vo": "T2_L05.wav",
+    "vo_dur": 2.38,
+    "start": 10.52,
+    "end": 13.22,
+    "dur": 2.7
+   },
+   {
+    "i": 6,
+    "concept": "macro_close",
+    "vo": "T2_L06.wav",
+    "vo_dur": 2.7,
+    "start": 13.22,
+    "end": 16.24,
+    "dur": 3.02
+   },
+   {
+    "i": 7,
+    "concept": "assemble",
+    "vo": "T2_L07.wav",
+    "vo_dur": 2.9,
+    "start": 16.24,
+    "end": 19.46,
+    "dur": 3.22
+   },
+   {
+    "i": 8,
+    "concept": "carve_clay",
+    "vo": "T2_L08.wav",
+    "vo_dur": 3.26,
+    "start": 19.46,
+    "end": 23.04,
+    "dur": 3.58
+   },
+   {
+    "i": 9,
+    "concept": "tension",
+    "vo": "T2_L09.wav",
+    "vo_dur": 2.18,
+    "start": 23.04,
+    "end": 25.54,
+    "dur": 2.5
+   },
+   {
+    "i": 10,
+    "concept": "gravity_cta",
+    "vo": "T2_L10.wav",
+    "vo_dur": 2.9,
+    "start": 25.54,
+    "end": 28.76,
+    "dur": 3.22
+   },
+   {
+    "i": 11,
+    "concept": "cta",
+    "vo": "T2_L11.wav",
+    "vo_dur": 2.42,
+    "start": 28.76,
+    "end": 31.5,
+    "dur": 2.74
+   }
+  ],
+  "vo_total": 27.98
+ },
+ "t3": {
+  "trend": "t3",
+  "name": "Kinetic Typography",
+  "repo": "greensock/GSAP",
+  "slug": "T3",
+  "fps": 30,
+  "w": 1080,
+  "h": 1920,
+  "total": 30.13,
+  "scenes": [
+   {
+    "i": 1,
+    "concept": "mass_fall",
+    "vo": "T3_L01.wav",
+    "vo_dur": 2.14,
+    "start": 0.0,
+    "end": 2.44,
+    "dur": 2.44
+   },
+   {
+    "i": 2,
+    "concept": "lattice_split",
+    "vo": "T3_L02.wav",
+    "vo_dur": 1.54,
+    "start": 2.44,
+    "end": 4.28,
+    "dur": 1.84
+   },
+   {
+    "i": 3,
+    "concept": "punch",
+    "vo": "T3_L03.wav",
+    "vo_dur": 5.82,
+    "start": 4.28,
+    "end": 10.4,
+    "dur": 6.12
+   },
+   {
+    "i": 4,
+    "concept": "parallax_pan",
+    "vo": "T3_L04.wav",
+    "vo_dur": 1.9,
+    "start": 10.4,
+    "end": 12.6,
+    "dur": 2.2
+   },
+   {
+    "i": 5,
+    "concept": "og_roll",
+    "vo": "T3_L05.wav",
+    "vo_dur": 3.42,
+    "start": 12.6,
+    "end": 16.32,
+    "dur": 3.72
+   },
+   {
+    "i": 6,
+    "concept": "bend",
+    "vo": "T3_L06.wav",
+    "vo_dur": 2.66,
+    "start": 16.32,
+    "end": 19.28,
+    "dur": 2.96
+   },
+   {
+    "i": 7,
+    "concept": "underline_rise",
+    "vo": "T3_L07.wav",
+    "vo_dur": 3.7,
+    "start": 19.28,
+    "end": 23.28,
+    "dur": 4.0
+   },
+   {
+    "i": 8,
+    "concept": "dolly_out",
+    "vo": "T3_L08.wav",
+    "vo_dur": 3.14,
+    "start": 23.28,
+    "end": 26.72,
+    "dur": 3.44
+   },
+   {
+    "i": 9,
+    "concept": "collapse",
+    "vo": "T3_L09.wav",
+    "vo_dur": 2.26,
+    "start": 26.72,
+    "end": 29.28,
+    "dur": 2.56
+   }
+  ],
+  "vo_total": 26.58
+ }
+}

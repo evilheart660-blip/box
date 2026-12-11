@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'NotoDeva';src:local('Noto Sans Devanagari');}
+:root{
+  --paper:#F5F3EF; --ink:#111111; --green:#22C55E;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--paper);}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;}
+.scene.on{opacity:1;visibility:visible;}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,monospace;}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px,#111 1px,transparent 0);
+  background-size:3px 3px;}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(17,17,17,.10) 100%);}
+</style></head>
+<body>
+<div id="stage"><div class="grain"></div><div class="vig"></div></div>
+<script>
+const W=1080,H=1920;
+const C={paper:'#F5F3EF',ink:'#111111',green:'#22C55E'};
+const $=(s,p=document)=>p.querySelector(s);
+const el=(tag,cls,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;
+  (parent||$('#stage')).appendChild(e);return e;};
+// easing
+const E={
+  inQuad:t=>t*t, outQuad:t=>1-(1-t)*(1-t),
+  inOutQuad:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,
+  outExpo:t=>t===1?1:1-Math.pow(2,-10*t),
+  outBack:t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);},
+  inOutCubic:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));           // normalized progress within [a,b]
+const lerp=(a,b,t)=>a+(b-a)*t;
+// decaying bounce chain: returns scale-y for a squash event
+const squash=(t,t0,dur,hits)=> {
+  if(t<t0)return 1; const u=(t-t0)/dur; if(u>1)return 1;
+  return 1-hits*Math.exp(-4*u)*Math.abs(Math.sin(u*Math.PI*3.2));
+};
+window.__scenes=[];
+function scene(name,dur,build){
+  const s=el('div','scene'); s.dataset.name=name; s.dataset.dur=dur;
+  const api=build(s); window.__scenes.push({name,dur,build:api,node:s});
+  return s;
+}
+</script>
+</body></html>
