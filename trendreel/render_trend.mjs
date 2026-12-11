@@ -18,13 +18,24 @@ const url = 'file://' + path.resolve(`${TREND}.html`);
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: 'new',
   args: ['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--hide-scrollbars',
-         '--force-device-scale-factor=1','--font-render-hinting=none','--disable-lcd-text'],
+         '--force-device-scale-factor=1','--font-render-hinting=none','--disable-lcd-text',
+         '--allow-file-access-from-files','--disable-web-security',
+         '--font-cache-size=0','--disable-remote-fonts=false'],
   defaultViewport: { width: 1080, height: 1920, deviceScaleFactor: 1 },
 });
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', e => { errors.push(e.message); console.log('[pageerror]', e.message); });
-page.on('console', m => { if (m.type()==='error') { errors.push(m.text()); console.log('[console]', m.text().slice(0,200)); } });
+page.on('console', m => {
+  const txt = m.text();
+  console.log('[console:'+m.type()+']', txt.slice(0,300));
+  if (m.type()==='error') errors.push(txt);
+});
+page.on('requestfailed', r => console.log('[reqfail]', r.url().slice(-70), r.failure()?.errorText));
+page.on('response', r => {
+  const u = r.url();
+  if (/\.(woff2|js|json|css)$/.test(u)) console.log('[resp]', r.status(), u.split('/').slice(-2).join('/'));
+});
 
 await page.goto(url, { waitUntil:'networkidle0', timeout:120000 });
 await page.evaluate(() => document.fonts.ready);
