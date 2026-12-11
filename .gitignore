@@ -7,3 +7,5 @@ reel2/vo_new2.wav
 master.zip
 *.zip
 __pycache__/
+.b2*
+reel2/.b2*
