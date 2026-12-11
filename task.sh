@@ -1,86 +1,70 @@
 #!/usr/bin/env bash
-# task_shoot.sh — real screenshots + keyframe contact sheets for t1/t2/t3.
-# Serves trendreel over http://127.0.0.1 so fonts/modules/assets never hit
-# file:// restrictions (that was the "A network error occurred" font failure).
+# Diagnose why @font-face never reaches status=loaded.
 set -uo pipefail
+cd trendreel || { echo "FATAL no trendreel"; exit 1; }
 
-echo "== env =="
-node -v; python3 -V; pwd
-CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
-echo "CHROME=$CHROME"
-[ -z "$CHROME" ] && { echo "FATAL no chrome"; exit 1; }
-export CHROME_BIN="$CHROME"
-export PUPPETEER_SKIP_DOWNLOAD=1
-
-npm i --no-audit --no-fund puppeteer-core@23 >/dev/null 2>&1 || npm i --no-audit --no-fund puppeteer-core@23
-echo "PPTR=$(node -e "console.log(require('puppeteer-core/package.json').version)" 2>/dev/null || echo FAIL)"
-
-cd trendreel || { echo "FATAL no trendreel dir"; exit 1; }
-
-echo "== fonts: @fontsource via jsDelivr (OFL-1.1, no npm) =="
-python3 wire_fonts.py 2>&1 | tail -22
-[ -f fonts/fs.css ] || { echo "FATAL fs.css missing"; exit 1; }
-
-echo "== static server =="
-PORT=8199
-python3 -m http.server $PORT --bind 127.0.0.1 >/tmp/srv.log 2>&1 &
-SRV=$!
-OK=0
-for i in $(seq 1 40); do
-  if curl -sf "http://127.0.0.1:$PORT/t1.html" -o /dev/null; then OK=1; break; fi
-  sleep 0.3
-done
-[ "$OK" = 1 ] && echo "SERVER_OK" || { echo "FATAL server down"; cat /tmp/srv.log; exit 1; }
-export BASE_URL="http://127.0.0.1:$PORT"
-
-echo "== real screenshots (raw assets) =="
-node shoot.mjs 2>&1 | tail -25
-ASSET_N=$(ls assets/*.png 2>/dev/null | wc -l)
-echo "ASSET_COUNT=$ASSET_N"
-
-echo "== keyframes =="
-OUTROOT="$PWD/_shots"
-rm -rf "$OUTROOT"; mkdir -p "$OUTROOT"
-for T in t1 t2 t3; do
-  echo "---- $T ----"
-  node render_trend.mjs "$T" keys 30 "$OUTROOT/$T" 2>&1 | tail -40
-done
-
-COUNT=$(find "$OUTROOT" \( -name '*.jpg' -o -name '*.png' \) | wc -l)
-echo "SHOTS=$COUNT"
-kill $SRV 2>/dev/null || true
-
-[ "$COUNT" -eq 0 ] && { echo "FATAL zero shots"; exit 1; }
-
-echo "== contact sheets =="
-python3 - "$OUTROOT" <<'PY' || echo "PIL_SKIP"
-import glob, os, sys
-from PIL import Image, ImageDraw
-root = sys.argv[1]
-for tag in ('t1','t2','t3'):
-    fs = sorted(glob.glob(f'{root}/{tag}/*.jpg')) or sorted(glob.glob(f'{root}/{tag}/*.png'))
-    if not fs:
-        print('no files for', tag); continue
-    ims = [Image.open(f) for f in fs]
-    tw, th = 216, 384
-    cols = 6; rows = (len(ims)+cols-1)//cols
-    sheet = Image.new('RGB', (cols*tw, rows*(th+22)), (245,243,239))
-    d = ImageDraw.Draw(sheet)
-    for i, im in enumerate(ims):
-        x, y = (i%cols)*tw, (i//cols)*(th+22)
-        sheet.paste(im.convert('RGB').resize((tw,th)), (x, y))
-        d.text((x+4, y+th+4), os.path.basename(fs[i])[:31], fill=(17,17,17))
-    out = f'{root}/{tag}_sheet.jpg'
-    sheet.save(out, quality=88)
-    print('SHEET', out, os.path.getsize(out), 'from', len(ims), 'frames')
+echo "== python mimetypes =="
+python3 - <<'PY'
+import mimetypes
+for ext in ('.woff2','.woff','.css'):
+    print(ext, mimetypes.guess_type('a'+ext))
 PY
 
-echo "== package =="
-cd "${BOX_ROOT:-..}" 2>/dev/null || cd ..
-pwd
-rm -f shoot_out.zip
-zip -qr shoot_out.zip trendreel/_shots trendreel/assets 2>/dev/null || true
-ls -l shoot_out.zip 2>/dev/null || echo "ZIP_MISSING"
-echo "ZIP_ENTRIES=$(unzip -l shoot_out.zip 2>/dev/null | tail -1)"
-echo "DONE_OK"
-# task-id: 1797007347532826361
+echo "== wire_fonts =="
+python3 wire_fonts.py 2>&1 | tail -12
+
+echo "== fs.css =="
+cat fonts/fs.css
+echo "== ls fonts/fs =="
+ls -l fonts/fs/ | head -12
+
+echo "== serve + curl =="
+PORT=8231
+python3 -m http.server $PORT --bind 127.0.0.1 >/tmp/srv.log 2>&1 &
+SRV=$!
+sleep 2
+echo "-- fs.css status --"
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" "http://127.0.0.1:$PORT/fonts/fs.css"
+echo "-- each woff2 --"
+for f in fonts/fs/*.woff2; do
+  b=$(basename "$f")
+  printf "%-58s " "$b"
+  curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" "http://127.0.0.1:$PORT/fonts/fs/$b"
+done
+echo "-- t1.html link tag --"
+grep -n "fs.css" t1.html
+kill $SRV 2>/dev/null || true
+
+echo "== headless font check =="
+export BASE_URL="http://127.0.0.1:8232"
+python3 -m http.server 8232 --bind 127.0.0.1 >/tmp/srv2.log 2>&1 &
+SRV2=$!
+sleep 2
+CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
+echo "CHROME=$CHROME"
+if [ -n "$CHROME" ]; then
+CHROME_BIN="$CHROME" node --input-type=module - <<'JS'
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath: process.env.CHROME_BIN, headless:'new',
+  args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none']});
+const p = await b.newPage();
+p.on('requestfailed', r => console.log('REQFAIL', r.url(), r.failure()?.errorText));
+p.on('response', r => { const u=r.url(); if(/woff2|fs\.css/.test(u)) console.log('RESP', r.status(), u.split('/').pop()); });
+await p.goto(process.env.BASE_URL + '/t1.html', {waitUntil:'networkidle0', timeout:60000});
+await p.evaluate(() => document.fonts.ready);
+const st = await p.evaluate(async () => {
+  const out = [];
+  for (const f of document.fonts) {
+    let s = f.status;
+    try { await f.load(); s = f.status; } catch(e) { s += ':throw:' + e.name; }
+    out.push(`${f.family} ${f.weight} -> ${s}`);
+  }
+  return out;
+});
+console.log(st.join('\n'));
+await b.close();
+JS
+fi
+kill $SRV2 2>/dev/null || true
+echo DONE_DIAG
+# task-id: 1797010568183495702
