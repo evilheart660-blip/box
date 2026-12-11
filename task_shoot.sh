@@ -17,31 +17,11 @@ echo "PPTR=$(node -e "console.log(require('puppeteer-core/package.json').version
 
 cd trendreel || { echo "FATAL no trendreel dir"; exit 1; }
 
-echo "== fonts: convert woff2 -> ttf and install system-wide =="
-pip install --quiet fonttools brotli 2>&1 | tail -3 || echo "PIP_WARN"
-python3 build_fonts.py 2>&1 | tail -12
-mkdir -p ~/.fonts
-python3 - <<'PY'
-import base64, re, pathlib
-root = pathlib.Path('.')
-for tag, out in (('t1','Inter'),('t1','NotoDeva')):
-    pass
-# pull the two data URIs straight back out of t1.html and drop real files on disk
-html = (root/'t1.html').read_text()
-for fam, fn in (('Inter','/tmp/inter.ttf'), ('NotoDeva','/tmp/deva.ttf')):
-    m = re.search(r"font-family:'"+fam+r"';src:url\(data:font/ttf;base64,([^)]+)\)", html)
-    if not m:
-        print('NO_B64', fam); continue
-    data = base64.b64decode(m.group(1))
-    pathlib.Path(fn).write_bytes(data)
-    print('WROTE', fn, len(data))
-PY
-for f in /tmp/inter.ttf /tmp/deva.ttf; do
-  [ -f "$f" ] && cp "$f" ~/.fonts/$(basename $f)
-done
-ls -l ~/.fonts/ 2>/dev/null
-fc-cache -f >/dev/null 2>&1 || echo "FC_CACHE_WARN"
-fc-list 2>/dev/null | grep -icE "inter|noto" | xargs -I{} echo "FC_FONTS={}" || echo "FC_MISSING"
+echo "== fonts: use @fontsource packages (6.3k stars, OFL-1.1) =="
+npm i --no-audit --no-fund @fontsource/inter @fontsource/noto-sans-devanagari >/dev/null 2>&1 || \
+  npm i --no-audit --no-fund @fontsource/inter @fontsource/noto-sans-devanagari
+python3 wire_fonts.py 2>&1 | tail -20
+echo "FS_CSS=$(grep -c 'font-face' fonts/fs.css 2>/dev/null || echo 0)"
 
 echo "== static server =="
 PORT=8199
