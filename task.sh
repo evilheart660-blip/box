@@ -60,4 +60,4 @@ PY
 cd work && rm -f ../shoot_out.zip && zip -qr ../shoot_out.zip . && cd ..
 ls -l shoot_out.zip && echo "ZIP_OK sizes:"
 unzip -l shoot_out.zip | tail -5
-# task-id: 1796991863017618468
+# task-id: 1796992338576671419
