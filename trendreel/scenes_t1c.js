@@ -1,5 +1,5 @@
 // scenes_t1c.js — Trend 1 scenes 7-10. Draw-on, parallax, carve, CTA.
-import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
 
 // ---------- S7 drawon — DRAW-ON (terminal draws itself) ----------
 export function drawon(node,dur){

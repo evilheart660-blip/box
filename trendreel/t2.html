@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';src:url('./fonts/inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+@font-face{font-family:'NotoDeva';src:url('./fonts/deva-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F5F3EF;}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:#F5F3EF;}
+.scene{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;
+  opacity:0;visibility:hidden;will-change:opacity;}
+.scene.on{opacity:1;visibility:visible;}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px,#111 1px,transparent 0);
+  background-size:3px 3px;z-index:999;}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:998;
+  background:radial-gradient(ellipse at 50% 44%,transparent 56%,rgba(17,17,17,.10) 100%);}
+.hud{position:absolute;left:0;right:0;bottom:74px;z-index:997;display:flex;
+  justify-content:space-between;align-items:flex-end;padding:0 70px;
+  font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.20em;
+  color:#111;opacity:.30;text-transform:uppercase;}
+.hud .brand{font-weight:700;letter-spacing:.34em;}
+.prog{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:997;background:rgba(17,17,17,.08);}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:#22C55E;display:block;}
+</style></head>
+<body>
+<div id="stage"></div>
+<div class="grain"></div><div class="vig"></div>
+<div class="hud"><span class="brand">@deeperwithharsh</span><span id="hudN">01 / --</span></div>
+<div class="prog"><i id="progFill"></i></div>
+
+<script type="module">
+import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import * as S1 from './scenes_t2.js';
+import * as S2 from './scenes_t2b.js';
+import * as S3 from './scenes_t2c.js';
+
+const ALL = {...S1,...S2,...S3};
+const BLANK = ()=>()=>{};   // safe placeholder if a slug is missing
+
+const res = await fetch('timeline.json');
+const TL = (await res.json()).t2;
+const stage = document.getElementById('stage');
+const hudN = document.getElementById('hudN');
+const progFill = document.getElementById('progFill');
+
+const scenes = [];
+for (const s of TL.scenes) {
+  const node = document.createElement('div');
+  node.className='scene';
+  node.dataset.concept = s.concept;
+  stage.appendChild(node);
+  const build = ALL[s.concept];
+  if (!build) console.log('MISSING_BUILD', s.concept);
+  const upd = (build ? build(node, s.dur) : BLANK());
+  scenes.push({...s, node, upd, idxLabel: String(s.idx).padStart(2,'0')});
+}
+
+window.__duration = TL.total;
+window.__sceneNames = scenes.map(s=>s.concept);
+window.__ready = false;
+
+// deterministic seek: no rAF, no CSS transitions — every frame is a pure function of t
+window.seek = (t) => {
+  let cur = null;
+  for (const s of scenes) { if (t >= s.start && t < s.end) { cur = s; break; } }
+  if (!cur) cur = t < scenes[0].start ? scenes[0] : scenes[scenes.length-1];
+  for (const s of scenes) {
+    const on = s === cur;
+    if (s.node.classList.contains('on') !== on) s.node.classList.toggle('on', on);
+  }
+  const lt = clamp(t - cur.start, 0, cur.dur);
+  try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
+  hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
+  progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
+};
+
+// pre-warm every scene at t=0 so no lazy layout happens mid-render
+scenes.forEach(s=>{ try{ s.upd(0, s.dur); }catch(e){ (window.__errs=window.__errs||{})[s.concept]=String(e); } });
+window.seek(0);
+window.__ready = true;
+console.log('READY scenes='+scenes.length+' dur='+TL.total);
+console.log('SCENE_ERRS '+JSON.stringify(window.__errs||{}));
+console.log('MISSING '+JSON.stringify(scenes.filter(s=>!s.upd).map(s=>s.concept)));
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 // scenes_t1b.js — Trend 1 scenes 5-10. Different concept each.
-import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
 
 // ---------- S5 scale_in — SCALE INVERSION (chip surface is a world) ----------
 export function scale_in(node,dur){

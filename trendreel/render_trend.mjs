@@ -55,17 +55,19 @@ if (badImg.length) console.log('IMG_FAIL', JSON.stringify(badImg));
 async function shot(t, file){
   await page.evaluate(tt => window.seek(tt), t);
   await new Promise(r=>setTimeout(r,45));
-  await page.screenshot({ path:file, type:'png' });
+  const ext = path.extname(file).toLowerCase();
+  if (ext==='.jpg'||ext==='.jpeg') await page.screenshot({ path:file, type:'jpeg', quality:88 });
+  else await page.screenshot({ path:file, type:'png' });
 }
 
 if (mode === 'keys') {
-  const dir='keys_'+TREND; fs.rmSync(dir,{recursive:true,force:true}); fs.mkdirSync(dir,{recursive:true});
+  const dir=OUT; fs.rmSync(dir,{recursive:true,force:true}); fs.mkdirSync(dir,{recursive:true});
   const sc = meta.scenes;
   for (const s of sc) {
     // sample 3 points per scene: start+15%, middle, end-8%
     const t0=s.start, d=s.end-s.start;
     for (const [lbl,tt] of [['a',t0+d*0.18],['b',t0+d*0.55],['c',t0+d*0.90]]) {
-      const f=path.join(dir,`${String(s.idx).padStart(2,'0')}${s.concept.slice(0,10)}_${lbl}_t${tt.toFixed(2)}.png`);
+      const f=path.join(dir,`${String(s.idx).padStart(2,'0')}${s.concept.slice(0,10)}_${lbl}_t${tt.toFixed(2)}.jpg`);
       await shot(tt,f);
       console.log('KEY',s.idx,s.concept,lbl,tt.toFixed(2),fs.statSync(f).size);
     }
@@ -80,6 +82,12 @@ if (mode === 'keys') {
   }
   console.log('FRAMES_DONE',total,'in',((Date.now()-t0)/1000).toFixed(1)+'s');
 }
-if (errors.length) console.log('PAGE_ERRORS',errors.length);
+const sceneErrs = await page.evaluate(()=>window.__errs||{});
+const errmap = Object.keys(sceneErrs);
+console.log('SCENE_ERRS', JSON.stringify(sceneErrs).slice(0,1200));
+console.log('SCENE_ERR_COUNT', errmap.length);
+if (errmap.length) console.log('FATAL scenes threw: '+errmap.join(','));
+if (errors.length) console.log('PAGE_ERRORS',errors.length, JSON.stringify(errors.slice(0,5)));
 await browser.close();
+if (errmap.length) { console.log('RENDER_FAILED'); process.exit(1); }
 console.log('RENDER_OK');

@@ -1,8 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:'NotoDeva';src:local('Noto Sans Devanagari');font-weight:400 900;}
+@font-face{font-family:'Inter';src:url('./fonts/inter-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
+@font-face{font-family:'NotoDeva';src:url('./fonts/deva-var.woff2') format('woff2');font-weight:100 900;font-display:block;}
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#F5F3EF;}
 body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
@@ -71,15 +71,17 @@ window.seek = (t) => {
     if (s.node.classList.contains('on') !== on) s.node.classList.toggle('on', on);
   }
   const lt = clamp(t - cur.start, 0, cur.dur);
-  try { cur.upd(lt, cur.dur); } catch(e) { /* keep rendering other frames */ }
+  try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
 };
 
 // pre-warm every scene at t=0 so no lazy layout happens mid-render
-scenes.forEach(s=>{ try{ s.upd(0, s.dur); }catch(e){} });
+scenes.forEach(s=>{ try{ s.upd(0, s.dur); }catch(e){ (window.__errs=window.__errs||{})[s.concept]=String(e); } });
 window.seek(0);
 window.__ready = true;
 console.log('READY scenes='+scenes.length+' dur='+TL.total);
+console.log('SCENE_ERRS '+JSON.stringify(window.__errs||{}));
+console.log('MISSING '+JSON.stringify(scenes.filter(s=>!s.upd).map(s=>s.concept)));
 </script>
 </body></html>

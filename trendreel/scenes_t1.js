@@ -1,5 +1,5 @@
 // scenes_t1.js — Trend 1: AI Workflow. Each scene = one distinct motion concept.
-import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
 
 const FS = (n,w=800)=>`font-size:${n}px;font-weight:${w};letter-spacing:-0.03em;line-height:0.92;`;
 
