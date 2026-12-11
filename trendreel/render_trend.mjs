@@ -1,0 +1,85 @@
+// render_trend.mjs — renders one trend from timeline.json via deterministic seek()
+// usage: node render_trend.mjs <t1|t2|t3> <keys|full> [fps] [outdir]
+import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const TREND = process.argv[2] || 't1';
+const mode  = process.argv[3] || 'keys';
+const FPS   = parseInt(process.argv[4] || '30', 10);
+const OUT   = process.argv[5] || `frames_${TREND}`;
+const CHROME = process.env.CHROME_BIN || '/usr/bin/chromium';
+
+const meta = JSON.parse(fs.readFileSync('timeline.json','utf8'))[TREND];
+if (!meta) { console.log('FATAL no trend', TREND); process.exit(1); }
+const DUR = meta.total;
+
+const url = 'file://' + path.resolve(`${TREND}.html`);
+const browser = await puppeteer.launch({
+  executablePath: CHROME, headless: 'new',
+  args: ['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--hide-scrollbars',
+         '--force-device-scale-factor=1','--font-render-hinting=none','--disable-lcd-text'],
+  defaultViewport: { width: 1080, height: 1920, deviceScaleFactor: 1 },
+});
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', e => { errors.push(e.message); console.log('[pageerror]', e.message); });
+page.on('console', m => { if (m.type()==='error') { errors.push(m.text()); console.log('[console]', m.text().slice(0,200)); } });
+
+await page.goto(url, { waitUntil:'networkidle0', timeout:120000 });
+await page.evaluate(() => document.fonts.ready);
+
+const fontOK = await page.evaluate(() => ({
+  inter: document.fonts.check('700 100px "Inter"'),
+  deva:  document.fonts.check('700 100px "NotoDeva"'),
+  loaded:[...document.fonts].map(f=>`${f.family}:${f.status}`),
+}));
+console.log('FONTS', JSON.stringify(fontOK));
+if (!fontOK.inter) { console.log('FATAL Inter missing'); await browser.close(); process.exit(1); }
+
+try { await page.waitForFunction('window.__ready===true',{timeout:60000}); }
+catch { console.log('[warn] __ready timeout'); }
+
+const info = await page.evaluate(() => ({
+  hasSeek: typeof window.seek === 'function',
+  dur: window.__duration,
+  scenes: window.__sceneNames,
+  imgs: [...document.images].map(i=>({s:i.src.split('/').pop(), ok:i.complete&&i.naturalWidth>0, w:i.naturalWidth})),
+}));
+console.log('INFO', JSON.stringify(info));
+if (!info.hasSeek) { console.log('FATAL no seek()'); await browser.close(); process.exit(1); }
+
+const badImg = (info.imgs||[]).filter(i=>!i.ok);
+if (badImg.length) console.log('IMG_FAIL', JSON.stringify(badImg));
+
+async function shot(t, file){
+  await page.evaluate(tt => window.seek(tt), t);
+  await new Promise(r=>setTimeout(r,45));
+  await page.screenshot({ path:file, type:'png' });
+}
+
+if (mode === 'keys') {
+  const dir='keys_'+TREND; fs.rmSync(dir,{recursive:true,force:true}); fs.mkdirSync(dir,{recursive:true});
+  const sc = meta.scenes;
+  for (const s of sc) {
+    // sample 3 points per scene: start+15%, middle, end-8%
+    const t0=s.start, d=s.end-s.start;
+    for (const [lbl,tt] of [['a',t0+d*0.18],['b',t0+d*0.55],['c',t0+d*0.90]]) {
+      const f=path.join(dir,`${String(s.idx).padStart(2,'0')}${s.concept.slice(0,10)}_${lbl}_t${tt.toFixed(2)}.png`);
+      await shot(tt,f);
+      console.log('KEY',s.idx,s.concept,lbl,tt.toFixed(2),fs.statSync(f).size);
+    }
+  }
+  console.log('KEYS_DONE', sc.length*3);
+} else {
+  fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
+  const total=Math.round(DUR*FPS), t0=Date.now();
+  for (let i=0;i<total;i++){
+    await shot(i/FPS, path.join(OUT,`f_${String(i).padStart(5,'0')}.png`));
+    if (i%60===0) console.log('FR',i,'/',total,((Date.now()-t0)/1000).toFixed(0)+'s');
+  }
+  console.log('FRAMES_DONE',total,'in',((Date.now()-t0)/1000).toFixed(1)+'s');
+}
+if (errors.length) console.log('PAGE_ERRORS',errors.length);
+await browser.close();
+console.log('RENDER_OK');

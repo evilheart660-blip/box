@@ -1,0 +1,48 @@
+=== RULE ZERO GATE ===
+cues=9 scenes=9 onscreen=370ch vo=212ch
+RULE_ZERO_OK — every VO line is on screen, word for word
+=== T0 ===
+16:08:29
+CHROME=/usr/bin/chromium
+
+added 105 packages in 9s
+FFMPEG=/home/runner/work/box/box/work/reel2/node_modules/ffmpeg-static/ffmpeg
+FFPROBE=/home/runner/work/box/box/work/reel2/node_modules/ffprobe-static/bin/linux/x64/ffprobe
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+=== T1 ===
+16:08:44
+VO=21.760s DUR=21.710s delta=0.050
+PPTR_OK
+=== FULL RENDER ===
+frame 240/651 142s eta 242s
+frame 360/651 212s eta 171s
+frame 480/651 281s eta 100s
+frame 600/651 349s eta 30s
+FRAMES_DONE 651
+FRAMES=651
+=== T2 ===
+16:15:24
+=== ENCODE ===
+FIRST_FRAME=frames/f_00000.png
+-rw-r--r-- 1 runner runner 4035605 Dec 10 16:15 video_only.mp4
+=== T3 ===
+16:15:43
+=== MUX ===
+-rw-r--r-- 1 runner runner 4471170 Dec 10 16:15 MEASURE_BUILD.mp4
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=30/1
+nb_frames=651
+codec_name=aac
+r_frame_rate=0/0
+nb_frames=935
+duration=21.700000
+size=4471170
+=== T4 ===
+16:15:44
+=== CONTACT ===
+-rw-r--r-- 1 runner runner 440463 Dec 10 16:15 contact.png
+-rw-r--r-- 1 runner runner 4887967 Dec 10 16:15 master.zip
+=== MASTER_OK ===
