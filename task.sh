@@ -82,3 +82,4 @@ zip -qr shoot_out.zip trendreel/_shots trendreel/assets 2>/dev/null || true
 ls -l shoot_out.zip 2>/dev/null || echo "ZIP_MISSING"
 echo "ZIP_ENTRIES=$(unzip -l shoot_out.zip 2>/dev/null | tail -1)"
 echo "DONE_OK"
+# task-id: 1796997380122936560
