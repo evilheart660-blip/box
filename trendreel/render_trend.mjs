@@ -18,10 +18,11 @@ const BASE = process.env.BASE_URL || '';
 const url = BASE ? `${BASE}/${TREND}.html` : 'file://' + path.resolve(`${TREND}.html`);
 const browser = await puppeteer.launch({
   executablePath: CHROME, headless: 'new',
+// NOTE: never pass boolean Chromium switches as `--flag=false` — Chromium only
+// checks presence, so `--disable-remote-fonts=false` *disables* remote fonts and
+// every @font-face dies with `A network error occurred` + zero woff2 requests.
   args: ['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--hide-scrollbars',
-         '--force-device-scale-factor=1','--font-render-hinting=none','--disable-lcd-text',
-         '--allow-file-access-from-files','--disable-web-security',
-         '--font-cache-size=0','--disable-remote-fonts=false'],
+         '--force-device-scale-factor=1','--font-render-hinting=none','--disable-lcd-text'],
   defaultViewport: { width: 1080, height: 1920, deviceScaleFactor: 1 },
 });
 const page = await browser.newPage();
