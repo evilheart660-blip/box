@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#F5F3EF;}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;}
+.hi{font-family:'NotoDeva','Inter',sans-serif;}
+#stage{position:absolute;inset:0;width:1080px;height:1350px;overflow:hidden;}
+.slide{position:absolute;inset:0;width:1080px;height:1350px;overflow:hidden;
+  background:#F5F3EF;opacity:0;visibility:hidden;}
+.slide.on{opacity:1;visibility:visible;}
+.brand{position:absolute;left:72px;bottom:56px;font-family:ui-monospace,Menlo,monospace;
+  font-size:20px;letter-spacing:.22em;text-transform:uppercase;color:#111;opacity:.42;}
+.idx{position:absolute;right:72px;bottom:56px;font-family:ui-monospace,Menlo,monospace;
+  font-size:20px;letter-spacing:.22em;color:#111;opacity:.42;}
+.rule{position:absolute;left:72px;right:72px;bottom:96px;height:3px;background:rgba(17,17,17,.10);}
+.rule i{display:block;height:100%;background:#22C55E;width:0;}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:500;
+  letter-spacing:.34em;text-transform:uppercase;color:#8A857C;}
+.green{color:#22C55E;}
+.mono{font-family:ui-monospace,Menlo,monospace;}
+.disp{font-weight:900;letter-spacing:-.05em;line-height:.90;}
+.light{font-weight:300;letter-spacing:-.02em;line-height:.94;}
+.cap{font-size:30px;font-weight:400;line-height:1.5;color:#6E6960;}
+.pad{position:absolute;left:72px;right:72px;}
+
+/* 1 hook */
+.s1 .eyebrow{position:absolute;left:72px;top:96px;}
+.s1 .big{position:absolute;left:72px;top:220px;font-size:168px;}
+.s1 .big2{position:absolute;left:72px;top:380px;font-size:168px;color:#22C55E;}
+.s1 .hi{position:absolute;left:72px;top:640px;width:840px;font-size:38px;
+  font-weight:400;line-height:1.5;color:#4A453D;}
+.s1 .chip{position:absolute;left:72px;top:800px;display:flex;gap:14px;}
+.s1 .chip span{font-family:ui-monospace,Menlo,monospace;font-size:20px;
+  letter-spacing:.14em;text-transform:uppercase;border:1px solid #C9C3B8;
+  border-radius:40px;padding:12px 22px;color:#4A453D;}
+
+/* 2 problem */
+.s2 .eyebrow{position:absolute;left:72px;top:96px;}
+.s2 .strike{position:absolute;left:72px;top:220px;font-size:150px;color:#111;}
+.s2 .strike:after{content:'';position:absolute;left:-20px;right:-20px;top:52%;
+  height:10px;background:#22C55E;}
+.s2 .rows{position:absolute;left:72px;top:560px;width:900px;}
+.s2 .row{display:flex;justify-content:space-between;align-items:baseline;
+  padding:26px 0;border-bottom:1px solid rgba(17,17,17,.10);
+  font-family:ui-monospace,Menlo,monospace;font-size:26px;color:#4A453D;}
+.s2 .row b{font-weight:600;color:#111;}
+.s2 .hi{position:absolute;left:72px;top:900px;width:900px;font-size:34px;
+  line-height:1.55;color:#6E6960;}
+
+/* 3 shift */
+.s3 .eyebrow{position:absolute;left:72px;top:96px;}
+.s3 .d1{position:absolute;left:72px;top:200px;font-size:118px;}
+.s3 .d2{position:absolute;left:72px;top:330px;font-size:118px;}
+.s3 .code{position:absolute;left:72px;top:530px;width:936px;background:#0D0D0D;
+  border-radius:14px;padding:44px 40px;}
+.s3 .code pre{font-family:ui-monospace,Menlo,monospace;font-size:27px;
+  line-height:1.75;color:#D6D6D6;white-space:pre;}
+.s3 .code .g{color:#22C55E;}
+.s3 .hi{position:absolute;left:72px;top:900px;width:900px;font-size:34px;
+  line-height:1.55;color:#6E6960;}
+
+/* 4 proof */
+.s4 img{position:absolute;left:50%;top:46%;width:960px;transform:translate(-50%,-50%);
+  border-radius:10px;filter:saturate(.95);}
+.s4 .grad{position:absolute;left:0;right:0;bottom:0;height:430px;
+  background:linear-gradient(0deg,#F5F3EF 46%,transparent);}
+.s4 .eyebrow{position:absolute;left:72px;top:96px;}
+.s4 .h1{position:absolute;left:72px;bottom:190px;font-size:92px;}
+.s4 .h2{position:absolute;left:72px;bottom:210px;font-size:26px;
+  font-family:ui-monospace,Menlo,monospace;letter-spacing:.10em;color:#6E6960;}
+
+/* 5 skills */
+.s5 .eyebrow{position:absolute;left:72px;top:96px;}
+.s5 .d1{position:absolute;left:72px;top:200px;font-size:112px;}
+.s5 .d2{position:absolute;left:72px;top:322px;font-size:112px;}
+.s5 .list{position:absolute;left:72px;top:520px;width:936px;}
+.s5 .item{display:flex;justify-content:space-between;align-items:baseline;
+  padding:30px 0;border-bottom:1px solid rgba(17,17,17,.10);}
+.s5 .item .n{font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#8A857C;}
+.s5 .item .k{font-size:44px;font-weight:700;letter-spacing:-.02em;}
+.s5 .item .v{font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#6E6960;}
+
+/* 6 command */
+.s6 .eyebrow{position:absolute;left:72px;top:96px;}
+.s6 .d1{position:absolute;left:72px;top:200px;font-size:112px;}
+.s6 .term{position:absolute;left:72px;top:470px;width:936px;background:#0D0D0D;
+  border-radius:16px;overflow:hidden;border:3px solid #111;}
+.s6 .bar{height:64px;border-bottom:1px solid #262626;display:flex;align-items:center;
+  padding-left:26px;gap:12px;}
+.s6 .dot{width:15px;height:15px;border-radius:50%;background:#2A2A2A;}
+.s6 .bar .t{margin-left:14px;font-family:ui-monospace,Menlo,monospace;font-size:16px;
+  letter-spacing:.22em;text-transform:uppercase;color:#6A6A6A;}
+.s6 .body{padding:44px 40px;}
+.s6 .cmd{font-family:ui-monospace,Menlo,monospace;font-size:34px;color:#22C55E;font-weight:600;}
+.s6 .out{font-family:ui-monospace,Menlo,monospace;font-size:26px;line-height:1.9;
+  color:#7E7E7E;margin-top:26px;white-space:pre;}
+.s6 .hi{position:absolute;left:72px;top:980px;width:900px;font-size:34px;
+  line-height:1.55;color:#6E6960;}
+
+/* 7 result */
+.s7 .eyebrow{position:absolute;left:72px;top:96px;}
+.s7 .num{position:absolute;left:56px;top:190px;font-size:430px;font-weight:900;
+  letter-spacing:-.06em;line-height:.86;}
+.s7 .lab{position:absolute;left:80px;top:640px;font-family:ui-monospace,Menlo,monospace;
+  font-size:24px;letter-spacing:.30em;text-transform:uppercase;color:#22C55E;}
+.s7 .stats{position:absolute;left:72px;top:780px;width:936px;}
+.s7 .st{display:flex;justify-content:space-between;padding:26px 0;
+  border-bottom:1px solid rgba(17,17,17,.10);font-family:ui-monospace,Menlo,monospace;
+  font-size:26px;color:#4A453D;}
+.s7 .st b{font-weight:600;color:#111;}
+
+/* 8 cta */
+.s8{background:#111111;}
+.s8 .eyebrow{position:absolute;left:72px;top:96px;color:#6E6960;}
+.s8 .c1{position:absolute;left:72px;top:300px;font-size:120px;color:#F5F3EF;}
+.s8 .w{position:absolute;left:72px;top:440px;font-size:190px;color:#22C55E;
+  font-weight:900;letter-spacing:-.045em;line-height:.92;}
+.s8 .hi{position:absolute;left:72px;top:800px;width:880px;font-size:36px;
+  line-height:1.55;color:#B9B4AB;}
+.s8 .brand,.s8 .idx{color:#F5F3EF;opacity:.5;}
+.s8 .rule{background:rgba(245,243,239,.14);}
+</style>
+<link rel="stylesheet" href="fonts/fs.css">
+</head>
+<body>
+<div id="stage">
+
+<div class="slide s1">
+  <div class="eyebrow">Reel 01 · Breakdown</div>
+  <div class="disp big">NO EDITOR.</div>
+  <div class="disp big2">JUST CODE.</div>
+  <div class="hi">Ek agent, chhe animation skills, aur ek hi command. Video khud ban jata hai.</div>
+  <div class="chip"><span>Agent</span><span>Code</span><span>Render</span></div>
+</div>
+
+<div class="slide s2">
+  <div class="eyebrow">The old way</div>
+  <div class="disp strike">TIMELINE</div>
+  <div class="rows">
+    <div class="row"><span>keyframes drag karna</span><b>ghante</b></div>
+    <div class="row"><span>render export</span><b>aur ghante</b></div>
+    <div class="row"><span>phir se edit</span><b>aur ghante</b></div>
+  </div>
+  <div class="hi">Problem editor nahi hai. Problem ye hai ki har cheez haath se ho rahi hai.</div>
+</div>
+
+<div class="slide s3">
+  <div class="eyebrow">The shift</div>
+  <div class="disp d1">AGENT CODE</div>
+  <div class="disp d2">LIKHTA HAI.</div>
+  <div class="code"><pre><span class="g">import</span> {render} <span class="g">from</span> 'animation-skills'
+
+<span class="g">await</span> render({
+  scene: 'agent-workflow',
+  frames: 651,
+  fps: 30
+})</pre></div>
+  <div class="hi">Code = video. Ek file, ek command, poora render.</div>
+</div>
+
+<div class="slide s4">
+  <div class="eyebrow">Real proof</div>
+  <img src="assets/t1_repo.png">
+  <div class="grad"></div>
+  <div class="disp h1">THE REAL REPO.</div>
+  <div class="h2">github.com/Hmzbo/animation-skills</div>
+</div>
+
+<div class="slide s5">
+  <div class="eyebrow">Skill map</div>
+  <div class="disp d1">CHHE SKILLS.</div>
+  <div class="disp d2">EK REPO.</div>
+  <div class="list">
+    <div class="item"><span class="n">01</span><span class="k">manim</span><span class="v">math</span></div>
+    <div class="item"><span class="n">02</span><span class="k">motion-canvas</span><span class="v">procedural</span></div>
+    <div class="item"><span class="n">03</span><span class="k">threejs</span><span class="v">3D</span></div>
+    <div class="item"><span class="n">04</span><span class="k">wgpu-shaders</span><span class="v">GPU</span></div>
+    <div class="item"><span class="n">05</span><span class="k">remotion</span><span class="v">react</span></div>
+    <div class="item"><span class="n">06</span><span class="k">gsap-motion</span><span class="v">web</span></div>
+  </div>
+</div>
+
+<div class="slide s6">
+  <div class="eyebrow">Install once</div>
+  <div class="disp d1">ONE COMMAND.</div>
+  <div class="term">
+    <div class="bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="t">zsh — agent</div></div>
+    <div class="body">
+      <div class="cmd">$ npx skills add animation-skills</div>
+      <div class="out">→ resolved 6 skills
+→ shared/ffmpeg backend
+→ 651 frames @ 30fps</div>
+    </div>
+  </div>
+  <div class="hi">Har skill apna kaam karti hai. Ek hi command se sab install.</div>
+</div>
+
+<div class="slide s7">
+  <div class="eyebrow">Result</div>
+  <div class="num">651</div>
+  <div class="lab">frames rendered</div>
+  <div class="stats">
+    <div class="st"><span>resolution</span><b>1080 × 1920</b></div>
+    <div class="st"><span>fps</span><b>30</b></div>
+    <div class="st"><span>editor used</span><b>none</b></div>
+    <div class="st"><span>skills</span><b>6</b></div>
+  </div>
+</div>
+
+<div class="slide s8">
+  <div class="eyebrow">That's it</div>
+  <div class="disp c1">COMMENT</div>
+  <div class="w">WORKFLOW</div>
+  <div class="hi">Repo aur prompt bhej dunga. Aur haan, follow bhi kar lena.</div>
+</div>
+
+<div class="brand">@deeperwithharsh</div>
+<div class="idx" id="idxEl">01 / 08</div>
+<div class="rule"><i id="ruleFill"></i></div>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const idxEl=document.getElementById('idxEl');
+const ruleFill=document.getElementById('ruleFill');
+window.showSlide=(i)=>{
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  idxEl.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  ruleFill.style.width=((i+1)/slides.length*100)+'%';
+  // dark CTA slide: invert chrome
+  const dark=i===slides.length-1;
+  document.querySelectorAll('.brand,.idx').forEach(el=>{});
+};
+window.__count=slides.length;
+await document.fonts.ready;
+window.showSlide(0);
+window.__ready=true;
+console.log('CAROUSEL_READY slides='+slides.length);
+</script>
+</body></html>

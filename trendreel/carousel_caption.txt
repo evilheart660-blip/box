@@ -1,0 +1,7 @@
+Ek repo, chhe skills, aur ek command — video ban gaya. Koi editor nahi.
+
+Is carousel mein poora breakdown hai: agent code likhta hai, code video render karta hai, aur real repo bhi dikhta hai.
+
+Comment WORKFLOW karo, main repo + prompt bhej dunga.
+
+#AIagent #MotionGraphics #CodeToVideo #HermesAgent #AnimationSkills #WebDevelopment #OpenSource
