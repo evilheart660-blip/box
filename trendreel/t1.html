@@ -9,6 +9,8 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
 .scene{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;
   opacity:0;visibility:hidden;will-change:opacity;}
 .scene.on{opacity:1;visibility:visible;}
+.sheen{position:absolute;inset:0;pointer-events:none;z-index:998;mix-blend-mode:screen;
+  opacity:.085;background:radial-gradient(38% 30% at 50% 42%,#fff,transparent 70%);}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:multiply;
   background-image:radial-gradient(circle at 1px 1px,#111 1px,transparent 0);
   background-size:3px 3px;z-index:999;}
@@ -26,7 +28,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
 </head>
 <body>
 <div id="stage"></div>
-<div class="grain" id="grainEl"></div><div class="vig"></div>
+<div class="sheen" id="sheenEl"></div><div class="grain" id="grainEl"></div><div class="vig"></div>
 <div class="hud"><span class="brand">@deeperwithharsh</span><span id="hudN">01 / 10</span></div>
 <div class="prog"><i id="progFill"></i></div>
 
@@ -59,6 +61,7 @@ const stage = document.getElementById('stage');
 const hudN = document.getElementById('hudN');
 const progFill = document.getElementById('progFill');
 const grainEl = document.getElementById('grainEl');
+const sheenEl = document.getElementById('sheenEl');
 
 const scenes = [];
 for (const s of TL.scenes) {
@@ -105,6 +108,14 @@ window.seek = (t) => {
   // grain steps EVERY frame (1px on a 3px grid). At 1080x1920 that is a real
   // per-pixel delta, not the sub-pixel drift that reads as a hold.
   if (grainEl) grainEl.style.backgroundPosition = `${(fr % 3)}px ${((fr * 2) % 3)}px`;
+  // light sweep: on #111 scenes a multiply grain is mathematically invisible, so the
+  // sweep is what keeps dark beats alive. Deterministic from t, never a random jitter.
+  if (sheenEl) {
+    const sx = 92 * Math.sin(t * 0.62) + 8 * Math.sin(t * 2.3);
+    const sy = 64 * Math.cos(t * 0.51);
+    sheenEl.style.transform = `translate3d(${sx.toFixed(2)}px,${sy.toFixed(2)}px,0)`;
+    sheenEl.style.opacity = (0.065 + 0.022 * (0.5 + 0.5 * Math.sin(t * 1.15))).toFixed(4);
+  }
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
 };
