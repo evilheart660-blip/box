@@ -10,7 +10,7 @@ PY=$(command -v python3.12 || command -v python3); echo "PY=$PY"; $PY -m venv /t
 . /tmp/cb/bin/activate
 pip install -q --upgrade pip
 echo "== installing chatterbox-tts (pulls torch) =="
-pip install -q chatterbox-tts soundfile numpy 2>&1 | tail -3
+pip install -q chatterbox-tts soundfile numpy "setuptools<81" wheel 2>&1 | tail -3
 python -c "import torch, chatterbox; print('torch', torch.__version__)" || { echo "FATAL install"; exit 1; }
 
 mkdir -p trendreel/videos
@@ -18,6 +18,9 @@ python - <<'PY'
 import os, json, math
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 import numpy as np, soundfile as sf
+import perth
+if getattr(perth, "PerthImplicitWatermarker", None) is None:
+    perth.PerthImplicitWatermarker = perth.DummyWatermarker
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
 REF = "voice/ref_bunty.wav"
@@ -91,4 +94,3 @@ PY
 echo "VO_EXIT=$?"
 ls -lh trendreel/videos/T1_L*.wav | head -12
 echo DONE_VOICE
-# task-id: 1797079775986308483
