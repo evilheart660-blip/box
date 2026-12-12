@@ -2,6 +2,7 @@
 // Typography rule for every scene: one DISPLAY word (168px/900, tight) + one
 // EYEBROW (14px/400, tracked) + one CAPTION (30px, muted). Never a single tier.
 import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {beatPlan,slots,phase,lastBeat} from './beats.js';
 import {T,Wt,INK,LINE,LIGHT,display,headline,caption,eyebrow,micro,code} from './type.js';
 
 // ---------- S1 typefall — KINETIC TYPE AS OBJECT ----------
@@ -45,11 +46,14 @@ export function typefall(node,dur){
     border:`3px solid ${C.green}`,opacity:'0'});
 
   return (t)=>{
-    // RULE: frame 0 must already be a composed image, never an empty screen.
-    // The cascade therefore starts BEFORE t=0 — at the first rendered frame the
-    // first glyph is already inside the card, mid-fall.
+    // Every beat carries one new readable action: glyph 0 lands on beat 0,
+    // glyph 1 on beat 1, ... and the extras (rule, eyebrow, caption, shockwave)
+    // ride the same boundaries. No beat is a hold.
+    const S=slots(dur), nb=S.length;
+    const at=k=>S[Math.min(k,nb-1)];
+
     gl.forEach((d,i)=>{
-      const t0=-0.42+i*0.098, tHit=t0+0.30;
+      const tHit=at(i), t0=tHit-0.30;
       const fall=seg(t,t0,tHit);
       const yy=-760*(1-Math.pow(fall,3));
       const sq=spring(t,tHit,0.26,0.60);
@@ -57,23 +61,22 @@ export function typefall(node,dur){
       d.style.opacity=String(clamp(fall*3.2));
     });
 
-    // last glyph tips over then rights itself
-    const tip=spring(t,1.30,0.10,0.70);
+    // last glyph tips over then rights itself on the closing beat
+    const tip=spring(t,at(nb-1)+0.10,0.10,0.70);
     gl[4].style.transform+=` rotate(${tip*58}deg)`;
 
-    slab.style.transform=`rotate(${lerp(-1.5,0,seg(t,-0.3,0.9))}deg) translateY(${spring(t,1.10,4)}px)`;
+    slab.style.transform=`rotate(${lerp(-1.5,0,seg(t,-0.3,0.9))}deg) translateY(${spring(t,at(Math.max(0,nb-2)),4)}px)`;
 
-    // eyebrow + rule come in on the settle, caption last
-    const eIn=seg(t,0.72,1.12);
+    const eIn=phase(t,at(Math.max(0,nb-3)),0.40);
     eye.style.opacity=String(eIn*0.95);
     eye.style.transform=`translateY(${lerp(14,0,E.outCubic(eIn))}px)`;
-    rule.style.width=(lerp(0,96,E.outExpo(seg(t,0.84,1.42)))+'px');
-    const cIn=seg(t,1.10,1.58);
+    rule.style.width=(lerp(0,96,E.outExpo(phase(t,at(Math.max(0,nb-4)),0.50)))+'px');
+    const cIn=phase(t,at(nb-1),0.42);
     cap.style.opacity=String(cIn);
     cap.style.transform=`translateY(${lerp(16,0,E.outCubic(cIn))}px)`;
 
-    // shockwave through the slab
-    const sw=seg(t,2.10,2.62);
+    // shockwave rides the last beat, so the final second is never still
+    const sw=phase(t,at(nb-1)+0.15,0.55);
     if(sw>0){
       ring.style.opacity=String((1-sw)*0.85);
       const s=lerp(10,1600,E.outCubic(sw));
@@ -137,40 +140,61 @@ export function crack(node,dur){
     fontWeight:Wt.bold,color:C.green});
   call.textContent='await agent.render()';
 
+  const renderBar=mk('div','',panel,{marginTop:'24px',height:'3px',width:'100%',
+    background:'rgba(245,243,239,0.10)',overflow:'hidden',opacity:'0'});
+  const renderFill=mk('div','',renderBar,{height:'100%',width:'0%',background:C.green});
+  const tick=mk('div','mono',panel,{marginTop:'16px',fontSize:'18px',
+    letterSpacing:'0.12em',color:LIGHT.faint,opacity:'0'});
+  tick.textContent='✓ 651 frames · 30 fps · 1080×1920';
+
   return (t)=>{
-    // slit opens, then pushes IN to become the panel
-    const open=seg(t,0.18,0.72);
+    // 8 beats on a 6.5s line: open, push, panel, rows (2 per beat), call,
+    // render bar, tick. Each boundary adds something readable; nothing holds.
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const open=phase(t,at(0),step(0)*0.7);
     const w=lerp(2,300,E.inOutCubic(open));
-    const push=seg(t,0.85,1.85);
+    const push=phase(t,at(1),step(1)*0.8);
     const w2=lerp(w,1000,E.inOutCubic(push));
 
     slit.style.width=w2+'px'; slit.style.marginLeft=(-w2/2)+'px';
     slit.style.background = open>0.92? 'transparent': C.green;
     slit.style.boxShadow = open>0.92? 'none' : `0 0 48px ${C.green}`;
 
-    panel.style.opacity=String(seg(t,1.05,1.55));
-    panel.style.transform=`translate(-50%,-50%) scale(${lerp(0.96,1,E.outCubic(seg(t,1.05,1.75)))})`;
+    const pIn=phase(t,at(2),step(2)*0.75);
+    panel.style.opacity=String(pIn);
+    panel.style.transform=`translate(-50%,-50%) scale(${lerp(0.96,1,E.outCubic(pIn))})`;
 
     // word recedes as the panel takes over — depth, not a cut
-    word.style.opacity=String(1-seg(t,0.55,1.35));
-    word.style.transform=`translate(-50%,-50%) scale(${lerp(1,1.22,seg(t,0.4,1.8))})`;
-
-    topLabel.style.opacity=String(seg(t,1.6,1.95)*0.9);
-    topLabel.style.transform=`translateX(-50%) translateY(${lerp(10,0,E.outCubic(seg(t,1.6,2.0)))}px)`;
+    const rec=phase(t,at(2),step(2)*1.2);
+    word.style.opacity=String(1-rec);
+    word.style.transform=`translate(-50%,-50%) scale(${lerp(1,1.22,rec)})`;
 
     rows.forEach(({r,a,b},i)=>{
-      const p=seg(t,1.55+i*0.14,2.05+i*0.14);
+      const p=phase(t,at(3+(i>>1))+(i%2)*0.20,0.30);
       r.style.opacity=String(p);
       r.style.transform=`translateX(${lerp(-18,0,E.outCubic(p))}px)`;
       a.style.color = p>0.99? '#F5F3EF' : '#B9B4AB';
       b.style.color = p>0.6? LIGHT.faint : 'transparent';
     });
 
-    const cp=seg(t,2.25,2.65);
+    const cp=phase(t,at(5),0.34);
     call.style.opacity=String(cp);
     call.style.transform=`translateX(${lerp(-14,0,E.outCubic(cp))}px)`;
-    const pu=Math.max(0,Math.sin((t-2.4)*8))*Math.exp(-Math.max(0,t-2.4)*2.0);
+    const pu=Math.max(0,Math.sin((t-at(5))*8))*Math.exp(-Math.max(0,t-at(5))*2.0);
     call.style.textShadow=`0 0 ${26*pu}px ${C.green}`;
+
+    const tlP=phase(t,at(5)+0.22,0.30);
+    topLabel.style.opacity=String(tlP*0.9);
+    topLabel.style.transform=`translateX(-50%) translateY(${lerp(10,0,E.outCubic(tlP))}px)`;
+
+    // closing beats: the render bar fills, then the summary tick lands
+    const rb=phase(t,at(6),Math.max(0.30,step(6)*1.05));
+    renderBar.style.opacity=String(clamp(rb*6));
+    renderFill.style.width=(rb*100).toFixed(1)+'%';
+    const tk=phase(t,at(nb-1),0.24);
+    tick.style.opacity=String(tk);
   };
 }
 
@@ -217,38 +241,46 @@ export function morph_frame(node,dur){
   tag.textContent='a code file becomes a video';
 
   return (t)=>{
-    const m=seg(t,0.10,0.78);
+    // beats: morph (b0-b1), code out (b1), thumb (b2), number (b2-b3),
+    // perforation holes (b3), eyebrow + tag on the closing beat.
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const m=phase(t,at(0),step(0)*1.7);
     const e=E.inOutCubic(m);
     const w=lerp(980,486,e), h=lerp(551,864,e);
     panel.style.width=w+'px'; panel.style.height=h+'px';
     panel.style.marginLeft=(-w/2)+'px'; panel.style.marginTop=(-h/2)+'px';
     panel.style.borderRadius=lerp(2,34,e)+'px';
 
-    codeTxt.style.opacity=String(1-seg(t,0.22,0.58));
-    codeTxt.style.transform=`translateY(${lerp(0,-16,seg(t,0.22,0.58))}px)`;
+    const co=phase(t,at(1),0.30);
+    codeTxt.style.opacity=String(1-co);
+    codeTxt.style.transform=`translateY(${lerp(0,-16,co)}px)`;
 
-    thumb.style.opacity=String(seg(t,0.34,0.74));
-    num.style.opacity=String(seg(t,0.72,1.05));
-    num.style.transform=`translateY(${lerp(26,0,E.outCubic(seg(t,0.72,1.12)))}px)`;
-    numLab.style.opacity=String(seg(t,0.92,1.22));
+    thumb.style.opacity=String(phase(t,at(2),0.34));
+    const nu=phase(t,at(2)+0.18,0.34);
+    num.style.opacity=String(nu);
+    num.style.transform=`translateY(${lerp(26,0,E.outCubic(nu))}px)`;
+    numLab.style.opacity=String(phase(t,at(3),0.26));
 
-    const ph=seg(t,0.72,0.98);
+    const ph=phase(t,at(3),step(3)*0.9);
     perf.style.height=(lerp(0,860,ph))+'px';
     perf.style.marginTop=(-lerp(0,860,ph)/2)+'px';
     perf.style.left=(lerp(-60,-2,ph))+'px';
     perf.style.opacity=String(ph);
     holes.forEach((hl,i)=>{
-      const p=seg(t,0.80+i*0.033,0.88+i*0.033);
+      const p=phase(t,at(3)+i*0.06,0.22);
       hl.style.opacity=String(p);
       hl.style.transform=`scale(${E.outBack(clamp(p))})`;
       hl.style.top=(28+i*92)+'px';
     });
 
-    thumb.style.transform=`scale(${lerp(1.06,1.0,seg(t,0.4,2.5))})`;
+    thumb.style.transform=`scale(${lerp(1.06,1.0,phase(t,at(2),1.6))})`;
 
-    eye.style.opacity=String(seg(t,1.20,1.62)*0.95);
-    tag.style.opacity=String(seg(t,1.62,2.00));
-    tag.style.transform=`translateX(-50%) translateY(${lerp(12,0,E.outCubic(seg(t,1.62,2.05)))}px)`;
+    eye.style.opacity=String(phase(t,at(nb-1),0.34)*0.95);
+    const tg=phase(t,at(nb-1)+0.18,0.30);
+    tag.style.opacity=String(tg);
+    tag.style.transform=`translateX(-50%) translateY(${lerp(12,0,E.outCubic(tg))}px)`;
   };
 }
 
@@ -291,17 +323,20 @@ export function forcefield(node,dur){
   foot.textContent='one repo · zero glue code';
 
   return (t)=>{
-    const sweep=seg(t,-0.55,0.74);
-    const lock=seg(t,0.74,1.02);
+    // beats: chips sweep in (b0), lock (b1), hub (b2), footer + compression (last).
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+    const sweep=phase(t,at(0),step(0)*0.9);
+    const comp=spring(t,at(nb-1)+0.25,0.05,0.45);
 
     chips.forEach(({c},i)=>{
       const ang=-Math.PI/2 + i*(Math.PI*2/N);
-      const R=286;
+      const R=286*(1-comp);
       const tx=W/2+Math.cos(ang)*R, ty=H*0.46+Math.sin(ang)*R;
       const sx=W/2+Math.cos(ang+2.3)*R*2.5, sy=H*0.46+Math.sin(ang+2.3)*R*2.5;
       const lag=Math.max(0,sweep-i*0.028);
       const p=E.outCubic(clamp(lag));
-      const lockP=E.outBack(clamp(seg(t,0.74+i*0.02,0.98+i*0.02)));
+      const lockP=E.outBack(clamp(phase(t,at(1)+i*0.02,0.24)));
       const mix=Math.min(1,p*0.72+lockP*0.28);
       const x=lerp(sx,tx,mix), y=lerp(sy,ty,mix);
       c.style.transform=`translate(${x-W/2}px,${y-H*0.46}px) `+
@@ -310,20 +345,13 @@ export function forcefield(node,dur){
     });
 
     // the hub arrives after the ring is complete — big type, late
-    const hIn=seg(t,0.86,1.34);
+    const hIn=phase(t,at(2),0.36);
     hub.style.opacity=String(hIn);
     hub.style.transform=`translate(-50%,-50%) scale(${lerp(0.90,1,E.outBack(clamp(hIn)))})`;
-    hubCap.style.opacity=String(seg(t,1.12,1.50)*0.95);
+    hubCap.style.opacity=String(phase(t,at(2)+0.22,0.30)*0.95);
 
-    foot.style.opacity=String(seg(t,1.40,1.82)*0.9);
-    foot.style.letterSpacing=lerp(0.52,0.38,seg(t,1.40,1.92))+'em';
-
-    // radial compression right after lock
-    const comp=spring(t,1.55,0.05,0.45);
-    if(t>1.55) chips.forEach(({c},i)=>{
-      const ang=-Math.PI/2 + i*(Math.PI*2/N);
-      const R=286*(1-comp);
-      c.style.transform=`translate(${Math.cos(ang)*R}px,${Math.sin(ang)*R}px)`;
-    });
+    const fIn=phase(t,at(nb-1),0.34);
+    foot.style.opacity=String(fIn*0.9);
+    foot.style.letterSpacing=lerp(0.52,0.38,fIn)+'em';
   };
 }

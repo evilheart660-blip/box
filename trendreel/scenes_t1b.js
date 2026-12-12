@@ -1,6 +1,7 @@
 // scenes_t1b.js — Trend 1, scenes 5-6.
 // S5 presents a real proof screenshot as microscopic-to-macro; S6 is a shear lattice.
 import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {beatPlan,slots,phase,lastBeat} from './beats.js';
 import {T,Wt,INK,LINE,LIGHT} from './type.js';
 
 // ---------- S5 scale_in — real screenshot, microscopic -> macro ----------
@@ -52,28 +53,33 @@ export function scale_in(node,dur){
   hudR.textContent='OFL-1.1';
 
   return (t)=>{
-    const dolly=E.inOutCubic(seg(t,0.02,2.05));
+    // beats: continuous dolly (b0-b3), eye (b2), huds (b2-b3), big (b3),
+    // big2 + caption (closing beat). The dolly never stops, so no beat is still.
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const dolly=E.inOutCubic(clamp((t)/Math.max(0.5,at(Math.max(1,nb-2)))));
     shot.style.transform=`translate(-50%,-50%) scale(${lerp(26,1.0,dolly)})`;
     shot.style.opacity=String(lerp(1,0.92,dolly));
     veil.style.opacity=String(lerp(0.45,1,dolly)*0.9);
 
-    const eIn=seg(t,1.90,2.28);
+    const eIn=phase(t,at(2),0.34);
     eye.style.opacity=String(eIn);
     eye.style.transform=`translateY(${lerp(12,0,E.outCubic(eIn))}px)`;
 
-    hudL.style.opacity=String(seg(t,2.05,2.4)*0.8);
-    hudR.style.opacity=String(seg(t,2.15,2.5)*0.8);
+    hudL.style.opacity=String(phase(t,at(2)+0.18,0.30)*0.8);
+    hudR.style.opacity=String(phase(t,at(3),0.30)*0.8);
 
     // display word lands hard, then the light line follows — weight contrast in motion
-    const b1=seg(t,2.32,2.72);
+    const b1=phase(t,at(3),0.36);
     big.style.opacity=String(b1);
     big.style.transform=`translateY(${lerp(40,0,E.outBack(clamp(b1)))}px)`;
 
-    const b2=seg(t,2.60,3.05);
+    const b2=phase(t,at(nb-1),0.34);
     big2.style.opacity=String(b2);
     big2.style.transform=`translateY(${lerp(34,0,E.outCubic(b2))}px)`;
 
-    cap.style.opacity=String(seg(t,2.95,3.35)*0.92);
+    cap.style.opacity=String(phase(t,at(nb-1)+0.22,0.30)*0.92);
 
     // keep pushing so the frame never freezes
     shot.style.filter='saturate(0.92)';
@@ -120,8 +126,13 @@ export function lattice(node,dur){
   cap.textContent='one render · six skills';
 
   return (t)=>{
-    const shear=E.outExpo(seg(t,0.04,0.52));
-    const back=E.outBack(clamp(seg(t,0.60,1.00)));
+    // beats: shear out (b0), shear peak (b1), reassemble (b2), rule (b3),
+    // caption (b4), closing parallax drift (last). Every boundary moves.
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const shear=E.outExpo(phase(t,at(0),step(0)*1.15));
+    const back=E.outBack(clamp(phase(t,at(2),step(2)*0.85)));
 
     strips.forEach(({s,tx,off},i)=>{
       const dir=i%2===0?1:-1;
@@ -131,16 +142,15 @@ export function lattice(node,dur){
       s.style.opacity=String(1-Math.abs(x)/W*0.5);
     });
 
-    rule.style.width=(lerp(0,W,E.outExpo(seg(t,0.52,0.92)))+'px');
-    rule.style.opacity=String(seg(t,0.52,0.66)*(1-seg(t,1.1,1.5)));
-    cap.style.opacity=String(seg(t,1.25,1.65)*0.85);
+    const rw=phase(t,at(3),step(3)*0.9);
+    rule.style.width=(lerp(0,W,E.outExpo(rw))+'px');
+    rule.style.opacity=String(rw*(1-phase(t,at(4),0.4)));
+    cap.style.opacity=String(phase(t,at(4),0.34)*0.85);
 
-    // after reassembly a slow vertical drift keeps it alive
-    if(t>1.0){
-      const d=seg(t,1.0,2.6);
-      strips.forEach(({s},i)=>{
-        s.style.transform+=` translateY(${lerp(0,(i%2?1:-1)*10,d)}px)`;
-      });
-    }
+    // closing beat: alternating vertical drift, one band at a time
+    const d=phase(t,at(nb-1),step(nb-1)*1.2);
+    strips.forEach(({s},i)=>{
+      s.style.transform+=` translateY(${lerp(0,(i%2?1:-1)*10,d)}px)`;
+    });
   };
 }

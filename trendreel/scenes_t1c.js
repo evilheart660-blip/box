@@ -2,6 +2,7 @@
 // drawon = terminal draws itself · parallax = real screenshot depth stack
 // carve = letters become windows onto the repo · cta = kinetic collapse
 import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {beatPlan,slots,phase,lastBeat} from './beats.js';
 import {T,Wt,INK,LINE,LIGHT} from './type.js';
 
 // ---------- S7 drawon — a terminal draws itself, then fills a real progress bar ----------
@@ -63,31 +64,36 @@ export function drawon(node,dur){
   const CMD='$ npx skills add animation-skills';
 
   return (t)=>{
-    const draw=E.outCubic(seg(t,-0.30,0.36));
+    // beats: window draws (b0), dots + typing (b1), log lines (b2), progress (last).
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const draw=E.outCubic(phase(t,at(0),step(0)*0.9));
     win.style.clipPath=`inset(0 0 ${(1-draw)*100}% 0)`;
     dots.forEach((d,i)=>{
-      d.style.transform=`scale(${E.outBack(clamp(seg(t,0.18+i*0.05,0.36+i*0.05)))})`;
+      d.style.transform=`scale(${E.outBack(clamp(phase(t,at(1)+i*0.06,0.24)))})`;
     });
 
-    eye.style.opacity=String(seg(t,0.00,0.30)*0.9);
-    hd.style.opacity=String(seg(t,0.02,0.38));
-    hd.style.transform=`translateY(${lerp(22,0,E.outCubic(seg(t,0.02,0.44)))}px)`;
+    eye.style.opacity=String(phase(t,at(0),0.30)*0.9);
+    hd.style.opacity=String(phase(t,at(0)+0.08,0.34));
+    hd.style.transform=`translateY(${lerp(22,0,E.outCubic(phase(t,at(0)+0.08,0.40)))}px)`;
 
-    const typedN=Math.floor(seg(t,0.10,1.20)*CMD.length);
+    // typing spans b1 -> b2 so the line is being written the whole time
+    const typeStart=at(1)+0.10, typeEnd=at(2)+step(2)*0.75;
+    const typedN=Math.floor(clamp((t-typeStart)/Math.max(0.2,typeEnd-typeStart))*CMD.length);
     cmdLine.textContent=CMD.slice(0,typedN);
     cursor.style.opacity=String(Math.floor(t*3)%2?0.15:1);
-    cursor.style.display = t<1.20? 'inline-block':'none';
+    cursor.style.display = t<typeEnd? 'inline-block':'none';
 
-    const ev=[[1.26,'→ resolved 6 skills'],[1.62,'→ shared/ffmpeg backend'],[1.96,'→ 651 frames @ 30fps']];
-    out.textContent=ev.filter(e=>t>e[0]).map(e=>e[1]).join('\n');
+    const ev=['→ resolved 6 skills','→ shared/ffmpeg backend','→ 651 frames @ 30fps'];
+    out.textContent=ev.filter((e,i)=>t>at(2)+i*0.22).join('\n');
 
-    const pp=E.outCubic(seg(t,1.95,2.85));
+    const pp=E.outCubic(phase(t,at(nb-1),step(nb-1)*0.92));
     pfill.style.width=(pp*100)+'%';
-    const numTxt=String(Math.round(pp*651));
-    pnum.textContent=numTxt;
-    pnum.style.opacity=String(seg(t,1.95,2.15));
+    pnum.textContent=String(Math.round(pp*651));
+    pnum.style.opacity=String(phase(t,at(nb-1),0.20));
     pnum.style.color= pp>0.5? C.ink : '#6A6A6A';
-    pcap.style.opacity=String(seg(t,2.10,2.36)*0.9);
+    pcap.style.opacity=String(phase(t,at(nb-1)+0.18,0.24)*0.9);
   };
 }
 
@@ -130,25 +136,30 @@ export function parallax(node,dur){
   bcap.textContent='651 frames · every one a real render';
 
   return (t)=>{
-    const pan=E.outExpo(seg(t,0.04,1.5));
+    // beats: pan (b0-b4), near plate retracts (b2), h1 (b3), h2 (b4),
+    // caption (last). The pan is continuous underneath, so no beat is still.
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    const pan=E.outExpo(clamp(t/Math.max(0.6,at(4))));
     far.style.transform=`translate(calc(-50% + ${lerp(52,-52,pan)*0.22}px),calc(-50% + 6px)) scale(${lerp(0.98,0.94,pan)})`;
     midl.style.transform=`translate(calc(-50% + ${lerp(30,-30,pan)*0.55}px),-50%) scale(${lerp(1.08,1.00,E.outCubic(pan))})`;
 
     // the foreground plate retracts — a reveal, not a fade
-    const ret=seg(t,1.05,1.95);
+    const ret=phase(t,at(2),step(2)*1.1);
     near.style.transform=`translateY(${lerp(0,-190,E.outCubic(ret))}px)`;
     nearEye.style.transform=`translateY(${lerp(0,-24,E.outCubic(ret))}px)`;
-    nearEye.style.opacity=String(1-seg(t,1.35,1.80));
+    nearEye.style.opacity=String(1-phase(t,at(2)+0.20,0.40));
 
-    const h1p=seg(t,1.72,2.12);
+    const h1p=phase(t,at(3),0.34);
     h1.style.opacity=String(h1p);
     h1.style.transform=`translateY(${lerp(42,0,E.outBack(clamp(h1p)))}px)`;
-    const h2p=seg(t,1.98,2.40);
+    const h2p=phase(t,at(4),0.34);
     h2.style.opacity=String(h2p);
     h2.style.transform=`translateY(${lerp(38,0,E.outCubic(h2p))}px)`;
-    bcap.style.opacity=String(seg(t,2.32,2.72)*0.9);
+    bcap.style.opacity=String(phase(t,at(nb-1),0.30)*0.9);
 
-    midl.style.scale=String(lerp(1.05,1.0,seg(t,0,2.8)));
+    midl.style.scale=String(lerp(1.05,1.0,clamp(t/Math.max(0.6,at(nb-1)))));
   };
 }
 
@@ -189,23 +200,28 @@ export function carve(node,dur){
     height:'4px',background:C.green,width:'0px'});
 
   return (t)=>{
-    // windows wipe open glyph by glyph
-    const p=E.outCubic(seg(t,-0.28,1.15));
+    // beats: windows wipe open (b0-b1), eye (b1), lineA (b2), lineB + rule (last).
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
+    // windows wipe open glyph by glyph, across the first two beats
+    const p=E.outCubic(phase(t,at(0),step(0)+step(1)*0.8));
     wrap.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`;
-    bg.style.transform=`translate(-50%,-50%) scale(${lerp(1.12,1.0,seg(t,0,2.2))})`;
-    bg.style.filter=`contrast(${lerp(1.15,1.0,seg(t,0,1.6))}) saturate(0.9)`;
+    const drift=clamp(t/Math.max(0.4,at(nb-1)));
+    bg.style.transform=`translate(-50%,-50%) scale(${lerp(1.12,1.0,drift)})`;
+    bg.style.filter=`contrast(${lerp(1.15,1.0,drift)}) saturate(0.9)`;
 
-    eye.style.opacity=String(seg(t,0.62,1.02));
-    eye.style.letterSpacing=lerp(0.52,0.40,seg(t,0.62,1.16))+'em';
+    eye.style.opacity=String(phase(t,at(1),0.34));
+    eye.style.letterSpacing=lerp(0.52,0.40,phase(t,at(1),0.44))+'em';
 
-    const a=seg(t,1.14,1.54);
+    const a=phase(t,at(2),0.34);
     lineA.style.opacity=String(a);
     lineA.style.transform=`translateY(${lerp(26,0,E.outCubic(a))}px)`;
-    const b=seg(t,1.40,1.80);
+    const b=phase(t,at(nb-1),0.34);
     lineB.style.opacity=String(b);
     lineB.style.transform=`translateY(${lerp(24,0,E.outCubic(b))}px)`;
 
-    const u=E.outExpo(seg(t,1.62,2.16));
+    const u=E.outExpo(phase(t,at(nb-1)+0.18,0.46));
     under.style.width=(lerp(0,520,u))+'px';
     under.style.marginLeft=(-lerp(0,520,u)/2)+'px';
   };
@@ -258,28 +274,34 @@ export function cta(node,dur){
     top:'calc(63% + 232px)',height:'5px',background:C.green,width:'0px'});
 
   return (t)=>{
+    // beats: names sucked in (b0-b1), big hit (b1), command typed (b2),
+    // save line (b3), CTA word + rule (last).
+    const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
+    const step=k=>at(k+1)-at(k);
+
     // each name is pulled into the headline point and collapses
     items.forEach(({d,i})=>{
-      const suck=seg(t,0.10+i*0.050,0.50+i*0.050);
-      const e=E.inCubic(suck);
+      const suck=phase(t,at(0)+i*0.05,step(0)*0.9);
+      const e=E.inCubic(clamp(suck));
       d.style.transform=`translate(${lerp(0, W*0.5-96, e)}px,`+
         `${lerp(0, H*0.47-(330+i*132), e)}px) `+
         `scale(${lerp(1,0.16,e)}) rotate(${lerp(0,-8,e)}deg)`;
       d.style.opacity=String((1-e)*0.75);
     });
 
-    const hit=seg(t,0.52,0.86);
+    const hit=phase(t,at(1),0.34);
     big.style.opacity=String(hit);
     big.style.transform=`translate(-50%,-50%) scale(${lerp(0.90,1,E.outBack(clamp(hit)))})`;
 
-    sub.textContent=typed('npx skills add animation-skills',t,1.00,44);
-    sub.style.opacity=String(seg(t,0.96,1.18)*0.95);
+    sub.textContent=typed('npx skills add animation-skills',t,at(2),44);
+    sub.style.opacity=String(phase(t,at(2),0.22)*0.95);
 
-    e1.style.opacity=String(seg(t,1.52,1.80)*0.9);
-    word.style.opacity=String(seg(t,1.62,1.96));
-    word.style.transform=`translateX(-50%) translateY(${lerp(20,0,E.outCubic(seg(t,1.62,2.05)))}px)`;
+    e1.style.opacity=String(phase(t,at(3),0.28)*0.9);
+    const wp=phase(t,at(nb-1),0.34);
+    word.style.opacity=String(wp);
+    word.style.transform=`translateX(-50%) translateY(${lerp(20,0,E.outCubic(wp))}px)`;
 
-    const u=E.outExpo(seg(t,1.78,2.32));
+    const u=E.outExpo(phase(t,at(nb-1)+0.18,0.54));
     rule.style.width=(lerp(0,460,u))+'px';
     rule.style.marginLeft=(-lerp(0,460,u)/2)+'px';
   };

@@ -96,17 +96,14 @@ window.seek = (t) => {
   const lt = clamp(t - cur.start, 0, cur.dur);
   try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
   // ---- LIVE CAMERA -------------------------------------------------------
-  // Scene keys are authored for ~2.6s, but scene length comes from the real VO
-  // line (up to 6.6s). Without this, the last 4s of a long scene is a frozen
-  // still -> 77-84% dead frames. We never stretch the authored entry; instead the
-  // whole scene sits under a continuous camera that never stops: a monotonic push
-  // + lateral pan + one breath, all pure functions of t so frames are stable.
+  // Scenes are now staged in beats (see beats.js): every 0.52-0.85s a new
+  // readable action lands, so the camera is depth, not motion. Monotonic push
+  // only; no sine "breath" (sub-pixel drift is a hold, not motion).
   const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
   const fr = Math.floor(t * 30);              // frame index, integer-stable
-  const breath = 1.6 * Math.sin(t * 2.1);     // sub-pixel class, keeps edges alive
-  const zoom   = 1.06 + 0.05 * u;             // always >1 so the pan can never expose an edge
-  const panX   = lerp(20, -20, u) + breath;   // 40px travel + breath
-  const panY   = lerp(-10, 10, u) + 0.6 * Math.sin(t * 1.7);
+  const zoom   = 1.04 + 0.05 * u;             // always >1 so the pan can never expose an edge
+  const panX   = lerp(14, -14, u);
+  const panY   = lerp(-8, 8, u);
   cur.node.style.transformOrigin = '50% 46%';
   cur.node.style.transform =
     `translate3d(${panX.toFixed(2)}px,${panY.toFixed(2)}px,0) scale(${zoom.toFixed(5)})`;
