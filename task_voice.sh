@@ -6,7 +6,7 @@
 set -uo pipefail
 echo "== env =="; df -h / | tail -1; python3 -V; ffmpeg -version | head -1
 
-python3 -m venv /tmp/cb 2>/dev/null || true
+PY=$(command -v python3.12 || command -v python3); echo "PY=$PY"; $PY -m venv /tmp/cb 2>/dev/null || python3 -m venv /tmp/cb
 . /tmp/cb/bin/activate
 pip install -q --upgrade pip
 echo "== installing chatterbox-tts (pulls torch) =="

@@ -281,7 +281,7 @@ export function cta(node,dur){
 
     // each name is pulled into the headline point and collapses
     items.forEach(({d,i})=>{
-      const suck=phase(t,at(0)+i*0.05,step(0)*0.9);
+      const suck=phase(t,at(0)+i*0.12,step(0)*2.2);
       const e=E.inCubic(clamp(suck));
       d.style.transform=`translate(${lerp(0, W*0.5-96, e)}px,`+
         `${lerp(0, H*0.47-(330+i*132), e)}px) `+
@@ -291,17 +291,23 @@ export function cta(node,dur){
 
     const hit=phase(t,at(1),0.34);
     big.style.opacity=String(hit);
-    big.style.transform=`translate(-50%,-50%) scale(${lerp(0.90,1,E.outBack(clamp(hit)))})`;
+    const settle=E.outCubic(clamp(t/Math.max(0.6,dur)));
+    big.style.transform=`translate(-50%,-50%) scale(${lerp(0.90,1.02,settle)})`;
+    b1.style.letterSpacing=lerp(-0.020,-0.050,settle)+'em';
+    b2.style.letterSpacing=lerp(-0.010,-0.026,settle)+'em';
 
-    sub.textContent=typed('npx skills add animation-skills',t,at(2),44);
+    sub.textContent=typed('npx skills add animation-skills',t,at(2),18);
     sub.style.opacity=String(phase(t,at(2),0.22)*0.95);
 
-    e1.style.opacity=String(phase(t,at(3),0.28)*0.9);
+    const e1p=phase(t,at(3),0.28);
+    e1.style.opacity=String(e1p*0.9);
+    e1.style.transform=`translateY(${lerp(14,0,E.outCubic(e1p))}px)`;
     const wp=phase(t,at(nb-1),0.34);
     word.style.opacity=String(wp);
     word.style.transform=`translateX(-50%) translateY(${lerp(20,0,E.outCubic(wp))}px)`;
 
-    const u=E.outExpo(phase(t,at(nb-1)+0.18,0.54));
+    const ruleStart=at(nb-1)+0.10;
+    const u=E.outExpo(phase(t,ruleStart,Math.max(0.25,dur-ruleStart)));
     rule.style.width=(lerp(0,460,u))+'px';
     rule.style.marginLeft=(-lerp(0,460,u)/2)+'px';
   };

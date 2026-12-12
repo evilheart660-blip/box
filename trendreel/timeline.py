@@ -13,7 +13,7 @@ VID = os.path.join(HERE, "videos")
 TRENDS = {
     "t1": {
         "slug": "T1", "name": "AI Workflow", "repo": "Hmzbo/animation-skills",
-        "pad": 0.35, "tail": 0.9,
+        "pad": 0.35, "tail": 0.0,
         "scenes": ["typefall", "crack", "morph_frame", "forcefield",
                    "scale_in", "lattice", "drawon", "parallax", "carve", "cta"],
     },
