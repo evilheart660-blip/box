@@ -17,7 +17,9 @@ for i in $(seq 1 40); do curl -sf "http://127.0.0.1:$PORT/t1.html" -o /dev/null 
 export BASE_URL="http://127.0.0.1:$PORT"
 node shoot.mjs >/dev/null 2>&1 || true
 mkdir -p qa
-for T in t1 t2 t3; do
+WHICH="${*:-t1 t2 t3}"
+echo "TRENDS=$WHICH"
+for T in $WHICH; do
   echo "======== $T ========"
   node render_trend.mjs "$T" full 30 "qa/f_$T" 2>&1 | grep -E "FONT_GATE|FRAMES_DONE|SCENE_ERR_COUNT|FATAL" | tail -4
   ffmpeg -y -loglevel error -framerate 30 -i "qa/f_$T/f_%05d.png" \
@@ -44,7 +46,7 @@ PY
   rm -rf "qa/f_$T"
 done
 echo "== sheets =="
-for T in t1 t2 t3; do ffmpeg -y -loglevel error -i "qa/$T.mp4" -vf "select='not(mod(n,30))',scale=216:384,tile=6x3" -frames:v 1 "qa/${T}_qa.jpg"; done
+for T in $WHICH; do ffmpeg -y -loglevel error -i "qa/$T.mp4" -vf "select='not(mod(n,30))',scale=216:384,tile=6x3" -frames:v 1 "qa/${T}_qa.jpg"; done
 ls -lh qa/
 kill $SRV 2>/dev/null || true
 echo QA_DONE
