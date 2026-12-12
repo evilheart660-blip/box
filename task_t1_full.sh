@@ -123,6 +123,7 @@ FR="frames_$T"; echo "== carousel slides =="
 node shoot_carousel.mjs out/carousel 2>&1 | tail -4
 [ -f carousel_caption.txt ] && cp carousel_caption.txt out/carousel/ 2>/dev/null
 echo "CAROUSEL_PNGS=$(ls out/carousel/*.png 2>/dev/null | wc -l)"
+cp videos/T1_L*.wav out/ 2>/dev/null || true
 
 rm -rf "$FR"
 node render_trend.mjs "$T" full 30 "$FR" 2>&1 \

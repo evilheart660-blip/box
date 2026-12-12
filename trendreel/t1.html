@@ -37,6 +37,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
 
 <script type="module">
 import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {slots} from './beats.js';
 import * as S1 from './scenes_t1.js';
 import * as S2 from './scenes_t1b.js';
 import * as S3 from './scenes_t1c.js';
@@ -96,14 +97,21 @@ window.seek = (t) => {
   const lt = clamp(t - cur.start, 0, cur.dur);
   try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
   // ---- LIVE CAMERA -------------------------------------------------------
-  // Scenes are now staged in beats (see beats.js): every 0.52-0.85s a new
-  // readable action lands, so the camera is depth, not motion. Monotonic push
-  // only; no sine "breath" (sub-pixel drift is a hold, not motion).
+  // Beat camera: inside EVERY beat the whole frame glides (real pan + micro
+  // scale pulse); at each beat boundary the direction cuts. The frame can
+  // never sit still for a whole beat, let alone several.
   const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
-  const fr = Math.floor(t * 30);              // frame index, integer-stable
-  const zoom   = 1.04 + 0.05 * u;             // always >1 so the pan can never expose an edge
-  const panX   = lerp(14, -14, u);
-  const panY   = lerp(-8, 8, u);
+  const fr = Math.floor(t * 30);
+  const S  = slots(cur.dur), nb = S.length;
+  let bk = 0; for (let k = 0; k < nb; k++) if (lt >= S[k]) bk = k;
+  const bp = clamp((lt - S[bk]) / Math.max(0.12, (S[Math.min(bk+1,nb-1)] - S[bk])), 0, 1);
+  const dir = bk % 2 ? -1 : 1;
+  const bx  = dir * lerp(-26, 26, E.inOutCubic(bp));
+  const by  = ((bk % 3) - 1) * lerp(-10, 10, bp);
+  const bz  = 1 + 0.014 * Math.sin(Math.PI * bp);
+  const zoom   = (1.04 + 0.04 * u) * bz;
+  const panX   = lerp(10, -10, u) + bx;
+  const panY   = lerp(-6, 6, u) + by;
   cur.node.style.transformOrigin = '50% 46%';
   cur.node.style.transform =
     `translate3d(${panX.toFixed(2)}px,${panY.toFixed(2)}px,0) scale(${zoom.toFixed(5)})`;

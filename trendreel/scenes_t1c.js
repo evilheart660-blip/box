@@ -199,6 +199,11 @@ export function carve(node,dur){
   const under=mk('div','',node,{position:'absolute',left:'50%',top:'1738px',
     height:'4px',background:C.green,width:'0px'});
 
+  // a green scan line that crosses the whole scene once — motion that never stops
+  const sweep=mk('div','',node,{position:'absolute',left:'0',top:'0',width:'5px',
+    height:'100%',background:`linear-gradient(180deg,transparent 8%,${C.green} 50%,transparent 92%)`,
+    opacity:'0.55',mixBlendMode:'screen',willChange:'transform'});
+
   return (t)=>{
     // beats: windows wipe open (b0-b1), eye (b1), lineA (b2), lineB + rule (last).
     const S=slots(dur), nb=S.length; const at=k=>S[Math.min(k,nb-1)];
@@ -207,9 +212,18 @@ export function carve(node,dur){
     // windows wipe open glyph by glyph, across the first two beats
     const p=E.outCubic(phase(t,at(0),step(0)+step(1)*0.8));
     wrap.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`;
-    const drift=clamp(t/Math.max(0.4,at(nb-1)));
-    bg.style.transform=`translate(-50%,-50%) scale(${lerp(1.12,1.0,drift)})`;
+
+    // camera: sawtooth pan inside every beat (direction alternates per beat and
+    // cuts at the boundary). The frame never sits still for a whole beat.
+    let bk=0; for(let k=0;k<nb;k++) if(t>=at(k)) bk=k;
+    const bp=clamp((t-at(bk))/Math.max(0.12,step(bk)));
+    const dir=bk%2? -1: 1;
+    const panX=dir*lerp(-64,64,E.inOutCubic(bp));
+    const panY=(bk%3-1)*lerp(-14,14,bp);
+    const drift=clamp(t/Math.max(0.4,dur));
+    bg.style.transform=`translate(calc(-50% + ${panX}px),calc(-50% + ${panY}px)) scale(${lerp(1.16,1.03,drift)})`;
     bg.style.filter=`contrast(${lerp(1.15,1.0,drift)}) saturate(0.9)`;
+    sweep.style.transform=`translateX(${lerp(-30,W+30,clamp(t/Math.max(0.4,dur)))}px)`;
 
     eye.style.opacity=String(phase(t,at(1),0.34));
     eye.style.letterSpacing=lerp(0.52,0.40,phase(t,at(1),0.44))+'em';
