@@ -17,13 +17,15 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
   background-size:3px 3px;z-index:999;}
 .vig{position:absolute;inset:0;pointer-events:none;z-index:998;
   background:radial-gradient(ellipse at 50% 44%,transparent 56%,rgba(17,17,17,.10) 100%);}
-.hud{position:absolute;left:0;right:0;bottom:74px;z-index:997;display:flex;
+.hud{transition:none;position:absolute;left:0;right:0;bottom:78px;z-index:997;display:flex;
   justify-content:space-between;align-items:flex-end;padding:0 70px;
   font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.20em;
   color:#111;opacity:.30;text-transform:uppercase;}
 .hud .brand{font-weight:700;letter-spacing:.34em;}
-.prog{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:997;background:rgba(17,17,17,.08);}
-.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:#22C55E;display:block;}
+.prog{position:absolute;left:70px;right:70px;bottom:42px;height:3px;z-index:997;
+  border-radius:2px;background:rgba(17,17,17,.10);overflow:hidden;}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:#22C55E;display:block;
+  border-radius:2px;}
 </style>
 <link rel="stylesheet" href="fonts/fs.css">
 </head>
@@ -61,6 +63,8 @@ const TL = (await res.json()).t1;
 const stage = document.getElementById('stage');
 const hudN = document.getElementById('hudN');
 const progFill = document.getElementById('progFill');
+const hudEl = document.querySelector('.hud');
+const progEl = document.querySelector('.prog');
 const grainEl = document.getElementById('grainEl');
 const sheenEl = document.getElementById('sheenEl');
 
@@ -115,6 +119,13 @@ window.seek = (t) => {
   // Unlike a slow sweep this cannot land under the perception threshold, and unlike
   // a multiply grain it survives on #111 backgrounds.
   if (sheenEl) sheenEl.style.backgroundPosition = `${fr % 3}px ${(fr * 2 + 1) % 3}px`;
+  // HUD legibility: #111 ink on a #111 scene is invisible, so sample the scene's own
+  // background and flip the HUD + progress track to paper ink when the scene is dark.
+  const bg = cur.node.style.background || '';
+  const dark = /#(0|1|2)[0-9a-fA-F]{0,5}\b|rgb\(\s*1[0-9]\s*,/.test(bg) || /#0[0-9a-fA-F]{5}/.test(bg);
+  const inkCol = dark ? 'rgba(245,243,239,0.42)' : 'rgba(17,17,17,0.30)';
+  if (hudEl) { hudEl.style.color = inkCol; hudEl.style.opacity = '1'; }
+  if (progEl) progEl.style.background = dark ? 'rgba(245,243,239,0.16)' : 'rgba(17,17,17,0.10)';
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
 };
