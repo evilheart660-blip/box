@@ -26,7 +26,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
 </head>
 <body>
 <div id="stage"></div>
-<div class="grain"></div><div class="vig"></div>
+<div class="grain" id="grainEl"></div><div class="vig"></div>
 <div class="hud"><span class="brand">@deeperwithharsh</span><span id="hudN">01 / --</span></div>
 <div class="prog"><i id="progFill"></i></div>
 
@@ -58,6 +58,7 @@ const TL = (await res.json()).t3;
 const stage = document.getElementById('stage');
 const hudN = document.getElementById('hudN');
 const progFill = document.getElementById('progFill');
+const grainEl = document.getElementById('grainEl');
 
 const scenes = [];
 for (const s of TL.scenes) {
@@ -86,6 +87,24 @@ window.seek = (t) => {
   }
   const lt = clamp(t - cur.start, 0, cur.dur);
   try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
+  // ---- LIVE CAMERA -------------------------------------------------------
+  // Scene keys are authored for ~2.6s, but scene length comes from the real VO
+  // line (up to 6.6s). Without this, the last 4s of a long scene is a frozen
+  // still -> 77-84% dead frames. We never stretch the authored entry; instead the
+  // whole scene sits under a continuous camera that never stops: a monotonic push
+  // + lateral pan + one breath, all pure functions of t so frames are stable.
+  const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
+  const fr = Math.floor(t * 30);              // frame index, integer-stable
+  const breath = 1.6 * Math.sin(t * 2.1);     // sub-pixel class, keeps edges alive
+  const zoom   = 1.06 + 0.05 * u;             // always >1 so the pan can never expose an edge
+  const panX   = lerp(20, -20, u) + breath;   // 40px travel + breath
+  const panY   = lerp(-10, 10, u) + 0.6 * Math.sin(t * 1.7);
+  cur.node.style.transformOrigin = '50% 46%';
+  cur.node.style.transform =
+    `translate3d(${panX.toFixed(2)}px,${panY.toFixed(2)}px,0) scale(${zoom.toFixed(5)})`;
+  // grain steps EVERY frame (1px on a 3px grid). At 1080x1920 that is a real
+  // per-pixel delta, not the sub-pixel drift that reads as a hold.
+  if (grainEl) grainEl.style.backgroundPosition = `${(fr % 3)}px ${((fr * 2) % 3)}px`;
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
 };
