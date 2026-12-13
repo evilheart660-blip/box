@@ -309,9 +309,9 @@ export function terminal_real(node,dur){
   const txt=mk('div','',body,{position:'absolute',left:0,top:0,
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',lineHeight:'1.62',
     color:'#EDE8DC',whiteSpace:'pre'});
-  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'5px',
+  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'8px',
     bottom:'0px',background:'rgba(243,231,214,0.10)'});
-  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'5px',
+  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'8px',
     height:'0px',background:P.coral});
   const L1="$ npx skills add Hmzbo/animation-skills -l";
   const L2="\n◇  Source: https://github.com/Hmzbo/animation-skills.git\n◇  Repository cloned\n◇  Found 6 skills\n◇  Available Skills\n\n   manim\n   motion-canvas\n   threejs\n   wgpu-shaders\n   remotion\n   gsap-motion";
@@ -325,9 +325,9 @@ export function terminal_real(node,dur){
   capTxt.textContent='ek hi repo… chhe skills… sab code se.';
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p0=tiltIn(win,t,0,0.65,-5,14,0.9);
-    // the terminal itself keeps pushing in for the whole scene
-    win.style.transform+=` scale(${lerp(1,1.09,clamp(t/Math.max(dur,1e-3))).toFixed(3)})`;
+    const p0=tiltIn(win,t,0,1.2,-5,14,0.8);
+    // front-loaded push: the window moves most in the first second
+    win.style.transform+=` scale(${lerp(1,1.12,E.outCubic(clamp(t/Math.max(dur,1e-3)))).toFixed(3)})`;
     const p1=typed(L1,t*2.6,at(0),48);
     const p2=t>at(1)?typed(L2,(t-at(1))*2.4,0,60):'';
     txt.textContent=p1+p2;
