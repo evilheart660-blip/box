@@ -166,10 +166,11 @@ export function crack(node,dur){
     panel.style.opacity=String(pIn);
     panel.style.transform=`translate(-50%,-50%) scale(${lerp(0.96,1,E.outCubic(pIn))})`;
 
-    // word recedes as the panel takes over — depth, not a cut
+    // word recedes as the panel takes over, then keeps a slow scale drift
     const rec=phase(t,at(2),step(2)*1.2);
-    word.style.opacity=String(1-rec);
-    word.style.transform=`translate(-50%,-50%) scale(${lerp(1,1.22,rec)})`;
+    const wu=clamp(t/Math.max(0.4,dur));
+    word.style.opacity=String(1-rec*0.92);
+    word.style.transform=`translate(-50%,-50%) scale(${(lerp(1,1.22,rec)*(1+0.05*wu)).toFixed(4)})`;
 
     rows.forEach(({r,a,b},i)=>{
       const p=phase(t,at(3+(i>>1))+(i%2)*0.20,0.30);
@@ -189,12 +190,13 @@ export function crack(node,dur){
     topLabel.style.opacity=String(tlP*0.9);
     topLabel.style.transform=`translateX(-50%) translateY(${lerp(10,0,E.outCubic(tlP))}px)`;
 
-    // closing beats: the render bar fills, then the summary tick lands
+    // closing beats: the render bar fills AND the frame counter ticks up live
     const rb=phase(t,at(6),Math.max(0.30,step(6)*1.05));
     renderBar.style.opacity=String(clamp(rb*6));
     renderFill.style.width=(rb*100).toFixed(1)+'%';
-    const tk=phase(t,at(nb-1),0.24);
-    tick.style.opacity=String(tk);
+    const nfr=Math.round(rb*651);
+    tick.style.opacity=String(clamp(rb*3)*0.95);
+    tick.textContent=`${String(nfr).padStart(3,'0')} frames · ${(rb*21.7).toFixed(1)}s · 1080×1920`;
   };
 }
 
@@ -252,6 +254,9 @@ export function morph_frame(node,dur){
     panel.style.width=w+'px'; panel.style.height=h+'px';
     panel.style.marginLeft=(-w/2)+'px'; panel.style.marginTop=(-h/2)+'px';
     panel.style.borderRadius=lerp(2,34,e)+'px';
+    // the phone never sits still: a slow rock + micro scale across the scene
+    const uu=clamp(t/Math.max(0.4,dur));
+    panel.style.transform=`rotate(${lerp(-1.6,1.0,E.inOutCubic(uu)).toFixed(3)}deg) scale(${(1+0.012*Math.sin(Math.PI*uu)).toFixed(4)})`;
 
     const co=phase(t,at(1),0.30);
     codeTxt.style.opacity=String(1-co);
@@ -259,6 +264,9 @@ export function morph_frame(node,dur){
 
     thumb.style.opacity=String(phase(t,at(2),0.34));
     const nu=phase(t,at(2)+0.18,0.34);
+    // the number counts up for the rest of the scene: digits change every frame
+    const cu=clamp((t-at(2)-0.18)/Math.max(0.45,dur-at(2)-0.18));
+    num.textContent=String(Math.round(651*E.outCubic(cu)));
     num.style.opacity=String(nu);
     num.style.transform=`translateY(${lerp(26,0,E.outCubic(nu))}px)`;
     numLab.style.opacity=String(phase(t,at(3),0.26));

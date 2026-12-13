@@ -230,10 +230,13 @@ export function carve(node,dur){
 
     const a=phase(t,at(2),0.34);
     lineA.style.opacity=String(a);
-    lineA.style.transform=`translateY(${lerp(26,0,E.outCubic(a))}px)`;
+    const ud=clamp(t/Math.max(0.4,dur));
+    lineA.style.transform=`translateY(${lerp(26,0,E.outCubic(a))-6*ud}px)`;
     const b=phase(t,at(nb-1),0.34);
     lineB.style.opacity=String(b);
-    lineB.style.transform=`translateY(${lerp(24,0,E.outCubic(b))}px)`;
+    lineB.style.transform=`translateY(${lerp(24,0,E.outCubic(b))+6*ud}px)`;
+    // the carved word keeps re-spacing: glyph edges move every frame
+    wrap.style.letterSpacing=lerp(-0.060,-0.018,E.inOutCubic(ud))+'em';
 
     const u=E.outExpo(phase(t,at(nb-1)+0.18,0.46));
     under.style.width=(lerp(0,520,u))+'px';

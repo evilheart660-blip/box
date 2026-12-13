@@ -7,99 +7,99 @@
   "fps": 30,
   "w": 1080,
   "h": 1920,
-  "total": 30.612,
+  "total": 44.11,
   "scenes": [
    {
     "i": 1,
     "concept": "typefall",
     "vo": "T1_L01.wav",
-    "vo_dur": 1.987,
+    "vo_dur": 5.193,
     "start": 0.0,
-    "end": 2.337,
-    "dur": 2.337
+    "end": 5.543,
+    "dur": 5.543
    },
    {
     "i": 2,
     "concept": "crack",
     "vo": "T1_L02.wav",
-    "vo_dur": 3.536,
-    "start": 2.337,
-    "end": 6.223,
-    "dur": 3.886
+    "vo_dur": 4.547,
+    "start": 5.543,
+    "end": 10.44,
+    "dur": 4.897
    },
    {
     "i": 3,
     "concept": "morph_frame",
     "vo": "T1_L03.wav",
-    "vo_dur": 2.712,
-    "start": 6.223,
-    "end": 9.285,
-    "dur": 3.062
+    "vo_dur": 3.011,
+    "start": 10.44,
+    "end": 13.801,
+    "dur": 3.361
    },
    {
     "i": 4,
     "concept": "forcefield",
     "vo": "T1_L04.wav",
-    "vo_dur": 3.74,
-    "start": 9.285,
-    "end": 13.375,
-    "dur": 4.09
+    "vo_dur": 3.057,
+    "start": 13.801,
+    "end": 17.208,
+    "dur": 3.407
    },
    {
     "i": 5,
     "concept": "scale_in",
     "vo": "T1_L05.wav",
-    "vo_dur": 2.952,
-    "start": 13.375,
-    "end": 16.677,
-    "dur": 3.302
+    "vo_dur": 4.548,
+    "start": 17.208,
+    "end": 22.106,
+    "dur": 4.898
    },
    {
     "i": 6,
     "concept": "lattice",
     "vo": "T1_L06.wav",
-    "vo_dur": 1.694,
-    "start": 16.677,
-    "end": 18.721,
-    "dur": 2.044
+    "vo_dur": 2.429,
+    "start": 22.106,
+    "end": 24.885,
+    "dur": 2.779
    },
    {
     "i": 7,
     "concept": "drawon",
     "vo": "T1_L07.wav",
-    "vo_dur": 3.116,
-    "start": 18.721,
-    "end": 22.187,
-    "dur": 3.466
+    "vo_dur": 3.941,
+    "start": 24.885,
+    "end": 29.176,
+    "dur": 4.291
    },
    {
     "i": 8,
     "concept": "parallax",
     "vo": "T1_L08.wav",
-    "vo_dur": 2.239,
-    "start": 22.187,
-    "end": 24.776,
-    "dur": 2.589
+    "vo_dur": 4.921,
+    "start": 29.176,
+    "end": 34.447,
+    "dur": 5.271
    },
    {
     "i": 9,
     "concept": "carve",
     "vo": "T1_L09.wav",
-    "vo_dur": 2.216,
-    "start": 24.776,
-    "end": 27.342,
-    "dur": 2.566
+    "vo_dur": 4.684,
+    "start": 34.447,
+    "end": 39.481,
+    "dur": 5.034
    },
    {
     "i": 10,
     "concept": "cta",
     "vo": "T1_L10.wav",
-    "vo_dur": 2.92,
-    "start": 27.342,
-    "end": 30.612,
-    "dur": 3.27
+    "vo_dur": 4.279,
+    "start": 39.481,
+    "end": 44.11,
+    "dur": 4.629
    }
   ],
-  "vo_total": 27.112
+  "vo_total": 40.61
  }
 }
