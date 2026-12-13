@@ -67,21 +67,26 @@ export function code_first(node,dur){
   const CODE="await agent.write({\n  scene: 'hook',\n  frames: 30 * 56,\n  fps: 30\n});";
   const cur=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
     width:'14px',height:'34px',background:P.coral});
+  // a scan glow crosses the panel for the whole scene - the panel never rests
+  const scan=mk('div','',panel,{position:'absolute',left:'0',right:'0',height:'120px',
+    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.10)'},transparent)`,
+    top:'0px'});
   const fr=mk('div','',node,{position:'absolute',right:'90px',bottom:'300px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:'#E9C9BD',
     letterSpacing:'0.06em'});
   const setFr=odometer(fr,4);
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p=phase(t,at(1),Math.max(0.7,dur*0.45));
-    txt.textContent=typed(CODE,t,at(1),34);
+    txt.textContent=typed(CODE,t,0.2,15);
     const nl=(txt.textContent.match(/\n/g)||[]).length;
     const last=(txt.textContent.split('\n').pop()||'');
     cur.style.top=(64+nl*46)+'px';
     cur.style.left=(30+last.length*15.3)+'px';
-    cur.style.opacity=String(Math.floor(t*2)%2?0.25:1);
-    setFr(680*E.outCubic(p));
+    cur.style.opacity=String(Math.floor(t*4)%2?0.2:1);
+    const fp=clamp((t-at(1))/Math.max(0.4,dur-at(1)));
+    setFr(680*E.outCubic(fp));
     fr.style.opacity=String(0.75*phase(t,at(1),0.25));
+    scan.style.top=lerp(-120,520,E.inOutCubic(clamp(t/Math.max(0.6,dur))))+'px';
   };
 }
 
@@ -104,16 +109,21 @@ export function repo_real(node,dur){
   const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1550px',
     width:'880px',fontSize:'28px',lineHeight:'1.5',color:P.ink,opacity:'0.6'});
   cap.textContent='6 skills · MIT · one repo';
+  // specular sweep across the card - continuous, not a one-shot
+  const sweep=mk('div','',card,{position:'absolute',top:0,bottom:0,width:'220px',
+    background:'linear-gradient(100deg,transparent,rgba(255,255,255,0.10),transparent)',
+    left:'-260px',pointerEvents:'none'});
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     const u=clamp(t/Math.max(0.5,dur));
     card.style.transform=`rotate(${lerp(-1.4,0,E.inOutCubic(u))}deg) translateY(${lerp(30,0,E.outCubic(u))}px)`;
     card.style.clipPath=`inset(${lerp(46,0,E.outCubic(phase(t,0,0.7)))}% 0 0 0)`;
+    sweep.style.left=lerp(-260,920,E.inOutCubic(clamp((t%4)/4)))+'px';
     scramble(label,'github.com/Hmzbo/animation-skills',t,at(1)+0.2,0.7);
-    const rp=phase(t,at(2),0.35);
-    ring.style.opacity=String(rp);
-    ring.style.left=lerp(30,560,E.outCubic(rp))+'px';
-    ring.style.top=lerp(20,120,E.outCubic(rp))+'px';
+    const rp=phase(t,at(2)-0.6,Math.max(0.5,dur-at(2)+0.6));
+    ring.style.opacity=String(rp>0?1:0);
+    ring.style.left=lerp(30,560,E.inOutCubic(rp))+'px';
+    ring.style.top=lerp(20,120,E.inOutCubic(rp))+'px';
     cap.style.opacity=String(0.6*phase(t,at(2)+0.3,0.4));
   };
 }
