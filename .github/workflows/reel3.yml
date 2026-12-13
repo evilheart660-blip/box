@@ -1,10 +1,14 @@
 name: reel3
 # Self-contained reel render: builds the VO (edge-tts) and patches the HTML
 # from voice/lines_new.json on the runner, then runs the existing reel2 pipeline.
+# Publishes the finished mp4 to public/reel-latest.mp4 so it has a public URL
+# that Instagram's servers can fetch (the sandbox /sites/ links are private).
 on:
   workflow_dispatch:
     inputs:
       timeout_min: {description: job timeout minutes, required: false, default: "45", type: string}
+permissions:
+  contents: write
 jobs:
   reel3:
     runs-on: ubuntu-24.04
@@ -18,8 +22,6 @@ jobs:
         run: |
           set -e
           sudo apt-get update -qq
-          # fonts-noto-devanagari does not exist on ubuntu-24.04; the repo ships
-          # reel2/fonts/NotoSansDevanagari.ttf and index.html loads it via @font-face.
           sudo apt-get install -y -qq ffmpeg python3-pip zip fonts-noto-core || true
           python3 -m pip install --quiet --break-system-packages edge-tts
           node -v && npm -v
@@ -57,6 +59,21 @@ jobs:
           cd "$GITHUB_WORKSPACE/work"
           export BOX_ROOT="$GITHUB_WORKSPACE/work"
           bash reel2/task_reel.sh 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+
+      - name: publish-public
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE/work"
+          mkdir -p public
+          cp reel2/MEASURE_BUILD.mp4 public/reel-latest.mp4
+          ls -la public/
+          git config user.name "box"
+          git config user.email "box@local"
+          git add -f public/reel-latest.mp4
+          git commit -m "publish: reel-latest.mp4 ($(date -u +%Y-%m-%dT%H:%M:%SZ))" || echo NOTHING_TO_COMMIT
+          git push origin HEAD:main
+          echo "PUBLIC_URL=https://raw.githubusercontent.com/evilheart660-blip/box/main/public/reel-latest.mp4"
 
       - name: upload-mp4
         if: always()
