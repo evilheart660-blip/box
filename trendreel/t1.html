@@ -85,6 +85,29 @@ window.__duration = TL.total;
 window.__sceneNames = scenes.map(s=>s.concept);
 window.__ready = false;
 
+// ---- FIT GUARD: no text may leave the safe area -------------------------
+// Measure every text element once (scene forced visible, opacity 0) and
+// shrink its font-size until it fits 1008x1752 inside the 1080x1920 stage.
+// Runs before the first frame, so every render is already safe.
+const SAFE_W = 1008, SAFE_H = 1752;
+for (const s of scenes) {
+  const nd = s.node;
+  const prevDisp = nd.style.display, prevOp = nd.style.opacity;
+  nd.style.display = 'block'; nd.style.opacity = '0';
+  for (const el of nd.querySelectorAll('*')) {
+    const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!hasText) continue;
+    let guard = 0;
+    while ((el.scrollWidth > SAFE_W || el.scrollHeight > SAFE_H) && guard++ < 12) {
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 32;
+      el.style.fontSize = (fs * Math.min(SAFE_W / Math.max(1, el.scrollWidth), SAFE_H / Math.max(1, el.scrollHeight))).toFixed(1) + 'px';
+    }
+    if (guard) el.dataset.fitted = String(guard);
+  }
+  nd.style.display = prevDisp; nd.style.opacity = prevOp;
+}
+window.__fitted = [...document.querySelectorAll('[data-fitted]')].length;
+
 // deterministic seek: no rAF, no CSS transitions — every frame is a pure function of t
 window.seek = (t) => {
   let cur = null;
