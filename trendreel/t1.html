@@ -105,9 +105,9 @@ window.seek = (t) => {
   // ---- CAMERA: one continuous push-in per scene, never bounces ----------
   const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
   const ease = E.inOutCubic(u);
-  const zoom = 1.0 + 0.08 * ease;             // push, but never past the safe area
-  const panX = lerp(0, -16, ease);
-  const panY = lerp(10, -10, ease);
+  const zoom = 1.0 + 0.02 * ease;             // 2% only: text must never leave the frame
+  const panX = lerp(0, -8, ease);
+  const panY = lerp(6, -6, ease);
   const tilt = lerp(0, -0.5, ease);           // a hair of dutch angle
   cur.node.style.transformOrigin = '50% 46%';
   cur.node.style.transform =

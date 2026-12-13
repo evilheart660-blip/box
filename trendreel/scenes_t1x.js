@@ -19,6 +19,8 @@ const tri=(x)=>1-Math.abs(2*x-1);
 function img(parent,src,style){
   const im=mk('img','',parent,style); im.src=src; return im;
 }
+// every text block is clamped to the safe column so zoom can never crop it
+const SAFE='max-width:900px;overflow-wrap:anywhere;';
 function cap01(node,txt,color){
   const d=mk('div','',node,{position:'absolute',left:'90px',top:'150px',
     fontSize:'17px',fontWeight:500,letterSpacing:'0.30em',textTransform:'uppercase',
@@ -45,8 +47,8 @@ export function hook(node,dur){
   const line=mk('div','',node,{position:'absolute',left:'90px',top:'430px',
     width:'3px',height:'3px',background:P.coral});
   const dev=mk('div','',node,{position:'absolute',left:'86px',top:'500px',
-    fontSize:'168px',fontWeight:700,fontFamily:DEV,lineHeight:'1.05',
-    color:P.ink,whiteSpace:'nowrap'});
+    fontSize:'132px',fontWeight:700,fontFamily:DEV,lineHeight:'1.06',
+    letterSpacing:'-0.02em',color:P.ink,whiteSpace:'nowrap'});
   const roll=mk('div','',node,{position:'absolute',left:'90px',top:'860px',
     fontSize:'96px',fontWeight:900,letterSpacing:'-0.04em',color:P.burg,
     whiteSpace:'nowrap'});
@@ -85,8 +87,8 @@ export function code_first(node,dur){
   ghost.textContent='CODE';
   const eye=cap01(node,'step 01 · code first','#E9C9BD');
   const big=mk('div','',node,{position:'absolute',left:'86px',top:'300px',
-    fontSize:'150px',fontWeight:900,letterSpacing:'-0.05em',color:P.cream,
-    lineHeight:'0.9',whiteSpace:'nowrap'});
+    fontSize:'128px',fontWeight:900,letterSpacing:'-0.045em',color:P.cream,
+    lineHeight:'0.92',whiteSpace:'nowrap'});
   big.textContent='CODE.';
   const panel=mk('div','',node,{position:'absolute',left:'90px',top:'640px',
     width:'900px',height:'520px',background:P.ink,borderRadius:'14px',
@@ -114,7 +116,7 @@ export function code_first(node,dur){
   return (t)=>{
     const p=tiltIn(panel,t,0.02,0.55,-6,16,0.88);
     // continuous push + upward travel: never-zero slope from frame one
-    panel.style.transform+=` translateY(${(-t*20).toFixed(1)}px) scale(${lerp(1,1.1,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
+    panel.style.transform+=` translateY(${(-t*20).toFixed(1)}px) scale(${lerp(1,1.03,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
     big.style.transform=`translateY(${(-t*26).toFixed(1)}px) translateX(${(-t*8).toFixed(1)}px)`;
     const gP=clamp(t/Math.max(0.6,dur));
     ghost.style.transform=`translateX(${lerp(0,-760,gP).toFixed(1)}px) translateY(${lerp(60,-140,gP).toFixed(1)}px)`;
@@ -236,7 +238,7 @@ export function tree_real(node,dur){
   const mask=mk('div','',node,{position:'absolute',left:'90px',top:'380px',
     width:'900px',height:'620px',background:P.burg,pointerEvents:'none'});
   const big=mk('div','',node,{position:'absolute',left:'86px',top:'1120px',
-    fontSize:'110px',fontWeight:900,color:P.cream,letterSpacing:'-0.04em',
+    fontSize:'96px',fontWeight:900,color:P.cream,letterSpacing:'-0.035em',
     whiteSpace:'nowrap'});
   big.textContent='REAL FILES.';
   const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1260px',
@@ -245,7 +247,7 @@ export function tree_real(node,dur){
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     const p=tiltIn(win,t,0,0.5,-6,18,0.86);
-    win.style.transform+=` translateY(${(-t*26).toFixed(1)}px) scale(${lerp(1,1.1,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
+    win.style.transform+=` translateY(${(-t*26).toFixed(1)}px) scale(${lerp(1,1.03,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
     const m=E.inOutCubic(phase(t,0.15,Math.max(0.8,dur*0.5)));
     mask.style.clipPath=`inset(${50-m*50}% 0 ${50-m*50}% 0)`;
     mask.style.opacity=String(1-clamp(m*1.15));
@@ -350,7 +352,7 @@ export function terminal_real(node,dur){
     const p0=tiltIn(win,t,0,0.5,-6,20,0.84);
     // never-zero slope: continuous upward drift under a front-loaded push
     const push=E.outCubic(clamp(t/Math.max(dur,1e-3)));
-    win.style.transform+=` translateY(${(-t*14).toFixed(1)}px) scale(${lerp(1,1.18,push).toFixed(3)})`;
+    win.style.transform+=` translateY(${(-t*14).toFixed(1)}px) scale(${lerp(1,1.04,push).toFixed(3)})`;
     // live terminal: text streams fast, cursor rides the line
     const p1=typed(L1,t,0,48);
     const p2=t>at(1)?typed(L2,t-at(1),0,60):'';
@@ -384,7 +386,7 @@ export function numbers(node,dur){
   ];
   const made=cells.map(c=>{
     const n=mk('div','',node,{position:'absolute',left:c.x+'px',top:c.y+'px',
-      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'120px',fontWeight:700,
+      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'108px',fontWeight:700,
       color:P.ink,lineHeight:'1',whiteSpace:'nowrap'});
     const set=odometer(n,Math.max(1,c.v.length));
     const lab=mk('div','',node,{position:'absolute',left:(c.x+4)+'px',top:(c.y+150)+'px',
@@ -418,7 +420,7 @@ export function render_truth(node,dur){
     {width:'480px',height:'854px',borderRadius:'12px',objectFit:'cover',
      border:'1px solid rgba(243,231,214,0.25)'}));
   const big=mk('div','',node,{position:'absolute',left:'86px',top:'1300px',
-    fontSize:'100px',fontWeight:900,color:P.cream,letterSpacing:'-0.04em',
+    fontSize:'88px',fontWeight:900,color:P.cream,letterSpacing:'-0.035em',
     lineHeight:'0.95',whiteSpace:'pre-line'});
   big.textContent='SAME CODE.\nREAL FRAMES.';
   return (t)=>{
@@ -437,11 +439,11 @@ export function cta(node,dur){
   node.style.background=P.cream;
   const wrap=mk('div','',node,{position:'absolute',left:0,top:0,width:'100%',height:'100%'});
   const big1=mk('div','',wrap,{position:'absolute',left:'86px',top:'520px',
-    fontSize:'118px',fontWeight:300,letterSpacing:'-0.03em',color:P.ink,
+    fontSize:'104px',fontWeight:300,letterSpacing:'-0.028em',color:P.ink,
     whiteSpace:'nowrap'});
   big1.textContent='COMMENT';
   const big2=mk('div','',wrap,{position:'absolute',left:'86px',top:'650px',
-    fontSize:'176px',fontWeight:900,letterSpacing:'-0.05em',color:P.burg,
+    fontSize:'150px',fontWeight:900,letterSpacing:'-0.045em',color:P.burg,
     whiteSpace:'nowrap'});
   big2.textContent='REPO';
   const sub=mk('div','',wrap,{position:'absolute',left:'90px',top:'900px',
@@ -466,7 +468,7 @@ export function cta(node,dur){
     // whole block pans up steadily: every edge in the frame moves
     wrap.style.transform=`translateY(${(-t*34).toFixed(1)}px)`;
     big1.style.transform+=` translateY(${-t*10}px)`;
-    big2.style.transform+=` scale(${lerp(1,1.26,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*8}px)`;
+    big2.style.transform+=` scale(${lerp(1,1.06,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*8}px)`;
     sub.style.opacity=String(0.6*phase(t,0.5,0.3));
     save.style.opacity=String(0.45*phase(t,0.8,0.3));
     // the rule breathes in height (up-down), never a frozen bar
