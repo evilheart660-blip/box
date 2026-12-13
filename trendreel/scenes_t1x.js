@@ -422,7 +422,7 @@ export function cta(node,dur){
     opacity:'0.45',whiteSpace:'nowrap'});
   save.textContent='SAVE THIS · ONE REEL · ONE REPO';
   const rule=mk('div','',node,{position:'absolute',left:'90px',top:'1120px',
-    height:'4px',width:'0px',background:P.coral});
+    width:'900px',height:'4px',background:P.coral,transformOrigin:'0 50%'});
   const loopTxt=mk('div','',node,{position:'absolute',left:'90px',bottom:'200px',
     fontSize:'24px',color:P.ink,opacity:'0.5',whiteSpace:'nowrap'});
   loopTxt.textContent='phir wahi sawaal… ek agent, kya bana sakta hai?';
@@ -431,11 +431,14 @@ export function cta(node,dur){
     const p2=tiltIn(big2,t,0.18,0.6,-8,16,0.88);
     big1.style.opacity=String(p1);
     big2.style.opacity=String(p2);
-    // the whole CTA keeps pushing in
-    big2.style.transform+=` scale(${lerp(1,1.06,clamp(t/Math.max(dur,1e-3))).toFixed(3)})`;
+    // the two headline lines keep drifting apart + the big word keeps growing
+    big1.style.transform+=` translateY(${-t*14}px)`;
+    big2.style.transform+=` scale(${lerp(1,1.18,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*6}px)`;
     sub.style.opacity=String(0.6*phase(t,0.5,0.3));
     save.style.opacity=String(0.45*phase(t,0.8,0.3));
-    rule.style.width=(520*tri(loop(t,2.6)))+'px';
-    loopTxt.style.transform=`translateX(${-((t*55)%340)}px)`;
+    // the rule breathes in height (up-down), never a frozen bar
+    rule.style.height=(4+22*tri(loop(t,1.4))).toFixed(1)+'px';
+    rule.style.transform=`scaleX(${tri(loop(t,2.6)).toFixed(3)})`;
+    loopTxt.style.transform=`translateX(${-((t*120)%520)}px)`;
   };
 }
