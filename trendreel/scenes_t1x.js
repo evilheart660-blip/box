@@ -244,16 +244,18 @@ export function tree_real(node,dur){
   cap.textContent='skills/oss · source-available · proprietary-free';
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p=tiltIn(win,t,0,0.7,-5,14,0.9);
+    const p=tiltIn(win,t,0,0.5,-6,18,0.86);
+    win.style.transform+=` translateY(${(-t*26).toFixed(1)}px) scale(${lerp(1,1.1,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
     const m=E.inOutCubic(phase(t,0.15,Math.max(0.8,dur*0.5)));
     mask.style.clipPath=`inset(${50-m*50}% 0 ${50-m*50}% 0)`;
     mask.style.opacity=String(1-clamp(m*1.15));
     mask.style.transform=win.style.transform;
     treeImg.style.transform='none';
-    inner.style.transform=`translateY(${-98*loop(t,5)}px)`; // content scrolls in the window
-    scramble(big,'REAL FILES.',loop(t,2.8)*2.8,0,0.5);
-    big.style.transform=`translateX(${-t*10}px)`;
-    cap.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.8))));
+    inner.style.transform=`translateY(${(-t*78).toFixed(1)}px)`; // content scrolls up continuously
+    scramble(big,'REAL FILES.',loop(t,1.9)*1.9,0,0.5);
+    big.style.transform=`translateX(${(-t*32).toFixed(1)}px) translateY(${(-t*16).toFixed(1)}px)`;
+    cap.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.1))));
+    cap.style.transform=`translateX(${(-t*20).toFixed(1)}px)`;
     eye.style.opacity=String(p);
   };
 }
