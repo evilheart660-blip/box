@@ -15,6 +15,7 @@ CHROME=$(command -v chromium-browser || command -v chromium || command -v google
 echo "CHROME=$CHROME"; [ -z "$CHROME" ] && { echo "FATAL no chrome"; exit 1; }
 export CHROME_BIN="$CHROME"; export PUPPETEER_SKIP_DOWNLOAD=1
 npm i --no-audit --no-fund puppeteer-core@23 >/dev/null 2>&1
+cd trendreel && npm i --no-audit --no-fund gsap@3 >/dev/null 2>&1 && echo GSAP_INSTALLED $(node -p "require('./node_modules/gsap/package.json').version" 2>/dev/null); cd ..
 echo "PPTR=$(node -e "console.log(require('puppeteer-core/package.json').version)" 2>/dev/null || echo FAIL)"
 
 cd trendreel || { echo "FATAL no trendreel"; exit 1; }

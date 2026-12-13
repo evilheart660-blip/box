@@ -67,6 +67,21 @@ const progEl = document.querySelector('.prog');
 const grainEl = document.getElementById('grainEl');
 const sheenEl = document.getElementById('sheenEl');
 
+// ---- GSAP (optional, deterministic): paused timeline, seeked per frame ----
+let gsap=null;
+try { ({gsap} = await import('./node_modules/gsap/index.js')); }
+catch(e){ console.log('GSAP_NA', String(e).slice(0,80)); }
+let gsapTl=null, gsapTick=null;
+if (gsap) {
+  gsapTick=document.createElement('div');
+  gsapTick.style.cssText='position:absolute;left:34px;bottom:74px;z-index:999;font:500 15px ui-monospace,Menlo,monospace;letter-spacing:.22em;opacity:.45;color:#111;';
+  gsapTick.textContent='GSAP';
+  stage.appendChild(gsapTick);
+  gsapTl=gsap.timeline({paused:true});
+  gsapTl.fromTo(gsapTick,{x:0},{x:220,duration:TL.total,ease:'none'},0);
+  console.log('GSAP_OK', gsap.version);
+}
+
 const scenes = [];
 for (const s of TL.scenes) {
   const node = document.createElement('div');
@@ -148,6 +163,7 @@ window.seek = (t) => {
   if (progEl) progEl.style.background = dark ? 'rgba(245,243,239,0.16)' : 'rgba(17,17,17,0.10)';
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
+  if (gsapTl) gsapTl.seek(t, false); // deterministic: pure function of t, no autoplay
 };
 
 // pre-warm every scene at t=0 so no lazy layout happens mid-render
