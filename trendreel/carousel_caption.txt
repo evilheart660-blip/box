@@ -1,7 +1,12 @@
-Ek repo, chhe skills, aur ek command — video ban gaya. Koi editor nahi.
+AI devs aaj Reddit par kya bana rahe hain 👀
 
-Is carousel mein poora breakdown hai: agent code likhta hai, code video render karta hai, aur real repo bhi dikhta hai.
+24 posts scan kiye - ye 5 sabse upar wale:
+• GPT-6.3 Astra se live 3D lighting demo, browser tab mein (2,907 upvotes)
+• Winamp 2.95 for the Mac, Claude Code se native port (699)
+• "Personal apps > commercial subscriptions" thread (321, 177 comments)
+• Claude ne property tax $1,400 kam karwa diye (287)
+• TRACE Act: Qwen download ke liye phone number? (710)
 
-Comment WORKFLOW karo, main repo + prompt bhej dunga.
+Comment REPO - poora digest with links bhej dunga.
 
-#AIagent #MotionGraphics #CodeToVideo #HermesAgent #AnimationSkills #WebDevelopment #OpenSource
+#aidev #reddit #codingagents #buildinpublic #ai
