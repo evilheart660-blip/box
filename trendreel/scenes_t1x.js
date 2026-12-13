@@ -307,31 +307,38 @@ export function terminal_real(node,dur){
   const body=mk('div','',win,{position:'absolute',left:'28px',top:'60px',
     right:'20px',bottom:'16px',overflow:'hidden'});
   const txt=mk('div','',body,{position:'absolute',left:0,top:0,
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'25px',lineHeight:'1.62',
-    color:'#D8D2C4',whiteSpace:'pre'});
+    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',lineHeight:'1.62',
+    color:'#EDE8DC',whiteSpace:'pre'});
+  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'5px',
+    bottom:'0px',background:'rgba(243,231,214,0.10)'});
+  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'5px',
+    height:'0px',background:P.coral});
   const L1="$ npx skills add Hmzbo/animation-skills -l";
   const L2="\n◇  Source: https://github.com/Hmzbo/animation-skills.git\n◇  Repository cloned\n◇  Found 6 skills\n◇  Available Skills\n\n   manim\n   motion-canvas\n   threejs\n   wgpu-shaders\n   remotion\n   gsap-motion";
   const spin=mk('div','',win,{position:'absolute',right:'26px',bottom:'20px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'34px',color:P.coral});
-  const glow=mk('div','',win,{position:'absolute',left:0,right:0,height:'140px',
-    background:'linear-gradient(180deg,transparent,rgba(232,85,31,0.10),transparent)',
+  const glow=mk('div','',win,{position:'absolute',left:0,right:0,height:'200px',
+    background:'linear-gradient(180deg,transparent,rgba(232,85,31,0.20),transparent)',
     top:'0px'});
   const capTxt=mk('div','',node,{position:'absolute',left:'90px',top:'1040px',
     width:'900px',fontSize:'30px',lineHeight:'1.5',color:P.cream,opacity:'0.85'});
   capTxt.textContent='ek hi repo… chhe skills… sab code se.';
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    tiltIn(win,t,0,0.65,-5,14,0.9);
-    const p1=typed(L1,t*2.2,at(0),40);
-    const p2=t>at(1)?typed(L2,(t-at(1))*2.0,0,55):'';
+    const p0=tiltIn(win,t,0,0.65,-5,14,0.9);
+    // the terminal itself keeps pushing in for the whole scene
+    win.style.transform+=` scale(${lerp(1,1.09,clamp(t/Math.max(dur,1e-3))).toFixed(3)})`;
+    const p1=typed(L1,t*2.6,at(0),48);
+    const p2=t>at(1)?typed(L2,(t-at(1))*2.4,0,60):'';
     txt.textContent=p1+p2;
-    const scroll=Math.max(0,(t-at(1))*2.0-4.5)*40; // output keeps scrolling up
+    const scroll=Math.max(0,(t-at(1))*2.4-4.2)*44; // output keeps scrolling up
     txt.style.transform=`translateY(${-scroll}px)`;
+    rail.style.height=(640*clamp(t/Math.max(dur,1e-3))).toFixed(0)+'px'; // continuous fill
     spin.textContent=['◇','◈','◆','◈'][Math.floor(t*5)%4];
-    spin.style.transform=`rotate(${t*90}deg)`;
-    glow.style.top=lerp(-140,640,loop(t,1.5))+'px';
+    spin.style.transform=`rotate(${t*120}deg)`;
+    glow.style.top=lerp(-200,640,loop(t,1.5))+'px';
     capTxt.style.opacity=String(0.85*phase(t,at(3),0.35));
-    eye.style.opacity=String(clamp(t/0.4));
+    eye.style.opacity=String(p0);
   };
 }
 
