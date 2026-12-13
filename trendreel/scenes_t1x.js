@@ -288,20 +288,24 @@ export function pipeline(node,dur){
     boxes.forEach((b,i)=>{
       const p=phase(t,at(i),0.35);
       b.style.opacity=String(0.35+0.65*p);
-      // diagonal entrance, then a slow continuous scale push per box
       const enter=E.outCubic(p);
-      b.style.transform=`perspective(900px) rotateX(${lerp(24,0,enter).toFixed(2)}deg) rotateZ(${lerp(-6,0,enter).toFixed(2)}deg) translateY(${lerp(60,0,enter).toFixed(1)}px) scale(${lerp(0.82,1+0.04*clamp(t/Math.max(dur,1e-3)),enter).toFixed(3)})`;
+      // diagonal entrance, then the whole block keeps travelling upward
+      b.style.transform=`perspective(900px) rotateX(${lerp(24,0,enter).toFixed(2)}deg) rotateZ(${lerp(-6,0,enter).toFixed(2)}deg) translateY(${(lerp(60,0,enter)-t*(6+i*3)).toFixed(1)}px) scale(${(1+0.03*tri(loop(t+i*0.5,1.6))).toFixed(3)})`;
     });
     l1.style.width=lerp(0,260,E.outCubic(phase(t,at(1),0.3)))+'px';
     l2.style.width=lerp(0,360,E.outCubic(phase(t,at(1)+0.15,0.3)))+'px';
+    l1.style.opacity=l2.style.opacity=String(0.5+0.5*tri(loop(t,0.9)));
     loopLine.style.width=lerp(0,340,E.outCubic(phase(t,at(2),0.4)))+'px';
+    loopLine.style.transform=`translateY(${18*Math.sin(t*3)}px)`;
     setCount(1797*tri(loop(t,3.4)));
     const f=loop(t,2.4);
     const legs=[[170,700],[540,980],[170,1260]];
     const k=Math.min(2,Math.floor(f*3)), g=f*3-k;
     const a=legs[k], b2=legs[Math.min(2,k+1)];
     flow.style.left=lerp(a[0],b2[0],g)+'px';
-    flow.style.top=lerp(a[1],b2[1],g)+'px';
+    flow.style.top=(lerp(a[1],b2[1],g)-t*(6+1.5)).toFixed(1)+'px';
+    flow.style.width=flow.style.height=(20+8*tri(loop(t,0.7))).toFixed(0)+'px';
+    flow.style.boxShadow=`0 0 ${(20+16*tri(loop(t,0.7))).toFixed(0)}px rgba(232,85,31,0.8)`;
     eye.style.opacity=String(clamp(t/0.4));
   };
 }
