@@ -447,17 +447,18 @@ export function cta(node,dur){
     whiteSpace:'nowrap'});
   big2.textContent='REPO';
   const sub=mk('div','',wrap,{position:'absolute',left:'90px',top:'900px',
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:P.ink,
-    opacity:'0.6',whiteSpace:'nowrap'});
+    whiteSpace:'nowrap'});
+  sub.setAttribute('style', sub.getAttribute('style')+caption(30,Wt.book,P.ink)+'opacity:0.62;');
   sub.textContent='→ poora repo link mil jayega';
   const save=mk('div','',wrap,{position:'absolute',left:'90px',top:'1010px',
-    fontSize:'17px',fontWeight:500,letterSpacing:'0.30em',color:P.ink,
-    opacity:'0.45',whiteSpace:'nowrap'});
+    whiteSpace:'nowrap'});
+  save.setAttribute('style', save.getAttribute('style')+eyebrow(17,P.ink)+'opacity:0.5;');
   save.textContent='SAVE THIS · ONE REEL · ONE REPO';
   const rule=mk('div','',node,{position:'absolute',left:'90px',top:'1120px',
     width:'900px',height:'4px',background:P.coral,transformOrigin:'0 50%'});
   const loopTxt=mk('div','',wrap,{position:'absolute',left:'90px',bottom:'200px',
-    fontSize:'24px',color:P.ink,opacity:'0.5',whiteSpace:'nowrap'});
+    whiteSpace:'nowrap'});
+  loopTxt.setAttribute('style', loopTxt.getAttribute('style')+caption(24,Wt.book,P.ink)+'opacity:0.52;');
   loopTxt.textContent='phir wahi sawaal… ek agent, kya bana sakta hai?';
   return (t)=>{
     const p1=tiltIn(big1,t,0.02,0.6,-6,14,0.9);
