@@ -267,7 +267,6 @@ export function morph_frame(node,dur){
     const nu=phase(t,at(2)+0.18,0.34);
     // the number counts up for the rest of the scene: digits change every frame
     const cu=clamp((t-at(2)-0.18)/Math.max(0.45,dur-at(2)-0.18));
-    num.textContent=String(Math.round(651*E.outCubic(cu)));
     setNum(651*E.outCubic(cu));
     num.style.opacity=String(nu);
     num.style.transform=`translateY(${lerp(26,0,E.outCubic(nu))}px)`;
@@ -321,10 +320,12 @@ export function forcefield(node,dur){
       justifyContent:'center',color:C.paper,
       fontSize:'26px',fontWeight:Wt.medium,letterSpacing:'-0.012em',
       willChange:'transform'});
-    c.textContent=lb;
+    // label lives in its own span so word-roll never wipes sibling elements
+    const lspan=mk('span','',c,{});
+    lspan.textContent=lb;
     const edge=mk('div','',c,{position:'absolute',left:'14px',right:'14px',top:'0',
       height:'3px',background:C.green,borderRadius:'2px'});
-    return {c,edge,lb};
+    return {c,edge,lb,lspan};
   });
 
   // footer line: micro tier, wide tracked — deliberately the opposite of the display
@@ -340,9 +341,9 @@ export function forcefield(node,dur){
     const sweep=phase(t,at(0),step(0)*0.9);
     const comp=spring(t,at(nb-1)+0.25,0.05,0.45);
 
-    chips.forEach(({c,lb},i)=>{
+    chips.forEach(({c,lb,lspan},i)=>{
       // word roll (designbookmark pattern): label cycles before it settles
-      wordRoll(c,lb,labels,t,at(0)+i*0.03,0.09);
+      wordRoll(lspan,lb,labels,t,at(0)+i*0.03,0.09);
       const ang=-Math.PI/2 + i*(Math.PI*2/N);
       const R=286*(1-comp);
       const tx=W/2+Math.cos(ang)*R, ty=H*0.46+Math.sin(ang)*R;
