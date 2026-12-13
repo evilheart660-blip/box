@@ -287,10 +287,10 @@ export function pipeline(node,dur){
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     boxes.forEach((b,i)=>{
       const p=phase(t,at(i),0.35);
-      b.style.opacity=String(0.35+0.65*p);
+      b.style.opacity=String((0.35+0.65*p)*(0.86+0.14*tri(loop(t+i*0.4,1.2))));
       const enter=E.outCubic(p);
       // diagonal entrance, then the whole block keeps travelling upward
-      b.style.transform=`perspective(900px) rotateX(${lerp(24,0,enter).toFixed(2)}deg) rotateZ(${lerp(-6,0,enter).toFixed(2)}deg) translateY(${(lerp(60,0,enter)-t*(6+i*3)).toFixed(1)}px) scale(${(1+0.03*tri(loop(t+i*0.5,1.6))).toFixed(3)})`;
+      b.style.transform=`perspective(900px) rotateX(${lerp(24,0,enter).toFixed(2)}deg) rotateZ(${lerp(-6,0,enter).toFixed(2)}deg) translateY(${(lerp(60,0,enter)-t*(30+i*8)).toFixed(1)}px) scale(${(1+0.05*tri(loop(t+i*0.5,1.4))).toFixed(3)})`;
     });
     l1.style.width=lerp(0,260,E.outCubic(phase(t,at(1),0.3)))+'px';
     l2.style.width=lerp(0,360,E.outCubic(phase(t,at(1)+0.15,0.3)))+'px';
@@ -298,14 +298,15 @@ export function pipeline(node,dur){
     loopLine.style.width=lerp(0,340,E.outCubic(phase(t,at(2),0.4)))+'px';
     loopLine.style.transform=`translateY(${18*Math.sin(t*3)}px)`;
     setCount(1797*tri(loop(t,3.4)));
-    const f=loop(t,2.4);
+    // closed triangular circuit: the packet never dwells
+    const f2=loop(t,2.2)*3;
+    const k=Math.floor(f2)%3, g=f2-Math.floor(f2);
     const legs=[[170,700],[540,980],[170,1260]];
-    const k=Math.min(2,Math.floor(f*3)), g=f*3-k;
-    const a=legs[k], b2=legs[Math.min(2,k+1)];
+    const a=legs[k], b2=legs[(k+1)%3];
     flow.style.left=lerp(a[0],b2[0],g)+'px';
-    flow.style.top=(lerp(a[1],b2[1],g)-t*(6+1.5)).toFixed(1)+'px';
-    flow.style.width=flow.style.height=(20+8*tri(loop(t,0.7))).toFixed(0)+'px';
-    flow.style.boxShadow=`0 0 ${(20+16*tri(loop(t,0.7))).toFixed(0)}px rgba(232,85,31,0.8)`;
+    flow.style.top=(lerp(a[1],b2[1],g)-t*7.5).toFixed(1)+'px';
+    flow.style.width=flow.style.height=(26+10*tri(loop(t,0.7))).toFixed(0)+'px';
+    flow.style.boxShadow=`0 0 ${(26+20*tri(loop(t,0.7))).toFixed(0)}px rgba(232,85,31,0.8)`;
     eye.style.opacity=String(clamp(t/0.4));
   };
 }
