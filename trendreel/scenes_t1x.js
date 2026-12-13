@@ -239,7 +239,7 @@ export function terminal_real(node,dur){
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'25px',lineHeight:'1.62',
     color:'#D8D2C4',whiteSpace:'pre'});
   const L1="$ npx skills add Hmzbo/animation-skills -l";
-  const L2="\nfound 6 skills\n\n  manim\n  motion-canvas\n  threejs\n  wgpu-shaders\n  remotion\n  gsap-motion\n\n? select skills to install";
+  const L2="\n◇  Source: https://github.com/Hmzbo/animation-skills.git\n◇  Repository cloned\n◇  Found 6 skills\n◇  Available Skills\n\n   manim\n   motion-canvas\n   threejs\n   wgpu-shaders\n   remotion\n   gsap-motion";
   const capTxt=mk('div','',node,{position:'absolute',left:'90px',top:'1040px',
     width:'900px',fontSize:'30px',lineHeight:'1.5',color:P.cream,opacity:'0.85'});
   capTxt.textContent='ek hi repo… chhe skills… sab code se.';
