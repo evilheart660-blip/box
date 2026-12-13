@@ -168,7 +168,7 @@ export function six_skills(node,dur){
     rows.forEach((r,i)=>{
       const p=phase(t,at(0)+i*0.16,0.45);
       r.lab.style.opacity=String(0.25+0.75*p);
-      r.lab.style.transform=`translateY(${lerp(30,0,E.outCubic(p))+osc(t,1.4,4)}px)`;
+      r.lab.style.transform=`translateY(${lerp(30,0,E.outCubic(p))}px)`; // vertical reveal, no wobble
       r.rule.style.width=lerp(0,900,E.outCubic(p))+'px';
       r.idx.style.opacity=String(0.4+0.5*p);
     });
@@ -309,7 +309,7 @@ export function numbers(node,dur){
       opacity:'0.55',whiteSpace:'nowrap'});
     lab.textContent=c.lab;
     const rule=mk('div','',node,{position:'absolute',left:c.x+'px',top:(c.y+120)+'px',
-      height:'3px',width:'0px',background:P.coral});
+      width:'3px',height:'0px',background:P.coral});
     return {c,set,rule};
   });
   return (t)=>{
@@ -318,7 +318,7 @@ export function numbers(node,dur){
       // after counting up it keeps cycling: never a frozen number
       const cyc=0.55+0.45*tri(loop(t+i*0.7,3.2));
       m.set(+m.c.v*E.outCubic(p)*cyc);
-      m.rule.style.width=(260*tri(loop(t+i*0.4,2.4)))+'px';
+      m.rule.style.height=(200*tri(loop(t+i*0.4,2.4)))+'px'; // vertical rule grows up-down
     });
   };
 }
@@ -339,9 +339,14 @@ export function render_truth(node,dur){
   big.textContent='SAME CODE.\nREAL FRAMES.';
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    strip.style.transform=`translateX(${-loop(t,7)*620}px)`; // strip keeps travelling
+    const u=clamp(t/Math.max(0.5,dur));
+    // strip travels diagonally: horizontal feed + vertical parallax (up-down motion)
+    strip.style.transform=`translateX(${-loop(t,7)*620}px) translateY(${lerp(40,-40,E.inOutCubic(u))}px)`;
     scramble(big,'SAME CODE.\nREAL FRAMES.',loop(t,3)*3,0,0.6);
-    frames.forEach((f,i)=>{ f.style.transform=`translateY(${osc(t,0.8+i*0.15,14)}px)`; });
+    frames.forEach((f,i)=>{
+      // each frame slides vertically through its column, looping
+      f.style.transform=`translateY(${-loop(t+i*0.35,4)*90}px)`;
+    });
   };
 }
 
