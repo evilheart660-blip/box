@@ -192,7 +192,7 @@ export function six_skills(node,dur){
       fontSize:'64px',fontWeight:600,letterSpacing:'-0.02em',color:P.ink,
       whiteSpace:'nowrap'});
     lab.textContent=n;
-    const rule=mk('div','',node,{position:'absolute',left:'90px',top:(y+94)+'px',
+    const rule=mk('div','',wrap,{position:'absolute',left:'90px',top:(y+94)+'px',
       height:'2px',width:'0px',background:'rgba(27,13,6,0.16)'});
     return {lab,rule,idx,n,i};
   });
@@ -435,25 +435,26 @@ export function render_truth(node,dur){
 // ---------- 10 cta ----------
 export function cta(node,dur){
   node.style.background=P.cream;
-  const big1=mk('div','',node,{position:'absolute',left:'86px',top:'520px',
+  const wrap=mk('div','',node,{position:'absolute',left:0,top:0,width:'100%',height:'100%'});
+  const big1=mk('div','',wrap,{position:'absolute',left:'86px',top:'520px',
     fontSize:'118px',fontWeight:300,letterSpacing:'-0.03em',color:P.ink,
     whiteSpace:'nowrap'});
   big1.textContent='COMMENT';
-  const big2=mk('div','',node,{position:'absolute',left:'86px',top:'650px',
+  const big2=mk('div','',wrap,{position:'absolute',left:'86px',top:'650px',
     fontSize:'176px',fontWeight:900,letterSpacing:'-0.05em',color:P.burg,
     whiteSpace:'nowrap'});
   big2.textContent='REPO';
-  const sub=mk('div','',node,{position:'absolute',left:'90px',top:'900px',
+  const sub=mk('div','',wrap,{position:'absolute',left:'90px',top:'900px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:P.ink,
     opacity:'0.6',whiteSpace:'nowrap'});
   sub.textContent='→ poora repo link mil jayega';
-  const save=mk('div','',node,{position:'absolute',left:'90px',top:'1010px',
+  const save=mk('div','',wrap,{position:'absolute',left:'90px',top:'1010px',
     fontSize:'17px',fontWeight:500,letterSpacing:'0.30em',color:P.ink,
     opacity:'0.45',whiteSpace:'nowrap'});
   save.textContent='SAVE THIS · ONE REEL · ONE REPO';
   const rule=mk('div','',node,{position:'absolute',left:'90px',top:'1120px',
     width:'900px',height:'4px',background:P.coral,transformOrigin:'0 50%'});
-  const loopTxt=mk('div','',node,{position:'absolute',left:'90px',bottom:'200px',
+  const loopTxt=mk('div','',wrap,{position:'absolute',left:'90px',bottom:'200px',
     fontSize:'24px',color:P.ink,opacity:'0.5',whiteSpace:'nowrap'});
   loopTxt.textContent='phir wahi sawaal… ek agent, kya bana sakta hai?';
   return (t)=>{
@@ -462,13 +463,15 @@ export function cta(node,dur){
     big1.style.opacity=String(p1);
     big2.style.opacity=String(p2);
     // the two headline lines keep drifting apart + the big word keeps growing
-    big1.style.transform+=` translateY(${-t*14}px)`;
-    big2.style.transform+=` scale(${lerp(1,1.18,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*6}px)`;
+    // whole block pans up steadily: every edge in the frame moves
+    wrap.style.transform=`translateY(${(-t*34).toFixed(1)}px)`;
+    big1.style.transform+=` translateY(${-t*10}px)`;
+    big2.style.transform+=` scale(${lerp(1,1.26,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*8}px)`;
     sub.style.opacity=String(0.6*phase(t,0.5,0.3));
     save.style.opacity=String(0.45*phase(t,0.8,0.3));
     // the rule breathes in height (up-down), never a frozen bar
-    rule.style.height=(4+22*tri(loop(t,1.4))).toFixed(1)+'px';
-    rule.style.transform=`scaleX(${tri(loop(t,2.6)).toFixed(3)})`;
-    loopTxt.style.transform=`translateX(${-((t*120)%520)}px)`;
+    rule.style.height=(4+22*((t*0.9)%1)).toFixed(1)+'px';
+    rule.style.transform=`scaleX(${0.35+0.65*((t*0.55)%1)})`;
+    loopTxt.style.transform=`translateX(${-((t*220)%640)}px)`;
   };
 }
