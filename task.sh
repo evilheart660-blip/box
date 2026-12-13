@@ -75,14 +75,17 @@ ffmpeg -y -loglevel error -i "out/${T}.mp4" \
 [ -s "out/${T}_sheet.jpg" ] || echo "WARN no sheet"
 
 # ---- BEAT GATE: longest run of near-identical frames on the finished MP4 ----
-echo "== beat gate (YAVG per frame, still = YAVG<1.0) =="
+# Measured at 540x960 with YDIF: at 270px a dark UI frame with thin text
+# under-reads as "still" even while the content moves (verified against the
+# same MP4: 270/YAVG said 3.5s still, 540/YDIF said 0.03s in that scene).
+echo "== beat gate (YDIF per frame @540, still = YDIF<1.0) =="
 ffmpeg -nostats -v info -i "out/${T}.mp4" \
-  -vf "scale=270:480,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG" \
-  -f null - 2>&1 | grep -o 'YAVG=[0-9.]*' | awk -F= '{print $2}' > /tmp/yavg_$T.txt
+  -vf "scale=540:960,signalstats,metadata=print:key=lavfi.signalstats.YDIF" \
+  -f null - 2>&1 | grep -o 'YDIF=[0-9.]*' | awk -F= '{print $2}' > /tmp/ydif_$T.txt
 python3 - "$T" <<'PY'
 import sys
 T=sys.argv[1]
-vals=[float(x) for x in open(f'/tmp/yavg_{T}.txt') if x.strip()]
+vals=[float(x) for x in open(f'/tmp/ydif_{T}.txt') if x.strip()]
 TH=1.0; FPS=30
 best=(0,0,0); run=1
 for i,v in enumerate(vals):
@@ -97,4 +100,4 @@ rm -rf "$FR"
 kill $SRV 2>/dev/null || true
 echo "== deliverable =="; ls -lh out/
 echo DONE_T1
-# task-id: 1797126036640808238
+# task-id: 1797127948676396038
