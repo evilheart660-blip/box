@@ -18,7 +18,9 @@ jobs:
         run: |
           set -e
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-pip zip fonts-noto-core fonts-noto-devanagari
+          # fonts-noto-devanagari does not exist on ubuntu-24.04; the repo ships
+          # reel2/fonts/NotoSansDevanagari.ttf and index.html loads it via @font-face.
+          sudo apt-get install -y -qq ffmpeg python3-pip zip fonts-noto-core || true
           python3 -m pip install --quiet --break-system-packages edge-tts
           node -v && npm -v
           cd "$GITHUB_WORKSPACE/work/reel2"
