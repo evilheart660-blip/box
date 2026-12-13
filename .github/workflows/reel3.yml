@@ -1,0 +1,78 @@
+name: reel3
+# Self-contained reel render: builds the VO (edge-tts) and patches the HTML
+# from voice/lines_new.json on the runner, then runs the existing reel2 pipeline.
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_min: {description: job timeout minutes, required: false, default: "45", type: string}
+jobs:
+  reel3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(github.event.inputs.timeout_min) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: work }
+
+      - name: toolchain
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip zip fonts-noto-core fonts-noto-devanagari
+          python3 -m pip install --quiet --break-system-packages edge-tts
+          node -v && npm -v
+          cd "$GITHUB_WORKSPACE/work/reel2"
+          npx --yes puppeteer@23 browsers install chrome 2>&1 | tail -3
+          CHROME_PATH=$(find "$HOME/.cache/puppeteer" -type f -name chrome -perm -u+x | head -1)
+          echo "CHROME_PATH=$CHROME_PATH"
+          [ -n "$CHROME_PATH" ] || { echo NO_CHROME_FOUND; exit 2; }
+          sudo ln -sf "$CHROME_PATH" /usr/local/bin/chromium
+          chromium --version || true
+
+      - name: build-vo
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/logs"
+          cd "$GITHUB_WORKSPACE/work"
+          export BOX_ROOT="$GITHUB_WORKSPACE/work"
+          python3 reel2/mkvo_new.py 2>&1 | tee "$GITHUB_WORKSPACE/logs/vo.txt"
+          ffmpeg -v error -y -i voice/vo_master.wav -c:a libmp3lame -b:a 128k reel2/vo.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 reel2/vo.mp3
+
+      - name: patch-html
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$GITHUB_WORKSPACE/work"
+          python3 reel2/patch_html.py 2>&1 | tee "$GITHUB_WORKSPACE/logs/patch.txt"
+          python3 reel2/rule0_gate.py 2>&1 | tee -a "$GITHUB_WORKSPACE/logs/patch.txt"
+
+      - name: render
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$GITHUB_WORKSPACE/work"
+          export BOX_ROOT="$GITHUB_WORKSPACE/work"
+          bash reel2/task_reel.sh 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+
+      - name: upload-mp4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel3-mp4
+          path: |
+            work/reel2/MEASURE_BUILD.mp4
+            work/reel2/contact.png
+          if-no-files-found: warn
+
+      - name: upload-log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel3-log
+          path: |
+            logs/stdout.txt
+            logs/vo.txt
+            logs/patch.txt
+          if-no-files-found: warn
