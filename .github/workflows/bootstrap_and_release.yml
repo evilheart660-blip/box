@@ -1,0 +1,45 @@
+name: Bootstrap, Test, Build APK & Release ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-test-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-java@v4
+        with: {distribution: "temurin", java-version: "17"}
+      - uses: subosito/flutter-action@v2
+        with: {channel: "stable"}
+      - name: Unpack Repo, Test Python & Build ZIP
+        run: |
+          python bootstrap_repo.py --zip
+          pip install -r requirements.txt
+          python -m compileall -q core agents tools skills engines main_orchestrator.py
+          python -m unittest discover -s tests -v
+          git config user.name "Autopilot-Bootstrap"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A && (git commit -m "feat: complete 11-agent OS + APK" || true) && (git push || true)
+      - name: Analyze, Test & Build Android APK
+        working-directory: mobile_app
+        run: |
+          cp lib/main.dart /tmp/main.dart && cp pubspec.yaml /tmp/pubspec.yaml && cp test/widget_test.dart /tmp/widget_test.dart
+          flutter create . --platforms=android --project-name autopilot_agent
+          cp /tmp/pubspec.yaml pubspec.yaml && cp /tmp/main.dart lib/main.dart && cp /tmp/widget_test.dart test/widget_test.dart
+          python3 -c 'from pathlib import Path; p=Path("android/app/src/main/AndroidManifest.xml"); p.write_text(p.read_text().replace("<application","<uses-permission android:name=\"android.permission.INTERNET\"/>\n<queries><intent><action android:name=\"android.intent.action.VIEW\"/><data android:scheme=\"https\"/></intent></queries>\n<application",1))'
+          flutter pub get && flutter analyze && flutter test && flutter build apk --release --dart-define=GH_OAUTH_CLIENT_ID=${{ vars.GH_OAUTH_CLIENT_ID }}
+      - name: Publish APK & Source ZIP to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: "Autopilot AI Agent APK + Source ZIP"
+          files: |
+            mobile_app/build/app/outputs/flutter-apk/app-release.apk
+            autopilot-video-studio.zip
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - if: failure() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
+        env: {TOK: "${{ secrets.TELEGRAM_BOT_TOKEN }}", CID: "${{ secrets.TELEGRAM_CHAT_ID }}"}
+        run: curl -s -X POST "https://api.telegram.org/bot${TOK}/sendMessage" -d "chat_id=${CID}&text=Build/Test Failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
