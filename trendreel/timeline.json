@@ -7,99 +7,99 @@
   "fps": 30,
   "w": 1080,
   "h": 1920,
-  "total": 55.38,
+  "total": 48.808,
   "scenes": [
    {
     "i": 1,
     "concept": "hook",
     "vo": "T1_L01.wav",
-    "vo_dur": 6.624,
+    "vo_dur": 4.714,
     "start": 0.0,
-    "end": 6.954,
-    "dur": 6.954
+    "end": 5.044,
+    "dur": 5.044
    },
    {
     "i": 2,
     "concept": "code_first",
     "vo": "T1_L02.wav",
-    "vo_dur": 4.968,
-    "start": 6.954,
-    "end": 12.252,
-    "dur": 5.298
+    "vo_dur": 4.811,
+    "start": 5.044,
+    "end": 10.185,
+    "dur": 5.141
    },
    {
     "i": 3,
     "concept": "repo_real",
     "vo": "T1_L03.wav",
-    "vo_dur": 5.88,
-    "start": 12.252,
-    "end": 18.462,
-    "dur": 6.21
+    "vo_dur": 5.149,
+    "start": 10.185,
+    "end": 15.664,
+    "dur": 5.479
    },
    {
     "i": 4,
     "concept": "six_skills",
     "vo": "T1_L04.wav",
-    "vo_dur": 5.64,
-    "start": 18.462,
-    "end": 24.432,
-    "dur": 5.97
+    "vo_dur": 5.271,
+    "start": 15.664,
+    "end": 21.265,
+    "dur": 5.601
    },
    {
     "i": 5,
     "concept": "tree_real",
     "vo": "T1_L05.wav",
-    "vo_dur": 5.592,
-    "start": 24.432,
-    "end": 30.354,
-    "dur": 5.922
+    "vo_dur": 5.057,
+    "start": 21.265,
+    "end": 26.652,
+    "dur": 5.387
    },
    {
     "i": 6,
     "concept": "pipeline",
     "vo": "T1_L06.wav",
-    "vo_dur": 4.032,
-    "start": 30.354,
-    "end": 34.716,
-    "dur": 4.362
+    "vo_dur": 4.127,
+    "start": 26.652,
+    "end": 31.109,
+    "dur": 4.457
    },
    {
     "i": 7,
     "concept": "terminal_real",
     "vo": "T1_L07.wav",
-    "vo_dur": 4.08,
-    "start": 34.716,
-    "end": 39.126,
-    "dur": 4.41
+    "vo_dur": 2.964,
+    "start": 31.109,
+    "end": 34.403,
+    "dur": 3.294
    },
    {
     "i": 8,
     "concept": "numbers",
     "vo": "T1_L08.wav",
-    "vo_dur": 4.896,
-    "start": 39.126,
-    "end": 44.352,
-    "dur": 5.226
+    "vo_dur": 4.229,
+    "start": 34.403,
+    "end": 38.962,
+    "dur": 4.559
    },
    {
     "i": 9,
     "concept": "render_truth",
     "vo": "T1_L09.wav",
-    "vo_dur": 5.592,
-    "start": 44.352,
-    "end": 50.274,
-    "dur": 5.922
+    "vo_dur": 5.015,
+    "start": 38.962,
+    "end": 44.307,
+    "dur": 5.345
    },
    {
     "i": 10,
     "concept": "cta",
     "vo": "T1_L10.wav",
-    "vo_dur": 4.776,
-    "start": 50.274,
-    "end": 55.38,
-    "dur": 5.106
+    "vo_dur": 4.171,
+    "start": 44.307,
+    "end": 48.808,
+    "dur": 4.501
    }
   ],
-  "vo_total": 52.08
+  "vo_total": 45.508
  }
 }

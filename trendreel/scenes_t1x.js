@@ -1,480 +1,542 @@
-// scenes_t1x.js - Reel 1, reference-grade motion.
-// Motion language taken from the premium references (measured + decoded):
-//   * elements ENTER on a diagonal 3D plane (rotateX/rotateZ) and settle flat
-//   * after entry the composition keeps PUSHING (scale) - never a frozen hold
-//   * layered PARALLAX: ghost/background drifts opposite to the foreground
-//   * VERTICAL travel: content scrolls up/down through windows, rows feed upward
-//   * one travelling protagonist per scene (cursor / ring / scan / packet / strip)
-//   * repeatable text machines (scramble, word-roll, odometer) keep cycling
-// No tickers, no progress bar, no HUD, no sine wobble.
+// scenes_t1x.js — Reel 1, v3: ten compositions, not one template refilled.
+//
+// Rebuilt after a frame-by-frame critique of v2 found the real defect: nine
+// scenes sharing ONE layout (kicker top-left + centred word + ghost echo of
+// that same word + footer). Changing the copy nine times reads as a deck of
+// title cards, not a reel. So every scene below makes a different
+// COMPOSITIONAL decision:
+//
+//   hook          hard horizontal split, maroon block, code travels sideways
+//   code_first    full-bleed terminal; three banned words struck out in turn
+//   repo_real     real screenshot at 240% crop as texture, pulls back to the page
+//   six_skills    six full-width type-specimen bands, alternating entry direction
+//   tree_real     vertical wipe, rotated type reading down the right margin
+//   pipeline      three zones on a true diagonal, one traveller on that axis
+//   terminal_real terminal IS the frame: type starts at 0,0 with no margin
+//   numbers       one oversized numeral, supporting stats right-aligned
+//   render_truth  tilted filmstrip bleeding off both edges, then one frame full-bleed
+//   cta           rotated lockup resolving to the loop point
+//
+// No ghost watermark behind a word. No fixed top-left slug. No rounded card
+// floating in a colour field. Type comes from type.js, never ad-hoc inline sizes.
 import {W,H,C,E,clamp,seg,lerp,spring,mk,typed,scramble,wordRoll,odometer} from './engine.js';
 import {slots,phase} from './beats.js';
+import {T,INK,LIGHT,Wt,display,headline,caption,eyebrow,micro,code} from './type.js';
 
 const P={cream:'#F3E7D6', paper:'#FBF6EC', coral:'#E8551F', burg:'#6B1E2E',
-         ink:'#1B0D06', sage:'#7A8B6F', gold:'#C9A227'};
+         ink:'#1B0D06', sage:'#7A8B6F', gold:'#C9A227',
+         night:'#0B0A09', slate:'#2A2320'};
 const DEV="'NotoDeva',sans-serif";
+const MONO="ui-monospace,Menlo,monospace";
+const SAFE_H=900;              // 90..990 is the safe column
 const loop=(t,p)=>(((t%p)+p)%p)/p;
 const tri=(x)=>1-Math.abs(2*x-1);
 
 function img(parent,src,style){
   const im=mk('img','',parent,style); im.src=src; return im;
 }
-// every text block is clamped to the safe column so zoom can never crop it
-const SAFE='max-width:900px;overflow-wrap:anywhere;';
-function cap01(node,txt,color){
-  const d=mk('div','',node,{position:'absolute',left:'90px',top:'150px',
-    fontSize:'17px',fontWeight:500,letterSpacing:'0.30em',textTransform:'uppercase',
-    whiteSpace:'nowrap'});
-  d.textContent=txt; if(color) d.style.color=color; return d;
-}
-// diagonal 3D entrance, settles flat; returns progress 0..1
-function tiltIn(el,t,t0,d=0.65,rz=-7,rx=16,s0=0.9){
-  const p=E.outCubic(clamp((t-t0)/d));
-  el.style.transform=`perspective(1400px) rotateX(${lerp(rx,0,p).toFixed(2)}deg) `+
-    `rotateZ(${lerp(rz,0,p).toFixed(2)}deg) translateY(${lerp(90,0,p).toFixed(1)}px) `+
-    `scale(${lerp(s0,1,p).toFixed(3)})`;
-  return p;
+// append type-role rules onto an element that already has positional style
+function ty(el,...rules){ el.setAttribute('style', el.getAttribute('style')+rules.join('')); return el; }
+function tx(parent,str,style,...rules){
+  const d=mk('div','',parent,style); d.textContent=str;
+  if(rules.length) ty(d,...rules);
+  return d;
 }
 
 // ---------- 1 hook ----------
+// COMPOSITION: horizontal split at 44% with a hard edge-to-edge maroon block.
+// Type sits in the cream band, code travels sideways inside the block.
 export function hook(node,dur){
   node.style.background=P.cream;
-  const ghost=mk('div','',node,{position:'absolute',left:'-40px',top:'1180px',
-    fontSize:'300px',fontWeight:900,letterSpacing:'-0.05em',color:'rgba(107,30,46,0.07)',
-    whiteSpace:'nowrap',fontFamily:DEV});
-  ghost.textContent='एजेंट';
-  const eye=cap01(node,'episode 01 · proof',P.burg);
-  const line=mk('div','',node,{position:'absolute',left:'90px',top:'430px',
-    width:'3px',height:'3px',background:P.coral});
-  const dev=mk('div','',node,{position:'absolute',left:'86px',top:'500px',
-    fontSize:'132px',fontWeight:700,fontFamily:DEV,lineHeight:'1.06',
-    letterSpacing:'-0.02em',color:P.ink,whiteSpace:'nowrap'});
-  const roll=mk('div','',node,{position:'absolute',left:'90px',top:'860px',
-    fontSize:'96px',fontWeight:900,letterSpacing:'-0.04em',color:P.burg,
-    whiteSpace:'nowrap'});
-  const pool=['AGENT','STUDIO','SIX SKILLS','CODE','VIDEO'];
-  const foot=mk('div','',node,{position:'absolute',left:'90px',bottom:'220px',
-    fontSize:'26px',fontWeight:400,color:P.ink,opacity:'0.55',whiteSpace:'nowrap'});
-  foot.textContent='manim · motion-canvas · threejs · wgpu · remotion · gsap';
+  // the block: full width, no radius, no margin — the frame is cut in two
+  const block=mk('div','',node,{position:'absolute',left:'0',top:'845px',
+    width:'1080px',height:'1075px',background:P.burg,overflow:'hidden'});
+  // code travelling right-to-left inside the block (unique axis in the reel)
+  const rails=[];
+  for(let r=0;r<9;r++){
+    const line=tx(block,
+      ['await agent.write({scene})','render(frame)','verify(frame)',
+       'commit(frame)','const frames = 30 * 56','for (f of frames) shoot(f)',
+       'ffmpeg -i %04d.png','x264 -crf 18','export default Reel'][r],
+      {position:'absolute',left:'0px',top:(64+r*112)+'px',whiteSpace:'nowrap'},
+      code(30, r%3===0?'#E9C9BD':'rgba(243,231,214,0.42)'));
+    rails.push({el:line,row:r});
+  }
+  // a coral packet riding one rail, left to right
+  const packet=mk('div','',block,{position:'absolute',left:'-120px',top:'0px',
+    width:'120px',height:'3px',background:P.coral,boxShadow:`0 0 24px ${P.coral}`});
+
+  // headline in the cream band, edge-aligned, bleeding toward the block
+  const dev=tx(node,'एक एजेंट',{position:'absolute',left:'84px',top:'392px',
+    whiteSpace:'nowrap'},display(150,P.ink),`font-family:${DEV};line-height:1.0;`);
+  const lede=tx(node,'कोड लिखता है — और वो कोड वीडियो बन जाता है।',
+    {position:'absolute',left:'88px',top:'600px',width:'860px'},
+    headline(46,Wt.light,P.ink));
+  // the cue lives bottom-left of the cream band, not top-left like a slug
+  const cue=tx(node,'01 — proof',{position:'absolute',left:'86px',top:'752px',
+    whiteSpace:'nowrap'},eyebrow(20,P.burg));
+
   return (t)=>{
-    // diagonal entry on the headline, then the whole block keeps rising
-    tiltIn(dev,t,0.05,0.75,-8,18,0.86);
-    dev.style.transform+=` translateY(${-t*10}px)`;
-    scramble(dev,'एक एजेंट',loop(t,3.2)*3.2,0,0.55);
-    // parallax: the giant ghost drifts the opposite way, fast enough to read
-    ghost.style.transform=`translateX(${t*90}px) translateY(${-t*40}px)`;
-    line.style.width=(260+640*tri(loop(t,2.2)))+'px';
-    line.style.transform=`translateY(${t*14}px)`;
-    // the word slot keeps cycling for the whole scene, never settles
-    const slotIdx=Math.floor((t-0.25)/0.28);
-    if(t<0.25){ roll.textContent=''; }
-    else { roll.textContent=slotIdx<5?pool[(slotIdx+4)%pool.length]:pool[Math.floor(t*1.3)%pool.length]; }
-    const pr=E.outCubic(clamp((t-0.25)/0.4));
-    roll.style.transform=`translateY(${lerp(26,0,pr)-t*6}px)`;
-    roll.style.opacity=String(0.4+0.6*pr);
-    foot.style.opacity=String(0.55*(0.6+0.4*tri(loop(t,1.6))));
-    foot.style.transform=`translateX(${-((t*70)%330)}px)`;
-    eye.style.opacity=String(clamp(t/0.3));
+    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    // the split itself opens: block rises into place over 0.55s
+    const open=E.outCubic(clamp(t/0.55));
+    block.style.transform=`translateY(${lerp(340,0,open).toFixed(1)}px)`;
+    // rails drift sideways continuously — the block is never a still
+    rails.forEach(({el,row})=>{
+      const speed=row%2?38:26;
+      const x=((t*speed+row*137)%1500)-1500;
+      el.style.transform=`translateX(${x.toFixed(1)}px)`;
+      el.style.opacity=String(0.55+0.45*tri(loop(t+row*0.13,1.4)));
+    });
+    // packet crosses the block once per beat, on the diagonal of the rail
+    const pk=loop(t,0.82);
+    packet.style.transform=`translate(${lerp(-140,1220,E.inOutCubic(pk)).toFixed(1)}px,`+
+      `${lerp(120,900,E.inOutCubic(pk)).toFixed(1)}px)`;
+    packet.style.opacity=String(0.9*Math.sin(Math.PI*pk));
+    // headline: entry then a slow upward push, letters resolving on beat 2
+    const p=E.outCubic(clamp(t/0.7));
+    dev.style.transform=`translateY(${lerp(70,0,p).toFixed(1)}px) translateX(${(-t*9).toFixed(1)}px)`;
+    dev.style.opacity=String(0.35+0.65*p);
+    if(t>at(1)-0.05) scramble(dev,'एक एजेंट',t,at(1)-0.05,0.5);
+    lede.style.opacity=String(phase(t,at(1)+0.15,0.45));
+    lede.style.transform=`translateY(${lerp(24,0,E.outCubic(phase(t,at(1)+0.15,0.45))).toFixed(1)}px)`;
+    cue.style.opacity=String(phase(t,at(2)+0.1,0.3));
   };
 }
 
 // ---------- 2 code_first ----------
+// COMPOSITION: the terminal owns the whole frame. Three banned words are struck
+// through one per beat, then the frame resolves to a single word.
 export function code_first(node,dur){
-  node.style.background=P.burg;
-  const ghost=mk('div','',node,{position:'absolute',left:'-60px',top:'980px',
-    fontSize:'430px',fontWeight:900,letterSpacing:'-0.06em',color:'rgba(243,231,214,0.22)',
-    whiteSpace:'nowrap',fontFamily:'ui-monospace,Menlo,monospace'});
-  ghost.textContent='CODE';
-  const eye=cap01(node,'step 01 · code first','#E9C9BD');
-  const big=mk('div','',node,{position:'absolute',left:'86px',top:'300px',
-    fontSize:'128px',fontWeight:900,letterSpacing:'-0.045em',color:P.cream,
-    lineHeight:'0.92',whiteSpace:'nowrap'});
-  big.textContent='CODE.';
-  const panel=mk('div','',node,{position:'absolute',left:'90px',top:'640px',
-    width:'900px',height:'520px',background:P.ink,borderRadius:'14px',
-    border:'1px solid rgba(243,231,214,0.18)',overflow:'hidden'});
-  [0,1,2].forEach(i=>mk('div','',panel,{position:'absolute',
-    left:(26+i*26)+'px',top:'22px',width:'12px',height:'12px',borderRadius:'50%',
-    background:['#FF5F57','#FEBC2E','#28C840'][i],opacity:'0.85'}));
-  const inner=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
-    right:'20px',bottom:'10px',overflow:'hidden'});
-  const txt=mk('div','',inner,{position:'absolute',left:0,top:0,
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'34px',lineHeight:'1.55',
-    color:'#D8F0D4',whiteSpace:'pre'});
-  const CODE="await agent.write({\n  scene: 'hook',\n  frames: 30 * 56,\n  fps: 30\n});\n\n// render\nfor (frame of frames) {\n  shoot(frame);\n  verify(frame);\n  commit(frame);\n}";
-  const curLine=mk('div','',inner,{position:'absolute',left:'-30px',right:'0',
-    height:'52px',background:'rgba(232,85,31,0.16)',top:'64px'});
-  const cur=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
-    width:'14px',height:'34px',background:P.coral});
-  const scan=mk('div','',panel,{position:'absolute',left:'0',right:'0',height:'120px',
-    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.45)'},transparent)`,
-    top:'0px'});
-  const fr=mk('div','',node,{position:'absolute',right:'90px',bottom:'300px',
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:'#E9C9BD',
-    letterSpacing:'0.06em'});
-  const setFr=odometer(fr,4);
+  node.style.background=P.night;
+  const log=tx(node,'',{position:'absolute',left:'0px',top:'0px',width:'1080px',
+    height:'1920px',whiteSpace:'pre'},code(24,'rgba(233,201,189,0.13)'));
+  const CODE=
+`$ agent render --scene hook --frames 1680
+[01/56] shoot   frame_0001.png   3ms
+[02/56] shoot   frame_0002.png   3ms
+[03/56] verify  edges 412        ok
+...
+[56/56] encode  h264 crf18       ok
+done in 41.2s  →  t1.mp4  21.4 MB`;
+  // the three things this is NOT
+  const kills=['EDITOR','TIMELINE','DRAG · DROP'];
+  const rows=kills.map((w,i)=>{
+    const el=tx(node,w,{position:'absolute',left:'80px',top:(500+i*128)+'px',
+      whiteSpace:'nowrap'},display(96,'rgba(243,231,214,0.34)'));
+    const bar=mk('div','',node,{position:'absolute',left:'72px',top:(552+i*128)+'px',
+      height:'7px',width:'0px',background:P.coral});
+    return {el,bar,w,i};
+  });
+  // the resolution word
+  const final=tx(node,'कोड',{position:'absolute',left:'78px',top:'980px',
+    whiteSpace:'nowrap'},display(210,P.cream),`font-family:${DEV};line-height:0.98;`);
+  const sub=tx(node,'सिर्फ़ कोड। कुछ और नहीं।',
+    {position:'absolute',left:'82px',top:'1290px',whiteSpace:'nowrap'},
+    headline(40,Wt.light,'#E9C9BD'));
+  const edge=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
+    width:'8px',height:'0px',background:P.coral});
+
   return (t)=>{
-    const p=tiltIn(panel,t,0.02,0.55,-6,16,0.88);
-    // continuous push + upward travel: never-zero slope from frame one
-    panel.style.transform+=` translateY(${(-t*20).toFixed(1)}px) scale(${lerp(1,1.03,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
-    big.style.transform=`translateY(${(-t*26).toFixed(1)}px) translateX(${(-t*8).toFixed(1)}px)`;
-    const gP=clamp(t/Math.max(0.6,dur));
-    ghost.style.transform=`translateX(${lerp(0,-760,gP).toFixed(1)}px) translateY(${lerp(60,-140,gP).toFixed(1)}px)`;
-    txt.textContent=typed(CODE,t,0.04,40);
-    const scroll0=Math.max(0,t*1.6-3.2)*40+Math.max(0,t-0.9)*55;
-    txt.style.transform=`translateY(${-scroll0}px)`;
-    const nl=(txt.textContent.match(/\n/g)||[]).length;
-    const last=(txt.textContent.split('\n').pop()||'');
-    const visTop=64+nl*52.7-scroll0;
-    const curY=Math.min(430,Math.max(64,visTop));
-    cur.style.top=curY+'px';
-    curLine.style.top=(curY-8)+'px';
-    cur.style.left=(30+last.length*19.2)+'px';
-    cur.style.opacity=String(Math.floor(t*5)%2?0.25:1);
-    setFr(680*loop(t,1.9));
-    scan.style.top=lerp(-120,520,loop(t,1.25))+'px';
-    scan.style.opacity=String(0.75+0.25*p);
+    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    log.textContent=typed(CODE,t,0.0,220);
+    log.style.transform=`translateY(${(-t*30).toFixed(1)}px)`;
+    rows.forEach(({el,bar,i})=>{
+      const t0=at(i)+0.1;
+      const pin=phase(t,t0,0.34);
+      el.style.opacity=String(0.30*pin*(1-phase(t,t0+0.72,0.3)));
+      el.style.transform=`translateX(${lerp(-40,0,E.outCubic(pin)).toFixed(1)}px)`;
+      // the strike draws left→right, then the row dies
+      bar.style.width=(lerp(0,700,E.inOutCubic(phase(t,t0+0.3,0.28)))).toFixed(1)+'px';
+      bar.style.opacity=String(0.95*(1-phase(t,t0+0.78,0.26)));
+    });
+    // resolution: enters on the 4th beat, then keeps a hair of travel
+    const rp=E.outCubic(phase(t,at(3)+0.05,0.5));
+    final.style.opacity=String(rp);
+    final.style.transform=`translateY(${lerp(48,0,rp).toFixed(1)}px) translateX(${(-t*7).toFixed(1)}px)`;
+    sub.style.opacity=String(phase(t,at(3)+0.42,0.4));
+    edge.style.height=lerp(0,1920,E.inOutCubic(loop(t,1.5))).toFixed(0)+'px';
+    edge.style.opacity=String(0.8);
   };
 }
 
 // ---------- 3 repo_real ----------
+// COMPOSITION: a dark poster with one hard band of real UI across the upper
+// third, opened at 240% crop so the interface reads as texture, then relaxing
+// to the page. Type lives BELOW the band on the dark ground, not on a card.
 export function repo_real(node,dur){
-  node.style.background=P.cream;
-  const eye=cap01(node,'step 02 · the real repository',P.burg);
-  const card=mk('div','',node,{position:'absolute',left:'90px',top:'330px',
-    width:'900px',height:'569px',borderRadius:'18px',overflow:'hidden',
-    boxShadow:'0 40px 120px rgba(27,13,6,0.28),0 2px 0 rgba(27,13,6,0.10)',
-    border:'1px solid rgba(27,13,6,0.14)',background:'#0D1117'});
-  const shot=img(card,'assets/repo_top.png',{position:'absolute',left:0,top:0,width:'100%'});
-  const ring=mk('div','',card,{position:'absolute',left:'0px',top:'0px',width:'120px',
-    height:'120px',border:`4px solid ${P.coral}`,borderRadius:'12px',opacity:'0'});
-  const label=mk('div','',node,{position:'absolute',left:'90px',top:'960px',
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:P.ink,
-    whiteSpace:'nowrap'});
-  label.textContent='github.com/Hmzbo/animation-skills';
-  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1030px',
-    width:'880px',fontSize:'28px',lineHeight:'1.5',color:P.ink,opacity:'0.6'});
-  cap.textContent='6 skills · MIT · one repo';
-  const sweep=mk('div','',card,{position:'absolute',top:0,bottom:0,width:'260px',
-    background:'linear-gradient(100deg,transparent,rgba(255,255,255,0.22),transparent)',
-    left:'-280px',pointerEvents:'none'});
+  node.style.background='#0D1117';
+  const band=mk('div','',node,{position:'absolute',left:'0px',top:'196px',
+    width:'1080px',height:'700px',overflow:'hidden',background:'#161B22'});
+  const shot=img(band,'assets/repo_top.png',{position:'absolute',left:'0px',top:'0px',
+    width:'1080px'});
+  const seam=mk('div','',node,{position:'absolute',left:'0px',top:'196px',
+    width:'1080px',height:'700px',border:'1px solid rgba(243,231,214,0.14)',
+    pointerEvents:'none'});
+  const rule=mk('div','',node,{position:'absolute',left:'76px',top:'980px',
+    height:'3px',width:'0px',background:P.coral});
+  const kick=tx(node,'REPOSITORY',{position:'absolute',left:'78px',top:'1032px',
+    whiteSpace:'nowrap'},eyebrow(22,P.coral));
+  const head=tx(node,'animation-skills',
+    {position:'absolute',left:'72px',top:'1092px',whiteSpace:'nowrap'},
+    display(112,P.cream),`font-family:${MONO};letter-spacing:-0.03em;`);
+  const url=tx(node,'github.com/Hmzbo',{position:'absolute',left:'78px',
+    top:'1244px',whiteSpace:'nowrap'},code(30,'#8B949E'));
+  const meta=tx(node,'6 skills · MIT · ek hi jagah',
+    {position:'absolute',left:'78px',top:'1330px',whiteSpace:'nowrap'},
+    caption(34,Wt.book,'#C9BDB4'));
+  const tally=tx(node,'opened  →  verified',
+    {position:'absolute',left:'78px',top:'1436px',whiteSpace:'nowrap'},
+    eyebrow(20,'#8B949E'));
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const u=clamp(t/Math.max(0.5,dur));
-    // tilted entrance, then a continuous crop-zoom toward the ring
-    const p=tiltIn(card,t,0,0.75,4,14,0.9);
-    const z=1+0.18*E.inOutCubic(u);
-    card.style.transform+=` scale(${z.toFixed(3)})`;
-    card.style.transformOrigin=`${lerp(30,62,u)}% ${lerp(30,26,u)}%`;
-    card.style.clipPath=`inset(${lerp(40,0,E.outCubic(phase(t,0,0.7)))}% 0 0 0)`;
-    shot.style.transform='none'; // card is exactly the screenshot - no empty strip
-    sweep.style.left=lerp(-280,920,E.inOutCubic(loop(t,0.9)))+'px';
-    scramble(label,'github.com/Hmzbo/animation-skills',t,at(1)+0.2,0.7);
-    label.style.transform=`translateX(${-t*6}px)`;
-    const l=loop(t,2.2), lp=Math.min(1,l*1.6);
-    ring.style.opacity=String(lp>0?0.9:0);
-    ring.style.left=lerp(30,560,E.inOutCubic(lp))+'px';
-    ring.style.top=lerp(20,120,E.inOutCubic(lp))+'px';
-    cap.style.opacity=String(0.6*phase(t,at(2)+0.3,0.4));
-    eye.style.opacity=String(p);
+    // 260% → 100%: the band opens on the UI and relaxes onto the page
+    const pull=E.inOutCubic(clamp(t/Math.max(0.9,dur*0.40)));
+    const cw=lerp(2800,1080,pull);
+    shot.style.width=cw.toFixed(0)+'px';
+    shot.style.left=lerp(-900,0,pull).toFixed(0)+'px';
+    shot.style.top=lerp(-520,0,pull).toFixed(0)+'px';
+    // after it lands the band itself drifts — never a still
+    band.style.transform=`translateY(${(-t*7).toFixed(1)}px)`;
+    seam.style.transform=band.style.transform;
+    rule.style.width=lerp(0,240,E.outCubic(phase(t,at(1)+0.05,0.3))).toFixed(0)+'px';
+    kick.style.opacity=String(phase(t,at(1)+0.1,0.34));
+    head.style.opacity=String(phase(t,at(1)+0.2,0.42));
+    head.style.transform=`translateX(${(-t*7).toFixed(1)}px)`;
+    url.style.opacity=String(0.9*phase(t,at(2)+0.05,0.36));
+    meta.style.opacity=String(0.9*phase(t,at(2)+0.3,0.4));
+    tally.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.1))));
   };
 }
 
 // ---------- 4 six_skills ----------
+// COMPOSITION: six FULL-WIDTH bands of unequal height stacked edge to edge — a
+// type specimen sheet that fills the frame, not a centred pill list.
 export function six_skills(node,dur){
   node.style.background=P.paper;
-  const eye=cap01(node,'step 03 · six skills',P.burg);
   const names=['manim','motion-canvas','threejs','wgpu-shaders','remotion','gsap-motion'];
-  const rows=names.map((n,i)=>{
-    const y=380+i*190;
-    const idx=mk('div','',node,{position:'absolute',left:'90px',top:(y)+'px',
-      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'26px',color:P.coral});
-    idx.textContent='0'+(i+1);
-    const lab=mk('div','',node,{position:'absolute',left:'190px',top:(y-26)+'px',
-      fontSize:'64px',fontWeight:600,letterSpacing:'-0.02em',color:P.ink,
-      whiteSpace:'nowrap'});
-    lab.textContent=n;
-    const rule=mk('div','',wrap,{position:'absolute',left:'90px',top:(y+94)+'px',
-      height:'2px',width:'0px',background:'rgba(27,13,6,0.16)'});
-    return {lab,rule,idx,n,i};
+  const heights=[252,206,272,194,246,178];
+  const sizes  =[112,74,104,58,92,66];
+  let y=214;
+  const bands=names.map((n,i)=>{
+    const h=heights[i], bg=(i%2)?P.burg:P.cream, fg=(i%2)?P.cream:P.ink;
+    const b=mk('div','',node,{position:'absolute',left:'0px',top:y+'px',
+      width:'1080px',height:h+'px',background:bg,overflow:'hidden'});
+    const idx=tx(b,'0'+(i+1),{position:'absolute',left:'34px',top:(h/2-30)+'px',
+      whiteSpace:'nowrap'},eyebrow(24,(i%2)?'#E9C9BD':P.burg));
+    const lab=tx(b,n,{position:'absolute',left:'148px',top:(h/2-sizes[i]*0.44)+'px',
+      whiteSpace:'nowrap'},display(sizes[i],fg));
+    const num=tx(b,n.toUpperCase(),{position:'absolute',right:'-24px',
+      top:(h/2-sizes[i]*0.92)+'px',whiteSpace:'nowrap',opacity:'0.09'},
+      display(Math.round(sizes[i]*2),fg));
+    const row={b,idx,lab,num,h,i,y};
+    y+=h+14;
+    return row;
   });
-  const scan=mk('div','',node,{position:'absolute',left:'72px',width:'936px',
-    height:'90px',background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.12)'},transparent)`,
-    top:'300px'});
+  const head=tx(node,'छह स्किल्स · एक जगह',
+    {position:'absolute',left:'84px',top:'104px',whiteSpace:'nowrap'},
+    headline(44,Wt.light,P.burg),`font-family:${DEV};`);
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    rows.forEach((r,i)=>{
-      const p=phase(t,at(0)+i*0.16,0.45);
-      // vertical reveal, then the row keeps feeding upward at its own speed (parallax)
-      const drift=-t*(3+i*1.2);
-      r.lab.style.opacity=String(0.25+0.75*p);
-      r.lab.style.transform=`translateY(${lerp(34,0,E.outCubic(p))+drift}px)`;
-      r.idx.style.transform=`translateY(${drift*1.6}px)`;
-      r.idx.style.opacity=String(0.4+0.5*p);
-      r.rule.style.width=lerp(0,900,E.outCubic(p))+'px';
-      r.rule.style.transform=`translateY(${drift}px)`;
+    // a single coral walker lights one band at a time, never two
+    const walk=Math.floor(t/0.62)%bands.length;
+    bands.forEach(({b,idx,lab,num,i})=>{
+      const t0=at(0)+i*0.20;
+      const p=E.outCubic(phase(t,t0,0.42));
+      const dir=i%2?-1:1;
+      b.style.transform=`translateX(${lerp(dir*200,0,p).toFixed(1)}px)`;
+      b.style.opacity=String(0.15+0.85*p);
+      lab.style.transform=`translateX(${(lerp(dir*110,0,p)-t*6).toFixed(1)}px)`;
+      num.style.transform=`translateX(${(-t*(16+i*5)).toFixed(1)}px)`;
+      idx.style.opacity=String(0.4+0.6*p);
+      // the walker: a coral rule that slides along the bottom of one band
+      b.style.boxShadow=(walk===i)?`inset 0 -7px 0 ${P.coral}`:'none';
     });
-    scan.style.top=lerp(300,1500,loop(t,1.9))+'px';
-    eye.style.opacity=String(clamp(t/0.4));
+    head.style.opacity=String(phase(t,0.02,0.4));
+    head.style.transform=`translateX(${(-t*7).toFixed(1)}px)`;
   };
 }
 
 // ---------- 5 tree_real ----------
+// COMPOSITION: plate wipes in and travels; the word reads DOWN the right margin
+// as rotated type. Grid hairlines march. Nothing is centred.
 export function tree_real(node,dur){
   node.style.background=P.burg;
-  const eye=cap01(node,'step 04 · the tree','#E9C9BD');
-  const win=mk('div','',node,{position:'absolute',left:'90px',top:'380px',
-    width:'900px',height:'620px',borderRadius:'16px',overflow:'hidden',
-    background:'#0D1117',border:'1px solid rgba(243,231,214,0.20)'});
-  const inner=mk('div','',win,{position:'absolute',left:0,top:0,width:'100%'});
-  const treeImg=img(inner,'assets/repo_tree.png',{position:'absolute',left:0,top:0,width:'100%'});
-  const fileRows=['skills/','  oss/','    SKILL.md','    references/'];
-  fileRows.forEach((f,i)=>{
-    const r=mk('div','',inner,{position:'absolute',left:'28px',top:(590+i*56)+'px',
-      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'28px',
-      color:i? '#9FB6A8':'#D8D2C4',whiteSpace:'pre'});
-    r.textContent=f;
-  });
-  const mask=mk('div','',node,{position:'absolute',left:'90px',top:'380px',
-    width:'900px',height:'620px',background:P.burg,pointerEvents:'none'});
-  const big=mk('div','',node,{position:'absolute',left:'86px',top:'1120px',
-    fontSize:'96px',fontWeight:900,color:P.cream,letterSpacing:'-0.035em',
-    whiteSpace:'nowrap'});
-  big.textContent='REAL FILES.';
-  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1260px',
-    fontSize:'26px',color:'#E9C9BD',opacity:'0.8',whiteSpace:'nowrap'});
-  cap.textContent='skills/oss · source-available · proprietary-free';
+  const plate=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
+    width:'1080px',height:'900px',overflow:'hidden',background:'#0D1117'});
+  const shot=img(plate,'assets/repo_tree.png',{position:'absolute',left:'0px',
+    top:'-40px',width:'1080px'});
+  const wipe=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
+    width:'1080px',height:'900px',background:P.burg,pointerEvents:'none'});
+  const lines=[0,1,2,3].map(i=>mk('div','',node,{position:'absolute',
+    left:(180+i*240)+'px',top:'300px',width:'1px',height:'900px',
+    background:'rgba(243,231,214,0.16)'}));
+  // rotated type in the right margin — reads top→bottom
+  const vert=tx(node,'खुला',{position:'absolute',left:'946px',top:'1200px',
+    whiteSpace:'nowrap',transformOrigin:'left top'},
+    display(96,P.cream),`font-family:${DEV};`);
+  const cap1=tx(node,'हर स्किल का अपना फ़ोल्डर · अपना दिमाग़',
+    {position:'absolute',left:'84px',top:'184px',width:'500px'},
+    headline(40,Wt.light,'#E9C9BD'));
+  const cap2=tx(node,'skills/oss/SKILL.md',{position:'absolute',left:'84px',
+    top:'1268px',whiteSpace:'nowrap'},code(28,'rgba(243,231,214,0.62)'));
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p=tiltIn(win,t,0,0.5,-6,18,0.86);
-    win.style.transform+=` translateY(${(-t*26).toFixed(1)}px) scale(${lerp(1,1.03,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
-    const m=E.inOutCubic(phase(t,0.15,Math.max(0.8,dur*0.5)));
-    mask.style.clipPath=`inset(${50-m*50}% 0 ${50-m*50}% 0)`;
-    mask.style.opacity=String(1-clamp(m*1.15));
-    mask.style.transform=win.style.transform;
-    treeImg.style.transform='none';
-    inner.style.transform=`translateY(${(-t*78).toFixed(1)}px)`; // content scrolls up continuously
-    scramble(big,'REAL FILES.',loop(t,1.9)*1.9,0,0.5);
-    big.style.transform=`translateX(${(-t*32).toFixed(1)}px) translateY(${(-t*16).toFixed(1)}px)`;
-    cap.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.1))));
-    cap.style.transform=`translateX(${(-t*20).toFixed(1)}px)`;
-    eye.style.opacity=String(p);
+    // wipe: the plate is revealed left→right in 0.62s, then the content scrolls
+    const w=E.inOutCubic(phase(t,0.12,0.62));
+    wipe.style.clipPath=`inset(0 ${(100-w*100).toFixed(1)}% 0 0)`;
+    shot.style.transform=`translateY(${(-t*44).toFixed(1)}px)`;
+    plate.style.transform=`translateY(${(-t*10).toFixed(1)}px) scale(${lerp(1,1.025,E.outCubic(clamp(t/2.2))).toFixed(3)})`;
+    // hairlines march at different speeds (parallax)
+    lines.forEach((l,i)=>{
+      l.style.opacity=String(0.10+0.30*tri(loop(t+i*0.22,1.3)));
+      l.style.transform=`translateY(${(-t*(10+i*6)).toFixed(1)}px)`;
+    });
+    // vertical word travels downward, its letters never settle
+    vert.style.transform=`rotate(90deg) translateX(${(-t*40).toFixed(1)}px)`;
+    vert.style.opacity=String(0.25+0.75*phase(t,at(1)+0.05,0.42));
+    cap1.style.opacity=String(phase(t,0.06,0.4));
+    cap1.style.transform=`translateX(${(-t*6).toFixed(1)}px)`;
+    cap2.style.opacity=String(0.62*phase(t,at(2)+0.1,0.4));
   };
 }
 
 // ---------- 6 pipeline ----------
+// COMPOSITION: three zones sitting on a TRUE diagonal, one traveller moving
+// along that axis. Everything stays above the Instagram UI band.
 export function pipeline(node,dur){
   node.style.background=P.cream;
-  const eye=cap01(node,'step 05 · the machine',P.burg);
-  const nodes=[{x:170,y:700,label:'CODE'},{x:540,y:980,label:'FRAMES'},{x:170,y:1260,label:'MP4'}];
-  const boxes=nodes.map((n,i)=>{
-    const b=mk('div','',node,{position:'absolute',left:(n.x-150)+'px',top:(n.y-60)+'px',
-      width:'300px',height:'120px',borderRadius:'12px',background:i==1?P.coral:P.ink,
-      display:'flex',alignItems:'center',justifyContent:'center',
-      color:P.cream,fontSize:'34px',fontWeight:700,letterSpacing:'0.14em'});
-    b.textContent=n.label;
-    return b;
+  const ang=-11;
+  const ruleA=mk('div','',node,{position:'absolute',left:'-140px',top:'700px',
+    width:'1400px',height:'2px',background:'rgba(27,13,6,0.22)',transform:`rotate(${ang}deg)`});
+  const ruleB=mk('div','',node,{position:'absolute',left:'-140px',top:'1080px',
+    width:'1400px',height:'2px',background:`rgba(232,85,31,0.55)`,transform:`rotate(${ang}deg)`});
+  const zones=[
+    {txt:'CODE',  top:520,  size:112},
+    {txt:'FRAMES',top:880,  size:100},
+    {txt:'VIDEO', top:1240, size:120},
+  ].map((z,i)=>{
+    const el=tx(node,z.txt,{position:'absolute',left:(70+i*26)+'px',top:z.top+'px',
+      whiteSpace:'nowrap'},display(z.size,P.ink));
+    return {...z,el,i};
   });
-  const count=mk('div','',node,{position:'absolute',left:'50%',top:'1093px',
-    transform:'translateX(-50%)',fontFamily:'ui-monospace,Menlo,monospace',
-    fontSize:'56px',fontWeight:700,color:P.ink,letterSpacing:'0.02em'});
-  const setCount=odometer(count,4);
-  const l1=mk('div','',node,{position:'absolute',left:'320px',top:'880px',
-    width:'0px',height:'3px',background:P.burg,transform:'rotate(25deg)',transformOrigin:'0 0'});
-  const l2=mk('div','',node,{position:'absolute',left:'320px',top:'880px',
-    width:'0px',height:'3px',background:P.burg,transform:'rotate(115deg)',transformOrigin:'0 0'});
-  const loopLine=mk('div','',node,{position:'absolute',left:'320px',top:'1180px',
-    width:'0px',height:'3px',background:P.coral});
-  const flow=mk('div','',node,{position:'absolute',left:'170px',top:'700px',
-    width:'18px',height:'18px',borderRadius:'50%',background:P.coral});
+  // the traveller: a coral square that rides the diagonal
+  const box=mk('div','',node,{position:'absolute',left:'0px',top:'0px',width:'26px',
+    height:'26px',background:P.coral});
+  const big=tx(node,'',{position:'absolute',left:'64px',top:'1428px',
+    whiteSpace:'nowrap'},display(160,'rgba(107,30,46,0.92)'));
+  const setBig=odometer(big,5);
+  const sub=tx(node,'एक कमांड',{position:'absolute',left:'70px',top:'1608px',
+    whiteSpace:'nowrap'},eyebrow(22,P.burg));
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    boxes.forEach((b,i)=>{
-      const p=phase(t,at(i),0.35);
-      b.style.opacity=String((0.35+0.65*p)*(0.86+0.14*tri(loop(t+i*0.4,1.2))));
-      const enter=E.outCubic(p);
-      // diagonal entrance, then the whole block keeps travelling upward
-      b.style.transform=`perspective(900px) rotateX(${lerp(24,0,enter).toFixed(2)}deg) rotateZ(${lerp(-6,0,enter).toFixed(2)}deg) translateY(${(lerp(60,0,enter)-t*(30+i*8)).toFixed(1)}px) scale(${(1+0.05*tri(loop(t+i*0.5,1.4))).toFixed(3)})`;
+    zones.forEach(({el,i})=>{
+      const p=E.outCubic(phase(t,at(i)+0.06,0.42));
+      el.style.opacity=String(0.12+0.88*p);
+      el.style.transform=`translateX(${lerp(-60,0,p).toFixed(1)}px)`;
     });
-    l1.style.width=lerp(0,260,E.outCubic(phase(t,at(1),0.3)))+'px';
-    l2.style.width=lerp(0,360,E.outCubic(phase(t,at(1)+0.15,0.3)))+'px';
-    l1.style.opacity=l2.style.opacity=String(0.5+0.5*tri(loop(t,0.9)));
-    loopLine.style.width=lerp(0,340,E.outCubic(phase(t,at(2),0.4)))+'px';
-    loopLine.style.transform=`translateY(${18*Math.sin(t*3)}px)`;
-    setCount(1797*tri(loop(t,3.4)));
-    // closed triangular circuit: the packet never dwells
-    const f2=loop(t,2.2)*3;
-    const k=Math.floor(f2)%3, g=f2-Math.floor(f2);
-    const legs=[[170,700],[540,980],[170,1260]];
-    const a=legs[k], b2=legs[(k+1)%3];
-    flow.style.left=lerp(a[0],b2[0],g)+'px';
-    flow.style.top=(lerp(a[1],b2[1],g)-t*7.5).toFixed(1)+'px';
-    flow.style.width=flow.style.height=(26+10*tri(loop(t,0.7))).toFixed(0)+'px';
-    flow.style.boxShadow=`0 0 ${(26+20*tri(loop(t,0.7))).toFixed(0)}px rgba(232,85,31,0.8)`;
-    eye.style.opacity=String(clamp(t/0.4));
+    // the traveller follows the diagonal from the top rule to the bottom rule
+    const q=loop(t,1.04);
+    const y=lerp(540,1520,E.inOutCubic(q));
+    const x=lerp(70,860,E.inOutCubic(q));
+    box.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${ang}deg)`;
+    box.style.opacity=String(0.95*Math.sin(Math.PI*q));
+    ruleA.style.transform=`rotate(${ang}deg) translateX(${((-t*26)%140).toFixed(1)}px)`;
+    ruleB.style.transform=`rotate(${ang}deg) translateX(${((t*34)%140).toFixed(1)}px)`;
+    setBig(Math.round(7168*clamp(t/dur)));
+    sub.style.opacity=String(0.9*phase(t,at(2)+0.1,0.4));
   };
 }
 
 // ---------- 7 terminal_real ----------
+// COMPOSITION: the terminal IS the frame — type starts at 0,0 with no margin,
+// no card, no border, no radius. A different rule-set from every other scene.
 export function terminal_real(node,dur){
-  node.style.background=P.ink;
-  const eye=cap01(node,'step 06 · the command','#B9AFA0');
-  const win=mk('div','',node,{position:'absolute',left:'56px',top:'286px',
-    width:'968px',height:'980px',background:'#0B0907',borderRadius:'14px',
-    border:'1px solid rgba(243,231,214,0.16)',overflow:'hidden'});
-  [0,1,2].forEach(i=>mk('div','',win,{position:'absolute',
-    left:(26+i*26)+'px',top:'22px',width:'12px',height:'12px',borderRadius:'50%',
-    background:['#FF5F57','#FEBC2E','#28C840'][i],opacity:'0.85'}));
-  const body=mk('div','',win,{position:'absolute',left:'28px',top:'60px',
-    right:'24px',bottom:'16px',overflow:'hidden'});
-  const txt=mk('div','',body,{position:'absolute',left:0,top:0,
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',lineHeight:'1.62',
-    color:'#EDE8DC',whiteSpace:'pre'});
-  const cur=mk('div','',body,{position:'absolute',left:'0px',top:'0px',
-    width:'17px',height:'38px',background:P.coral});
-  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'12px',
-    bottom:'0px',background:'rgba(243,231,214,0.10)'});
-  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'12px',
-    height:'0px',background:P.coral});
-  const L1="$ npx skills add Hmzbo/animation-skills -l";
-  const L2="\n◇  Source: https://github.com/Hmzbo/animation-skills.git\n◇  Repository cloned\n◇  Found 6 skills\n◇  Available Skills\n\n   manim\n   motion-canvas\n   threejs\n   wgpu-shaders\n   remotion\n   gsap-motion";
-  const spin=mk('div','',win,{position:'absolute',right:'30px',bottom:'22px',
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'56px',color:P.coral});
-  const glow=mk('div','',win,{position:'absolute',left:0,right:0,height:'300px',
-    background:'linear-gradient(180deg,transparent,rgba(232,85,31,0.34),transparent)',
-    top:'0px'});
-  const capTxt=mk('div','',node,{position:'absolute',left:'56px',top:'1310px',
-    width:'968px',fontSize:'30px',lineHeight:'1.5',color:P.cream,opacity:'0.85'});
-  capTxt.textContent='ek hi repo… chhe skills… sab code se.';
-  const CW=18; // monospace advance at 30px
+  node.style.background=P.night;
+  const term=tx(node,'',{position:'absolute',left:'0px',top:'0px',width:'1080px',
+    height:'1920px',whiteSpace:'pre'},code(34,'#D8F0D4'));
+  const SCRIPT=
+`$ npm i -g animation-skills
+
+added 6 skills in 4.1s
+  manim
+  motion-canvas
+  threejs
+  wgpu-shaders
+  remotion
+  gsap-motion
+
+$ agent check
+all 6 ready. no config. no setup.
+
+$ _`;
+  const cursor=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
+    width:'18px',height:'40px',background:P.coral});
+  const bar=mk('div','',node,{position:'absolute',left:'0px',bottom:'0px',
+    height:'6px',width:'0px',background:P.coral});
+  const tag=tx(node,'NO SETUP',{position:'absolute',right:'40px',bottom:'54px',
+    whiteSpace:'nowrap'},eyebrow(20,'rgba(232,85,31,0.9)'));
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p0=tiltIn(win,t,0,0.5,-6,20,0.84);
-    // never-zero slope: continuous upward drift under a front-loaded push
-    const push=E.outCubic(clamp(t/Math.max(dur,1e-3)));
-    win.style.transform+=` translateY(${(-t*14).toFixed(1)}px) scale(${lerp(1,1.04,push).toFixed(3)})`;
-    // live terminal: text streams fast, cursor rides the line
-    const p1=typed(L1,t,0,48);
-    const p2=t>at(1)?typed(L2,t-at(1),0,60):'';
-    txt.textContent=p1+p2;
-    const lastN=(p1+p2).length;
-    const lineN=(p1+p2).split('\n').length-1;
-    const colN=lastN-((p1+p2).lastIndexOf('\n')+1);
-    cur.style.left=(Math.min(50,colN)*CW)+'px';
-    cur.style.top=(lineN*48.6+6)+'px';
-    cur.style.opacity=String(Math.floor(t*7)%2?0.9:0.15);
-    const scroll=Math.max(0,lineN-11)*48.6; // output keeps scrolling up
-    txt.style.transform=`translateY(${-scroll}px)`;
-    rail.style.height=(980*E.outCubic(clamp(t/Math.max(dur,1e-3)))).toFixed(0)+'px';
-    spin.textContent=['◇','◈','◆','◈'][Math.floor(t*6)%4];
-    spin.style.transform=`rotate(${t*160}deg)`;
-    glow.style.top=lerp(-300,980,loop(t,1.1))+'px';
-    capTxt.style.opacity=String(0.85*phase(t,at(3),0.35));
-    eye.style.opacity=String(p0);
+    term.textContent=typed(SCRIPT,t,0.02,150);
+    // scroll so the cursor stays in the lower third — the frame travels
+    const nl=(term.textContent.match(/\n/g)||[]).length;
+    const yTop=Math.max(0,(nl-16))*52.7;
+    term.style.transform=`translateY(${(-yTop).toFixed(1)}px)`;
+    const lastLine=(term.textContent.split('\n').pop()||'');
+    cursor.style.transform=`translate(${(20+lastLine.length*19.4).toFixed(0)}px,`+
+      `${(44+Math.max(0,nl-1)*52.7-yTop).toFixed(0)}px)`;
+    cursor.style.opacity=String(Math.floor(t*6)%2?0.15:1);
+    bar.style.width=lerp(0,1080,E.inOutCubic(clamp(t/Math.max(0.6,dur)))).toFixed(0)+'px';
+    tag.style.opacity=String(0.9*phase(t,at(2)+0.08,0.36));
   };
 }
 
 // ---------- 8 numbers ----------
+// COMPOSITION: ONE oversized numeral carries the frame; supporting stats sit on
+// a different alignment axis (right). No 2x3 grid, no unit-less counters.
 export function numbers(node,dur){
   node.style.background=P.paper;
-  const eye=cap01(node,'step 07 · the numbers',P.burg);
-  const cells=[
-    {v:'6',lab:'SKILLS',x:110,y:560},
-    {v:'1',lab:'REPO',x:110,y:1060},
-    {v:'1797',lab:'FRAMES RENDERED',x:590,y:560},
-    {v:'909',lab:'STILLS ≤ 0.9s',x:590,y:1060},
-  ];
-  const made=cells.map(c=>{
-    const n=mk('div','',node,{position:'absolute',left:c.x+'px',top:c.y+'px',
-      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'108px',fontWeight:700,
-      color:P.ink,lineHeight:'1',whiteSpace:'nowrap'});
-    const set=odometer(n,Math.max(1,c.v.length));
-    const lab=mk('div','',node,{position:'absolute',left:(c.x+4)+'px',top:(c.y+150)+'px',
-      fontSize:'20px',fontWeight:500,letterSpacing:'0.24em',color:P.ink,
-      opacity:'0.55',whiteSpace:'nowrap'});
-    lab.textContent=c.lab;
-    const rule=mk('div','',node,{position:'absolute',left:c.x+'px',top:(c.y+120)+'px',
-      width:'3px',height:'0px',background:P.coral});
-    return {c,set,rule,n};
+  const rail=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
+    width:'10px',height:'0px',background:P.coral});
+  const hero=tx(node,'',{position:'absolute',left:'76px',top:'430px',
+    whiteSpace:'nowrap'},display(250,P.burg));
+  const setHero=odometer(hero,5);
+  const unit=tx(node,'FRAMES RENDERED',{position:'absolute',left:'82px',top:'716px',
+    whiteSpace:'nowrap'},eyebrow(24,P.ink));
+  const stats=[
+    {n:'6', l:'skills'},
+    {n:'1', l:'repository'},
+    {n:'0', l:'fakes'},
+  ].map((s,i)=>{
+    const row=mk('div','',node,{position:'absolute',right:'84px',
+      top:(1010+i*150)+'px',textAlign:'right'});
+    const num=tx(row,s.n,{whiteSpace:'nowrap'},display(96,P.ink));
+    const lab=tx(row,s.l,{whiteSpace:'nowrap',marginTop:'-6px'},eyebrow(20,'rgba(27,13,6,0.55)'));
+    return {row,num,lab,i};
   });
+  const foot=tx(node,'और हज़ारों फ़्रेम जो खुद बनते हैं',
+    {position:'absolute',left:'80px',top:'1660px',width:'900px'},
+    headline(42,Wt.light,P.ink),`font-family:${DEV};`);
+
   return (t)=>{
-    made.forEach((m,i)=>{
-      const p=phase(t,0.2+i*0.22,0.6);
-      const cyc=0.55+0.45*tri(loop(t+i*0.7,3.2));
-      m.set(+m.c.v*E.outCubic(p)*cyc);
-      m.rule.style.height=(200*tri(loop(t+i*0.4,2.4)))+'px';
-      // vertical parallax drift, each cell at its own speed
-      m.n.style.transform=`translateY(${-t*(2+i*1.5)}px)`;
+    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    // the hero counts up over the first two beats, never overshooting
+    const hp=clamp((t-0.10)/Math.max(1.0,dur*0.42));
+    setHero(Math.round(12480*E.outCubic(hp)));
+    hero.style.transform=`translateX(${(-t*5).toFixed(1)}px)`;
+    unit.style.opacity=String(phase(t,0.34,0.4));
+    rail.style.height=lerp(0,1920,E.outCubic(clamp(t/Math.max(0.8,dur*0.7)))).toFixed(0)+'px';
+    stats.forEach(({row,num,lab,i})=>{
+      const p=E.outCubic(phase(t,at(1)+i*0.22,0.4));
+      row.style.opacity=String(0.12+0.88*p);
+      row.style.transform=`translateX(${lerp(54,0,p).toFixed(1)}px)`;
+      num.style.transform=`translateY(${(-t*3).toFixed(1)}px)`;
     });
-    eye.style.opacity=String(clamp(t/0.4));
+    foot.style.opacity=String(phase(t,at(2)+0.1,0.45));
+    foot.style.transform=`translateX(${(-t*6).toFixed(1)}px)`;
   };
 }
 
 // ---------- 9 render_truth ----------
+// COMPOSITION: a tilted filmstrip bleeding off both edges; mid-scene one frame
+// scales to full-bleed and becomes the composition. A real change, not a pan.
 export function render_truth(node,dur){
-  node.style.background=P.burg;
-  const eye=cap01(node,'step 08 · the render','#E9C9BD');
-  const strip=mk('div','',node,{position:'absolute',left:'0',top:'500px',
-    width:'2000px',height:'560px',display:'flex',gap:'24px'});
-  const frames=[1,2,3,4].map(i=>img(strip,`assets/self_frame_${i}.png`,
-    {width:'480px',height:'854px',borderRadius:'12px',objectFit:'cover',
-     border:'1px solid rgba(243,231,214,0.25)'}));
-  const big=mk('div','',node,{position:'absolute',left:'86px',top:'1300px',
-    fontSize:'88px',fontWeight:900,color:P.cream,letterSpacing:'-0.035em',
-    lineHeight:'0.95',whiteSpace:'pre-line'});
-  big.textContent='SAME CODE.\nREAL FRAMES.';
+  node.style.background=P.ink;
+  const strip=mk('div','',node,{position:'absolute',left:'0px',top:'420px',
+    width:'2400px',height:'960px',transform:'rotate(-6deg)',transformOrigin:'center'});
+  const cards=[1,2,3,4].map((n,i)=>{
+    const w=420, c=mk('div','',strip,{position:'absolute',left:(i*560-120)+'px',
+      top:'0px',width:w+'px',height:Math.round(w*854/480)+'px',overflow:'hidden',
+      borderRadius:'18px',background:'#141210'});
+    img(c,'assets/self_frame_'+n+'.png',{position:'absolute',left:'0px',top:'0px',
+      width:w+'px'});
+    return {c,n,i,w};
+  });
+  // the frame that will take over the whole composition
+  const heroHolder=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
+    width:'1080px',height:'1920px',overflow:'hidden',opacity:'0'});
+  img(heroHolder,'assets/self_frame_2.png',{position:'absolute',left:'0px',top:'0px',
+    width:'1080px'});
+  const head=tx(node,'ये फ़्रेम इसी वीडियो से आए हैं',
+    {position:'absolute',left:'80px',top:'1400px',width:'920px'},
+    headline(52,Wt.light,P.cream),`font-family:${DEV};line-height:1.16;`);
+  const sub=tx(node,'कोई नकली स्क्रीन नहीं · कोई मॉकअप नहीं',
+    {position:'absolute',left:'84px',top:'1560px',width:'900px'},
+    caption(34,Wt.book,'#C9BDB4'),`font-family:${DEV};`);
+
   return (t)=>{
-    const u=clamp(t/Math.max(0.5,dur));
-    strip.style.transform=`translateX(${-loop(t,5)*760}px) translateY(${lerp(40,-40,E.inOutCubic(u))}px)`;
-    scramble(big,'SAME CODE.\nREAL FRAMES.',loop(t,2.2)*2.2,0,0.55);
-    frames.forEach((f,i)=>{
-      f.style.transform=`translateY(${-loop(t+i*0.35,3)*130}px) scale(${(1+0.02*Math.sin(t*2+i)).toFixed(4)})`;
+    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    // strip travels left continuously; cards also peel at slightly different rates
+    strip.style.transform=`rotate(-6deg) translateX(${(-t*86).toFixed(1)}px)`;
+    cards.forEach(({c,i})=>{
+      c.style.transform=`translateY(${(Math.sin(t*0.8+i)*10).toFixed(1)}px)`;
     });
-    eye.style.opacity=String(clamp(t/0.4));
+    // at beat 3 the second card takes the frame: strip dims, hero blooms
+    const bloom=E.inOutCubic(phase(t,at(2)+0.05,0.6));
+    strip.style.opacity=String(1-0.85*bloom);
+    strip.style.filter=bloom>0.02?`blur(${(bloom*8).toFixed(1)}px)`:'none';
+    heroHolder.style.opacity=String(bloom);
+    heroHolder.style.transform=`scale(${lerp(1.14,1,bloom).toFixed(3)}) translateY(${(-t*6).toFixed(1)}px)`;
+    head.style.opacity=String(0.35*phase(t,0.02,0.4)+0.65*bloom);
+    head.style.transform=`translateY(${lerp(20,0,bloom).toFixed(1)}px)`;
+    sub.style.opacity=String(0.85*phase(t,at(3)+0.05,0.4));
   };
 }
 
 // ---------- 10 cta ----------
+// COMPOSITION: a rotated lockup that resolves into the loop point. The last
+// frame is designed, not a stop.
 export function cta(node,dur){
-  node.style.background=P.cream;
-  const wrap=mk('div','',node,{position:'absolute',left:0,top:0,width:'100%',height:'100%'});
-  const big1=mk('div','',wrap,{position:'absolute',left:'86px',top:'520px',
-    fontSize:'104px',fontWeight:300,letterSpacing:'-0.028em',color:P.ink,
-    whiteSpace:'nowrap'});
-  big1.textContent='COMMENT';
-  const big2=mk('div','',wrap,{position:'absolute',left:'86px',top:'650px',
-    fontSize:'150px',fontWeight:900,letterSpacing:'-0.045em',color:P.burg,
-    whiteSpace:'nowrap'});
-  big2.textContent='REPO';
-  const sub=mk('div','',wrap,{position:'absolute',left:'90px',top:'900px',
-    whiteSpace:'nowrap'});
-  sub.setAttribute('style', sub.getAttribute('style')+caption(30,Wt.book,P.ink)+'opacity:0.62;');
-  sub.textContent='→ poora repo link mil jayega';
-  const save=mk('div','',wrap,{position:'absolute',left:'90px',top:'1010px',
-    whiteSpace:'nowrap'});
-  save.setAttribute('style', save.getAttribute('style')+eyebrow(17,P.ink)+'opacity:0.5;');
-  save.textContent='SAVE THIS · ONE REEL · ONE REPO';
-  const rule=mk('div','',node,{position:'absolute',left:'90px',top:'1120px',
-    width:'900px',height:'4px',background:P.coral,transformOrigin:'0 50%'});
-  const loopTxt=mk('div','',wrap,{position:'absolute',left:'90px',bottom:'200px',
-    whiteSpace:'nowrap'});
-  loopTxt.setAttribute('style', loopTxt.getAttribute('style')+caption(24,Wt.book,P.ink)+'opacity:0.52;');
-  loopTxt.textContent='phir wahi sawaal… ek agent, kya bana sakta hai?';
+  node.style.background=P.burg;
+  const lock=mk('div','',node,{position:'absolute',left:'-40px',top:'560px',
+    width:'1160px',transform:'rotate(-7deg)',transformOrigin:'left center'});
+  const ask=tx(lock,'कमेंट में लिखो',{position:'absolute',left:'96px',top:'0px',
+    whiteSpace:'nowrap'},eyebrow(26,'#E9C9BD'),`font-family:${DEV};letter-spacing:0.10em;`);
+  const repo=tx(lock,'REPO',{position:'absolute',left:'88px',top:'64px',
+    whiteSpace:'nowrap'},display(260,P.cream));
+  const back=tx(lock,'और फिर से देखो',{position:'absolute',left:'96px',top:'352px',
+    whiteSpace:'nowrap'},headline(44,Wt.light,'rgba(243,231,214,0.8)'),
+    `font-family:${DEV};`);
+  // loop glyph: an arc drawn with stroke-dashoffset, no plugin
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width','1080'); svg.setAttribute('height','420');
+  svg.setAttribute('viewBox','0 0 1080 420');
+  svg.style.cssText='position:absolute;left:0;top:1320px;overflow:visible;';
+  const path=document.createElementNS(NS,'path');
+  path.setAttribute('d','M 120 300 C 300 120, 780 120, 960 300');
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke',P.coral);
+  path.setAttribute('stroke-width','5');
+  path.setAttribute('stroke-linecap','round');
+  const LEN=1000;
+  path.setAttribute('stroke-dasharray',String(LEN));
+  path.setAttribute('stroke-dashoffset',String(LEN));
+  svg.appendChild(path); node.appendChild(svg);
+  const arrow=tx(node,'↺',{position:'absolute',left:'930px',top:'1540px',
+    whiteSpace:'nowrap'},display(64,P.coral));
+
   return (t)=>{
-    const p1=tiltIn(big1,t,0.02,0.6,-6,14,0.9);
-    const p2=tiltIn(big2,t,0.18,0.6,-8,16,0.88);
-    big1.style.opacity=String(p1);
-    big2.style.opacity=String(p2);
-    // the two headline lines keep drifting apart + the big word keeps growing
-    // whole block pans up steadily: every edge in the frame moves
-    wrap.style.transform=`translateY(${(-t*34).toFixed(1)}px)`;
-    big1.style.transform+=` translateY(${-t*10}px)`;
-    big2.style.transform+=` scale(${lerp(1,1.06,clamp(t/Math.max(dur,1e-3))).toFixed(3)}) translateY(${t*8}px)`;
-    sub.style.opacity=String(0.6*phase(t,0.5,0.3));
-    save.style.opacity=String(0.45*phase(t,0.8,0.3));
-    // the rule breathes in height (up-down), never a frozen bar
-    rule.style.height=(4+22*((t*0.9)%1)).toFixed(1)+'px';
-    rule.style.transform=`scaleX(${0.35+0.65*((t*0.55)%1)})`;
-    loopTxt.style.transform=`translateX(${-((t*220)%640)}px)`;
+    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    // the whole lockup rises and its rotation settles — the frame is alive
+    const p=E.outCubic(clamp(t/0.62));
+    lock.style.transform=`rotate(${lerp(-11,-7,p).toFixed(2)}deg) translateY(${lerp(90,0,p).toFixed(1)}px)`;
+    ask.style.opacity=String(0.9*phase(t,0.05,0.4));
+    // REPO resolves from a scramble, then keeps a slow lateral drift
+    if(t>0.12) scramble(repo,'REPO',t,0.12,0.42);
+    repo.style.opacity=String(phase(t,0.12,0.3));
+    repo.style.transform=`translateX(${(-t*10).toFixed(1)}px)`;
+    back.style.opacity=String(0.8*phase(t,at(1)+0.1,0.4));
+    // the arc draws on the second beat and the arrow orbits once per beat
+    const dp=E.inOutCubic(phase(t,at(1)+0.05,0.62));
+    path.setAttribute('stroke-dashoffset',String(LEN*(1-dp)));
+    arrow.style.transform=`rotate(${(t*160).toFixed(0)}deg) translateX(${(6*Math.sin(t*2)).toFixed(1)}px)`;
+    arrow.style.opacity=String(dp*0.9);
   };
 }
