@@ -105,16 +105,16 @@ window.seek = (t) => {
   // ---- CAMERA: one continuous push-in per scene, never bounces ----------
   const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
   const ease = E.inOutCubic(u);
-  const zoom = 1.0 + 0.20 * ease;             // real push: 20% over the scene
-  const panX = lerp(0, -26, ease);
-  const panY = lerp(14, -14, ease);
-  const tilt = lerp(0, -0.8, ease);           // a hair of dutch angle
+  const zoom = 1.0 + 0.08 * ease;             // push, but never past the safe area
+  const panX = lerp(0, -16, ease);
+  const panY = lerp(10, -10, ease);
+  const tilt = lerp(0, -0.5, ease);           // a hair of dutch angle
   cur.node.style.transformOrigin = '50% 46%';
   cur.node.style.transform =
     `perspective(2200px) translate3d(${panX.toFixed(2)}px,${panY.toFixed(2)}px,0) ` +
     `rotate(${tilt.toFixed(3)}deg) scale(${zoom.toFixed(5)})`;
-  // quick 3-frame fade-in on each cut - a cut with a breath, not a hard blink
-  cur.node.style.opacity = String(Math.min(1, lt / 0.1));
+  // quick 3-frame fade-in on each cut - a cut with a breath, never a blank frame
+  cur.node.style.opacity = String(Math.min(1, 0.45 + lt / 0.055));
 
   const fr = Math.floor(t * 30);
   if (grainEl) grainEl.style.backgroundPosition = `${(fr % 3)}px ${((fr * 2) % 3)}px`;

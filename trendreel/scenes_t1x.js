@@ -59,11 +59,14 @@ export function hook(node,dur){
     tiltIn(dev,t,0.05,0.75,-8,18,0.86);
     dev.style.transform+=` translateY(${-t*10}px)`;
     scramble(dev,'एक एजेंट',loop(t,3.2)*3.2,0,0.55);
-    // parallax: the giant ghost drifts the opposite way at ~0.35x
-    ghost.style.transform=`translateX(${t*38}px) translateY(${-t*22}px)`;
+    // parallax: the giant ghost drifts the opposite way, fast enough to read
+    ghost.style.transform=`translateX(${t*90}px) translateY(${-t*40}px)`;
     line.style.width=(260+640*tri(loop(t,2.2)))+'px';
     line.style.transform=`translateY(${t*14}px)`;
-    wordRoll(roll,'VIDEO',pool,t,0.25,0.12);
+    // the word slot keeps cycling for the whole scene, never settles
+    const slotIdx=Math.floor((t-0.25)/0.28);
+    if(t<0.25){ roll.textContent=''; }
+    else { roll.textContent=slotIdx<5?pool[(slotIdx+4)%pool.length]:pool[Math.floor(t*1.3)%pool.length]; }
     const pr=E.outCubic(clamp((t-0.25)/0.4));
     roll.style.transform=`translateY(${lerp(26,0,pr)-t*6}px)`;
     roll.style.opacity=String(0.4+0.6*pr);
@@ -137,17 +140,17 @@ export function repo_real(node,dur){
   node.style.background=P.cream;
   const eye=cap01(node,'step 02 · the real repository',P.burg);
   const card=mk('div','',node,{position:'absolute',left:'90px',top:'330px',
-    width:'900px',height:'1100px',borderRadius:'18px',overflow:'hidden',
+    width:'900px',height:'569px',borderRadius:'18px',overflow:'hidden',
     boxShadow:'0 40px 120px rgba(27,13,6,0.28),0 2px 0 rgba(27,13,6,0.10)',
     border:'1px solid rgba(27,13,6,0.14)',background:'#0D1117'});
   const shot=img(card,'assets/repo_top.png',{position:'absolute',left:0,top:0,width:'100%'});
   const ring=mk('div','',card,{position:'absolute',left:'0px',top:'0px',width:'120px',
     height:'120px',border:`4px solid ${P.coral}`,borderRadius:'12px',opacity:'0'});
-  const label=mk('div','',node,{position:'absolute',left:'90px',top:'1480px',
+  const label=mk('div','',node,{position:'absolute',left:'90px',top:'960px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:P.ink,
     whiteSpace:'nowrap'});
   label.textContent='github.com/Hmzbo/animation-skills';
-  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1550px',
+  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1030px',
     width:'880px',fontSize:'28px',lineHeight:'1.5',color:P.ink,opacity:'0.6'});
   cap.textContent='6 skills · MIT · one repo';
   const sweep=mk('div','',card,{position:'absolute',top:0,bottom:0,width:'260px',
@@ -162,7 +165,7 @@ export function repo_real(node,dur){
     card.style.transform+=` scale(${z.toFixed(3)})`;
     card.style.transformOrigin=`${lerp(30,62,u)}% ${lerp(30,26,u)}%`;
     card.style.clipPath=`inset(${lerp(40,0,E.outCubic(phase(t,0,0.7)))}% 0 0 0)`;
-    shot.style.transform=`translateY(${-loop(t,5.5)*320}px)`;
+    shot.style.transform='none'; // card is exactly the screenshot - no empty strip
     sweep.style.left=lerp(-280,920,E.inOutCubic(loop(t,0.9)))+'px';
     scramble(label,'github.com/Hmzbo/animation-skills',t,at(1)+0.2,0.7);
     label.style.transform=`translateX(${-t*6}px)`;
@@ -201,7 +204,7 @@ export function six_skills(node,dur){
     rows.forEach((r,i)=>{
       const p=phase(t,at(0)+i*0.16,0.45);
       // vertical reveal, then the row keeps feeding upward at its own speed (parallax)
-      const drift=-t*(6+i*2.2);
+      const drift=-t*(3+i*1.2);
       r.lab.style.opacity=String(0.25+0.75*p);
       r.lab.style.transform=`translateY(${lerp(34,0,E.outCubic(p))+drift}px)`;
       r.idx.style.transform=`translateY(${drift*1.6}px)`;
@@ -219,16 +222,24 @@ export function tree_real(node,dur){
   node.style.background=P.burg;
   const eye=cap01(node,'step 04 · the tree','#E9C9BD');
   const win=mk('div','',node,{position:'absolute',left:'90px',top:'380px',
-    width:'900px',height:'1050px',borderRadius:'16px',overflow:'hidden',
+    width:'900px',height:'620px',borderRadius:'16px',overflow:'hidden',
     background:'#0D1117',border:'1px solid rgba(243,231,214,0.20)'});
-  const treeImg=img(win,'assets/repo_tree.png',{position:'absolute',left:0,top:0,width:'100%'});
+  const inner=mk('div','',win,{position:'absolute',left:0,top:0,width:'100%'});
+  const treeImg=img(inner,'assets/repo_tree.png',{position:'absolute',left:0,top:0,width:'100%'});
+  const fileRows=['skills/','  oss/','    SKILL.md','    references/'];
+  fileRows.forEach((f,i)=>{
+    const r=mk('div','',inner,{position:'absolute',left:'28px',top:(590+i*56)+'px',
+      fontFamily:'ui-monospace,Menlo,monospace',fontSize:'28px',
+      color:i? '#9FB6A8':'#D8D2C4',whiteSpace:'pre'});
+    r.textContent=f;
+  });
   const mask=mk('div','',node,{position:'absolute',left:'90px',top:'380px',
-    width:'900px',height:'1050px',background:P.burg,pointerEvents:'none'});
-  const big=mk('div','',node,{position:'absolute',left:'86px',top:'1520px',
+    width:'900px',height:'620px',background:P.burg,pointerEvents:'none'});
+  const big=mk('div','',node,{position:'absolute',left:'86px',top:'1120px',
     fontSize:'110px',fontWeight:900,color:P.cream,letterSpacing:'-0.04em',
     whiteSpace:'nowrap'});
   big.textContent='REAL FILES.';
-  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1650px',
+  const cap=mk('div','',node,{position:'absolute',left:'90px',top:'1260px',
     fontSize:'26px',color:'#E9C9BD',opacity:'0.8',whiteSpace:'nowrap'});
   cap.textContent='skills/oss · source-available · proprietary-free';
   return (t)=>{
@@ -238,7 +249,8 @@ export function tree_real(node,dur){
     mask.style.clipPath=`inset(${50-m*50}% 0 ${50-m*50}% 0)`;
     mask.style.opacity=String(1-clamp(m*1.15));
     mask.style.transform=win.style.transform;
-    treeImg.style.transform=`translateY(${-loop(t,6)*260}px)`;
+    treeImg.style.transform='none';
+    inner.style.transform=`translateY(${-98*loop(t,5)}px)`; // content scrolls in the window
     scramble(big,'REAL FILES.',loop(t,2.8)*2.8,0,0.5);
     big.style.transform=`translateX(${-t*10}px)`;
     cap.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.8))));
