@@ -49,6 +49,11 @@ export function hook(node,dur){
 // ---------- 2 code_first - the agent writes code, a real mono block types ----------
 export function code_first(node,dur){
   node.style.background=P.burg;
+  // huge ghost word drifting behind everything - the frame is never empty
+  const ghost=mk('div','',node,{position:'absolute',left:'-60px',top:'980px',
+    fontSize:'430px',fontWeight:900,letterSpacing:'-0.06em',color:'rgba(243,231,214,0.045)',
+    whiteSpace:'nowrap',fontFamily:'ui-monospace,Menlo,monospace'});
+  ghost.textContent='CODE';
   const eye=cap01(node,'step 01 · code first');
   eye.style.color='#E9C9BD';
   const big=mk('div','',node,{position:'absolute',left:'86px',top:'300px',
@@ -77,6 +82,7 @@ export function code_first(node,dur){
   const setFr=odometer(fr,4);
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
+    ghost.style.transform=`translateX(${lerp(0,-260,E.inOutCubic(clamp(t/Math.max(0.6,dur))))}px) translateY(${lerp(40,0,clamp(t/Math.max(0.6,dur)))}px)`;
     txt.textContent=typed(CODE,t,0.2,15);
     const nl=(txt.textContent.match(/\n/g)||[]).length;
     const last=(txt.textContent.split('\n').pop()||'');
@@ -87,6 +93,7 @@ export function code_first(node,dur){
     setFr(680*E.outCubic(fp));
     fr.style.opacity=String(0.75*phase(t,at(1),0.25));
     scan.style.top=lerp(-120,520,E.inOutCubic(clamp(t/Math.max(0.6,dur))))+'px';
+    panel.style.transform=`translateY(${lerp(12,-12,clamp(t/Math.max(0.6,dur)))}px)`;
   };
 }
 
@@ -110,15 +117,15 @@ export function repo_real(node,dur){
     width:'880px',fontSize:'28px',lineHeight:'1.5',color:P.ink,opacity:'0.6'});
   cap.textContent='6 skills · MIT · one repo';
   // specular sweep across the card - continuous, not a one-shot
-  const sweep=mk('div','',card,{position:'absolute',top:0,bottom:0,width:'220px',
-    background:'linear-gradient(100deg,transparent,rgba(255,255,255,0.10),transparent)',
-    left:'-260px',pointerEvents:'none'});
+  const sweep=mk('div','',card,{position:'absolute',top:0,bottom:0,width:'260px',
+    background:'linear-gradient(100deg,transparent,rgba(255,255,255,0.22),transparent)',
+    left:'-280px',pointerEvents:'none'});
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     const u=clamp(t/Math.max(0.5,dur));
     card.style.transform=`rotate(${lerp(-1.4,0,E.inOutCubic(u))}deg) translateY(${lerp(30,0,E.outCubic(u))}px)`;
     card.style.clipPath=`inset(${lerp(46,0,E.outCubic(phase(t,0,0.7)))}% 0 0 0)`;
-    sweep.style.left=lerp(-260,920,E.inOutCubic(clamp((t%4)/4)))+'px';
+    sweep.style.left=lerp(-280,920,E.inOutCubic(clamp((t*1.6)%1)))+'px';
     scramble(label,'github.com/Hmzbo/animation-skills',t,at(1)+0.2,0.7);
     const rp=phase(t,at(2)-0.6,Math.max(0.5,dur-at(2)+0.6));
     ring.style.opacity=String(rp>0?1:0);
