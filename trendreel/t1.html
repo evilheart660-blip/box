@@ -38,11 +38,9 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:#111111;
 <script type="module">
 import {C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
 import {slots} from './beats.js';
-import * as S1 from './scenes_t1.js';
-import * as S2 from './scenes_t1b.js';
-import * as S3 from './scenes_t1c.js';
+import * as S1 from './scenes_t1x.js';
 
-const ALL = {...S1,...S2,...S3};
+const ALL = {...S1};
 const BLANK = ()=>()=>{};   // safe placeholder if a slug is missing
 
 // fonts are self-hosted; force the browser to actually fetch them before any build

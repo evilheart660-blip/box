@@ -14,8 +14,8 @@ TRENDS = {
     "t1": {
         "slug": "T1", "name": "AI Workflow", "repo": "Hmzbo/animation-skills",
         "pad": 0.33, "tail": 0.0,
-        "scenes": ["typefall", "crack", "morph_frame", "forcefield",
-                   "scale_in", "lattice", "drawon", "parallax", "carve", "cta"],
+        "scenes": ["hook", "code_first", "repo_real", "six_skills", "tree_real",
+                   "pipeline", "terminal_real", "numbers", "render_truth", "cta"],
     },
     "t2": {
         "slug": "T2", "name": "3D Puffy Clay", "repo": "mrdoob/three.js",
