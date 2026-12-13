@@ -40,6 +40,15 @@ export function mk(tag,cls,parent,style){
 // deterministic "typewriter" that reveals characters by count
 export function typed(text,t,t0,cps=30){return text.slice(0,Math.max(0,Math.floor((t-t0)*cps)));}
 
+// Glide (motiondivision/motion generator): eased approach with a decaying
+// oscillation - lands with a soft settle instead of a hard stop.
+export function glide(t,t0,dur,from=0,to=1){
+  const p=clamp((t-t0)/Math.max(1e-3,dur));
+  const e=1-Math.pow(1-p,3);
+  const wobble=Math.sin(p*Math.PI*2.2)*Math.pow(1-p,2)*0.035;
+  return from+(to-from)*(e+wobble);
+}
+
 // ---- reference-inspired text machines -----------------------------------
 // Scramble decode (designbookmark "Scramble text"): glyphs resolve left to
 // right into the final string. Pure function of t - deterministic frames.

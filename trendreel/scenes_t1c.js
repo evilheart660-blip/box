@@ -1,7 +1,7 @@
 // scenes_t1c.js — Trend 1, scenes 7-10.
 // drawon = terminal draws itself · parallax = real screenshot depth stack
 // carve = letters become windows onto the repo · cta = kinetic collapse
-import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {W,H,C,E,clamp,seg,lerp,spring,mk,typed,glide} from './engine.js';
 import {beatPlan,slots,phase,lastBeat} from './beats.js';
 import {T,Wt,INK,LINE,LIGHT} from './type.js';
 
@@ -324,7 +324,7 @@ export function cta(node,dur){
     word.style.transform=`translateX(-50%) translateY(${lerp(20,0,E.outCubic(wp))}px)`;
 
     const ruleStart=at(nb-1)+0.10;
-    const u=E.outExpo(phase(t,ruleStart,Math.max(0.25,dur-ruleStart)));
+    const u=glide(t,ruleStart,Math.max(0.25,dur-ruleStart),0,1);
     rule.style.width=(lerp(0,460,u))+'px';
     rule.style.marginLeft=(-lerp(0,460,u)/2)+'px';
   };
