@@ -93,14 +93,17 @@ export function hook(node,dur){
     packet.style.transform=`translate(${lerp(-140,1220,E.inOutCubic(pk)).toFixed(1)}px,`+
       `${lerp(120,900,E.inOutCubic(pk)).toFixed(1)}px)`;
     packet.style.opacity=String(0.9*Math.sin(Math.PI*pk));
-    // headline: entry then a slow upward push, letters resolving on beat 2
-    const p=E.outCubic(clamp(t/0.7));
-    dev.style.transform=`translateY(${lerp(70,0,p).toFixed(1)}px) translateX(${(-t*9).toFixed(1)}px)`;
-    dev.style.opacity=String(0.35+0.65*p);
+    // headline: full-frame diagonal slide on entry, then constant slow travel
+    const p=E.outCubic(phase(t,0,0.42));
+    dev.style.opacity=String(clamp(p*1.6));
+    dev.style.transform=`translate(${lerp(-560,0,p).toFixed(1)}px,`+
+      `${(lerp(150,0,p)-t*34).toFixed(1)}px)`;
     if(t>at(1)-0.05) scramble(dev,'एक एजेंट',t,at(1)-0.05,0.5);
-    lede.style.opacity=String(phase(t,at(1)+0.15,0.45));
-    lede.style.transform=`translateY(${lerp(24,0,E.outCubic(phase(t,at(1)+0.15,0.45))).toFixed(1)}px)`;
+    const lp=phase(t,at(1)+0.15,0.42);
+    lede.style.opacity=String(clamp(lp*1.4));
+    lede.style.transform=`translate(${lerp(680,0,E.outCubic(lp)).toFixed(1)}px,${(-t*30).toFixed(1)}px)`;
     cue.style.opacity=String(phase(t,at(2)+0.1,0.3));
+    cue.style.transform=`translateX(${(-t*44).toFixed(1)}px)`;
   };
 }
 
@@ -140,21 +143,26 @@ done in 41.2s  →  t1.mp4  21.4 MB`;
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     log.textContent=typed(CODE,t,0.0,220);
-    log.style.transform=`translateY(${(-t*30).toFixed(1)}px)`;
+    log.style.transform=`translateY(${(-t*72).toFixed(1)}px)`;
     rows.forEach(({el,bar,i})=>{
-      const t0=at(i)+0.1;
-      const pin=phase(t,t0,0.34);
-      el.style.opacity=String(0.30*pin*(1-phase(t,t0+0.72,0.3)));
-      el.style.transform=`translateX(${lerp(-40,0,E.outCubic(pin)).toFixed(1)}px)`;
-      // the strike draws left→right, then the row dies
-      bar.style.width=(lerp(0,700,E.inOutCubic(phase(t,t0+0.3,0.28)))).toFixed(1)+'px';
-      bar.style.opacity=String(0.95*(1-phase(t,t0+0.78,0.26)));
+      const t0=at(i)+0.06;
+      // enter from off-frame right with hard travel, then die on the strike
+      const enter=E.outCubic(phase(t,t0,0.26));
+      const exit=E.outCubic(phase(t,t0+0.60,0.26));
+      const x=lerp(820,0,enter)+lerp(0,-520,exit);
+      el.style.opacity=String(0.55*enter*(1-exit));
+      el.style.transform=`translateX(${x.toFixed(1)}px)`;
+      bar.style.width=lerp(0,860,E.inOutCubic(phase(t,t0+0.24,0.24))).toFixed(0)+'px';
+      bar.style.opacity=String((1-exit)*0.95);
+      bar.style.transform=`translateX(${x.toFixed(1)}px)`;
     });
-    // resolution: enters on the 4th beat, then keeps a hair of travel
-    const rp=E.outCubic(phase(t,at(3)+0.05,0.5));
-    final.style.opacity=String(rp);
-    final.style.transform=`translateY(${lerp(48,0,rp).toFixed(1)}px) translateX(${(-t*7).toFixed(1)}px)`;
-    sub.style.opacity=String(phase(t,at(3)+0.42,0.4));
+    // final word snaps up from small and keeps travelling
+    const rp=E.outCubic(phase(t,at(3)+0.02,0.42));
+    final.style.opacity=String(clamp(rp*1.8));
+    final.style.transformOrigin='left center';
+    final.style.transform=`scale(${lerp(0.52,1,rp).toFixed(3)}) translateX(${(-t*18).toFixed(1)}px)`;
+    sub.style.opacity=String(phase(t,at(3)+0.40,0.4));
+    sub.style.transform=`translateX(${(-t*26).toFixed(1)}px)`;
     edge.style.height=lerp(0,1920,E.inOutCubic(loop(t,1.5))).toFixed(0)+'px';
     edge.style.opacity=String(0.8);
   };
@@ -198,15 +206,19 @@ export function repo_real(node,dur){
     shot.style.left=lerp(-900,0,pull).toFixed(0)+'px';
     shot.style.top=lerp(-520,0,pull).toFixed(0)+'px';
     // after it lands the band itself drifts — never a still
-    band.style.transform=`translateY(${(-t*7).toFixed(1)}px)`;
+    band.style.transform=`translateY(${(-t*26).toFixed(1)}px)`;
     seam.style.transform=band.style.transform;
     rule.style.width=lerp(0,240,E.outCubic(phase(t,at(1)+0.05,0.3))).toFixed(0)+'px';
     kick.style.opacity=String(phase(t,at(1)+0.1,0.34));
+    kick.style.transform=`translateX(${(-t*18).toFixed(1)}px)`;
     head.style.opacity=String(phase(t,at(1)+0.2,0.42));
-    head.style.transform=`translateX(${(-t*7).toFixed(1)}px)`;
+    head.style.transform=`translateX(${(-t*32).toFixed(1)}px)`;
     url.style.opacity=String(0.9*phase(t,at(2)+0.05,0.36));
+    url.style.transform=`translateX(${(-t*22).toFixed(1)}px)`;
     meta.style.opacity=String(0.9*phase(t,at(2)+0.3,0.4));
+    meta.style.transform=`translateX(${(-t*14).toFixed(1)}px)`;
     tally.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.1))));
+    tally.style.transform=`translateX(${(-t*40).toFixed(1)}px)`;
   };
 }
 
@@ -244,12 +256,12 @@ export function six_skills(node,dur){
     const walk=Math.floor(t/0.62)%bands.length;
     bands.forEach(({b,idx,lab,num,i})=>{
       const t0=at(0)+i*0.20;
-      const p=E.outCubic(phase(t,t0,0.42));
+      const p=E.outCubic(phase(t,t0,0.40));
       const dir=i%2?-1:1;
-      b.style.transform=`translateX(${lerp(dir*200,0,p).toFixed(1)}px)`;
-      b.style.opacity=String(0.15+0.85*p);
-      lab.style.transform=`translateX(${(lerp(dir*110,0,p)-t*6).toFixed(1)}px)`;
-      num.style.transform=`translateX(${(-t*(16+i*5)).toFixed(1)}px)`;
+      b.style.transform=`translateX(${lerp(dir*860,0,p).toFixed(1)}px)`;
+      b.style.opacity=String(0.18+0.82*p);
+      lab.style.transform=`translateX(${(lerp(dir*110,0,p)+-t*16).toFixed(1)}px)`;
+      num.style.transform=`translateX(${(-t*(36+i*9)).toFixed(1)}px)`;
       idx.style.opacity=String(0.4+0.6*p);
       // the walker: a coral rule that slides along the bottom of one band
       b.style.boxShadow=(walk===i)?`inset 0 -7px 0 ${P.coral}`:'none';
@@ -288,19 +300,20 @@ export function tree_real(node,dur){
     // wipe: the plate is revealed left→right in 0.62s, then the content scrolls
     const w=E.inOutCubic(phase(t,0.12,0.62));
     wipe.style.clipPath=`inset(0 ${(100-w*100).toFixed(1)}% 0 0)`;
-    shot.style.transform=`translateY(${(-t*44).toFixed(1)}px)`;
-    plate.style.transform=`translateY(${(-t*10).toFixed(1)}px) scale(${lerp(1,1.025,E.outCubic(clamp(t/2.2))).toFixed(3)})`;
+    shot.style.transform=`translateY(${(-t*64).toFixed(1)}px)`;
+    plate.style.transform=`translateY(${(-t*32).toFixed(1)}px) scale(${lerp(1,1.05,E.outCubic(clamp(t/2.2))).toFixed(3)})`;
     // hairlines march at different speeds (parallax)
     lines.forEach((l,i)=>{
       l.style.opacity=String(0.10+0.30*tri(loop(t+i*0.22,1.3)));
-      l.style.transform=`translateY(${(-t*(10+i*6)).toFixed(1)}px)`;
+      l.style.transform=`translateY(${(-t*(22+i*8)).toFixed(1)}px)`;
     });
     // vertical word travels downward, its letters never settle
-    vert.style.transform=`rotate(90deg) translateX(${(-t*40).toFixed(1)}px)`;
+    vert.style.transform=`rotate(90deg) translateX(${(-t*60).toFixed(1)}px)`;
     vert.style.opacity=String(0.25+0.75*phase(t,at(1)+0.05,0.42));
     cap1.style.opacity=String(phase(t,0.06,0.4));
-    cap1.style.transform=`translateX(${(-t*6).toFixed(1)}px)`;
+    cap1.style.transform=`translateX(${(-t*20).toFixed(1)}px)`;
     cap2.style.opacity=String(0.62*phase(t,at(2)+0.1,0.4));
+    cap2.style.transform=`translateX(${(-t*34).toFixed(1)}px)`;
   };
 }
 
@@ -426,20 +439,24 @@ export function numbers(node,dur){
 
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // the hero counts up over the first two beats, never overshooting
-    const hp=clamp((t-0.10)/Math.max(1.0,dur*0.42));
-    setHero(Math.round(12480*E.outCubic(hp)));
-    hero.style.transform=`translateX(${(-t*5).toFixed(1)}px)`;
+    // the hero never settles: after settling, it bounces a little
+    const hp=clamp((t-0.10)/Math.max(1.0,dur*0.34));
+    const settle=Math.round(12480*E.outCubic(hp));
+    const bounce=hp>=1?Math.round(80*Math.abs(Math.sin(t*6.3))):0;
+    setHero(Math.max(0,settle+bounce));
+    hero.style.transform=`translateX(${(-t*26).toFixed(1)}px)`;
     unit.style.opacity=String(phase(t,0.34,0.4));
+    unit.style.transform=`translateX(${(-t*18).toFixed(1)}px)`;
     rail.style.height=lerp(0,1920,E.outCubic(clamp(t/Math.max(0.8,dur*0.7)))).toFixed(0)+'px';
     stats.forEach(({row,num,lab,i})=>{
       const p=E.outCubic(phase(t,at(1)+i*0.22,0.4));
       row.style.opacity=String(0.12+0.88*p);
-      row.style.transform=`translateX(${lerp(54,0,p).toFixed(1)}px)`;
-      num.style.transform=`translateY(${(-t*3).toFixed(1)}px)`;
+      row.style.transform=`translateX(${lerp(240,0,p).toFixed(1)}px)`;
+      num.style.transform=`translateY(${(-t*12).toFixed(1)}px)`;
+      lab.style.transform=`translateY(${(-t*12).toFixed(1)}px)`;
     });
     foot.style.opacity=String(phase(t,at(2)+0.1,0.45));
-    foot.style.transform=`translateX(${(-t*6).toFixed(1)}px)`;
+    foot.style.transform=`translateX(${(-t*30).toFixed(1)}px)`;
   };
 }
 
