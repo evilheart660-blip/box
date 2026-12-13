@@ -94,13 +94,15 @@ export function code_first(node,dur){
   const inner=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
     right:'20px',bottom:'10px',overflow:'hidden'});
   const txt=mk('div','',inner,{position:'absolute',left:0,top:0,
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'27px',lineHeight:'1.7',
-    color:'#C9E4C5',whiteSpace:'pre'});
+    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'34px',lineHeight:'1.55',
+    color:'#D8F0D4',whiteSpace:'pre'});
   const CODE="await agent.write({\n  scene: 'hook',\n  frames: 30 * 56,\n  fps: 30\n});\n\n// render\nfor (frame of frames) {\n  shoot(frame);\n  verify(frame);\n  commit(frame);\n}";
+  const curLine=mk('div','',inner,{position:'absolute',left:'-30px',right:'0',
+    height:'52px',background:'rgba(232,85,31,0.16)',top:'64px'});
   const cur=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
     width:'14px',height:'34px',background:P.coral});
   const scan=mk('div','',panel,{position:'absolute',left:'0',right:'0',height:'120px',
-    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.14)'},transparent)`,
+    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.30)'},transparent)`,
     top:'0px'});
   const fr=mk('div','',node,{position:'absolute',right:'90px',bottom:'300px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:'#E9C9BD',
@@ -114,13 +116,15 @@ export function code_first(node,dur){
     ghost.style.transform=`translateX(${lerp(0,-420,clamp(t/Math.max(0.6,dur)))}px) translateY(${lerp(60,-40,clamp(t/Math.max(0.6,dur)))}px)`;
     txt.textContent=typed(CODE,t*1.6,0.2,15);
     // continuous vertical scroll once the text outruns the window
-    const scroll=Math.max(0,t*1.6-3.2)*26;
+    const scroll=Math.max(0,t*1.6-3.2)*40;
     txt.style.transform=`translateY(${-scroll}px)`;
     const nl=(txt.textContent.match(/\n/g)||[]).length;
     const last=(txt.textContent.split('\n').pop()||'');
-    const visTop=64+nl*46-scroll;
-    cur.style.top=Math.min(480,Math.max(64,visTop))+'px';
-    cur.style.left=(30+last.length*15.3)+'px';
+    const visTop=64+nl*52-scroll;
+    const curY=Math.min(430,Math.max(64,visTop));
+    cur.style.top=curY+'px';
+    curLine.style.top=(curY-8)+'px';
+    cur.style.left=(30+last.length*19.2)+'px';
     cur.style.opacity=String(Math.floor(t*4)%2?0.2:1);
     setFr(680*loop(t,2.6));
     scan.style.top=lerp(-120,520,loop(t,1.7))+'px';
