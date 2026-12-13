@@ -80,7 +80,7 @@ export function hook(node,dur){
 export function code_first(node,dur){
   node.style.background=P.burg;
   const ghost=mk('div','',node,{position:'absolute',left:'-60px',top:'980px',
-    fontSize:'430px',fontWeight:900,letterSpacing:'-0.06em',color:'rgba(243,231,214,0.12)',
+    fontSize:'430px',fontWeight:900,letterSpacing:'-0.06em',color:'rgba(243,231,214,0.22)',
     whiteSpace:'nowrap',fontFamily:'ui-monospace,Menlo,monospace'});
   ghost.textContent='CODE';
   const eye=cap01(node,'step 01 · code first','#E9C9BD');
@@ -105,33 +105,33 @@ export function code_first(node,dur){
   const cur=mk('div','',panel,{position:'absolute',left:'30px',top:'64px',
     width:'14px',height:'34px',background:P.coral});
   const scan=mk('div','',panel,{position:'absolute',left:'0',right:'0',height:'120px',
-    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.30)'},transparent)`,
+    background:`linear-gradient(180deg,transparent,${'rgba(232,85,31,0.45)'},transparent)`,
     top:'0px'});
   const fr=mk('div','',node,{position:'absolute',right:'90px',bottom:'300px',
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',color:'#E9C9BD',
     letterSpacing:'0.06em'});
   const setFr=odometer(fr,4);
   return (t)=>{
-    const p=tiltIn(panel,t,0.02,0.7,-6,16,0.88);
-    // after entry the panel keeps pushing in
-    panel.style.transform+=` scale(${lerp(1,1.05,clamp(t/Math.max(dur,1e-3))).toFixed(3)})`;
-    big.style.transform=`translateY(${-t*8}px)`;
-    ghost.style.transform=`translateX(${lerp(0,-420,clamp(t/Math.max(0.6,dur)))}px) translateY(${lerp(60,-40,clamp(t/Math.max(0.6,dur)))}px)`;
-    txt.textContent=typed(CODE,t*1.6,0.2,15);
-    // continuous vertical scroll once the text outruns the window
-    const scroll=Math.max(0,t*1.6-3.2)*40;
-    txt.style.transform=`translateY(${-scroll}px)`;
+    const p=tiltIn(panel,t,0.02,0.55,-6,16,0.88);
+    // continuous push + upward travel: never-zero slope from frame one
+    panel.style.transform+=` translateY(${(-t*20).toFixed(1)}px) scale(${lerp(1,1.1,E.outCubic(clamp(t/1.9))).toFixed(3)})`;
+    big.style.transform=`translateY(${(-t*26).toFixed(1)}px) translateX(${(-t*8).toFixed(1)}px)`;
+    const gP=clamp(t/Math.max(0.6,dur));
+    ghost.style.transform=`translateX(${lerp(0,-760,gP).toFixed(1)}px) translateY(${lerp(60,-140,gP).toFixed(1)}px)`;
+    txt.textContent=typed(CODE,t,0.04,40);
+    const scroll0=Math.max(0,t*1.6-3.2)*40+Math.max(0,t-0.9)*55;
+    txt.style.transform=`translateY(${-scroll0}px)`;
     const nl=(txt.textContent.match(/\n/g)||[]).length;
     const last=(txt.textContent.split('\n').pop()||'');
-    const visTop=64+nl*52-scroll;
+    const visTop=64+nl*52.7-scroll0;
     const curY=Math.min(430,Math.max(64,visTop));
     cur.style.top=curY+'px';
     curLine.style.top=(curY-8)+'px';
     cur.style.left=(30+last.length*19.2)+'px';
-    cur.style.opacity=String(Math.floor(t*4)%2?0.2:1);
-    setFr(680*loop(t,2.6));
-    scan.style.top=lerp(-120,520,loop(t,1.7))+'px';
-    scan.style.opacity=String(0.6+0.4*p);
+    cur.style.opacity=String(Math.floor(t*5)%2?0.25:1);
+    setFr(680*loop(t,1.9));
+    scan.style.top=lerp(-120,520,loop(t,1.25))+'px';
+    scan.style.opacity=String(0.75+0.25*p);
   };
 }
 
