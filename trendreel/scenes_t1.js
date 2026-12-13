@@ -1,7 +1,7 @@
 // scenes_t1.js — Trend 1, scenes 1-4.
 // Typography rule for every scene: one DISPLAY word (168px/900, tight) + one
 // EYEBROW (14px/400, tracked) + one CAPTION (30px, muted). Never a single tier.
-import {W,H,C,E,clamp,seg,lerp,spring,mk,typed} from './engine.js';
+import {W,H,C,E,clamp,seg,lerp,spring,mk,typed,scramble,wordRoll,odometer} from './engine.js';
 import {beatPlan,slots,phase,lastBeat} from './beats.js';
 import {T,Wt,INK,LINE,LIGHT,display,headline,caption,eyebrow,micro,code} from './type.js';
 
@@ -226,7 +226,8 @@ export function morph_frame(node,dur){
   const num=mk('div','',thumb,{position:'absolute',left:'44px',bottom:'86px',
     fontSize:'118px',fontWeight:Wt.black,letterSpacing:'-0.05em',
     lineHeight:1,color:C.paper,opacity:'0'});
-  num.textContent='651';
+  // odometer digits (designbookmark pattern): digits roll, never swap
+  const setNum=odometer(num,3);
   const numLab=mk('div','mono',thumb,{position:'absolute',left:'47px',bottom:'52px',
     fontSize:'17px',fontWeight:Wt.book,letterSpacing:'0.30em',
     textTransform:'uppercase',color:C.green,opacity:'0'});
@@ -267,6 +268,7 @@ export function morph_frame(node,dur){
     // the number counts up for the rest of the scene: digits change every frame
     const cu=clamp((t-at(2)-0.18)/Math.max(0.45,dur-at(2)-0.18));
     num.textContent=String(Math.round(651*E.outCubic(cu)));
+    setNum(651*E.outCubic(cu));
     num.style.opacity=String(nu);
     num.style.transform=`translateY(${lerp(26,0,E.outCubic(nu))}px)`;
     numLab.style.opacity=String(phase(t,at(3),0.26));
@@ -289,6 +291,7 @@ export function morph_frame(node,dur){
     const tg=phase(t,at(nb-1)+0.18,0.30);
     tag.style.opacity=String(tg);
     tag.style.transform=`translateX(-50%) translateY(${lerp(12,0,E.outCubic(tg))}px)`;
+    scramble(tag,'a code file becomes a video',t,at(nb-1)+0.18,0.42);
   };
 }
 
@@ -337,7 +340,9 @@ export function forcefield(node,dur){
     const sweep=phase(t,at(0),step(0)*0.9);
     const comp=spring(t,at(nb-1)+0.25,0.05,0.45);
 
-    chips.forEach(({c},i)=>{
+    chips.forEach(({c,lb},i)=>{
+      // word roll (designbookmark pattern): label cycles before it settles
+      wordRoll(c,lb,labels,t,at(0)+i*0.03,0.09);
       const ang=-Math.PI/2 + i*(Math.PI*2/N);
       const R=286*(1-comp);
       const tx=W/2+Math.cos(ang)*R, ty=H*0.46+Math.sin(ang)*R;
@@ -357,6 +362,7 @@ export function forcefield(node,dur){
     hub.style.opacity=String(hIn);
     hub.style.transform=`translate(-50%,-50%) scale(${lerp(0.90,1,E.outBack(clamp(hIn)))})`;
     hubCap.style.opacity=String(phase(t,at(2)+0.22,0.30)*0.95);
+    scramble(hubCap,'six skills',t,at(2)+0.22,0.40);
 
     const fIn=phase(t,at(nb-1),0.34);
     foot.style.opacity=String(fIn*0.9);

@@ -39,3 +39,47 @@ export function mk(tag,cls,parent,style){
 }
 // deterministic "typewriter" that reveals characters by count
 export function typed(text,t,t0,cps=30){return text.slice(0,Math.max(0,Math.floor((t-t0)*cps)));}
+
+// ---- reference-inspired text machines -----------------------------------
+// Scramble decode (designbookmark "Scramble text"): glyphs resolve left to
+// right into the final string. Pure function of t - deterministic frames.
+const GLYPHS='█▓▒░#@%&*+=<>/\\|{}[]$';
+export function scramble(el,finalText,t,t0,dur=0.5){
+  if(t<t0) return;
+  const p=clamp((t-t0)/dur);
+  const locked=Math.floor(p*finalText.length);
+  let out='';
+  for(let i=0;i<finalText.length;i++){
+    const ch=finalText[i];
+    if(i<locked||p>=1||ch===' '||ch==='\n') out+=ch;
+    else out+=GLYPHS[(i*13+Math.floor(t*30)*7)%GLYPHS.length];
+  }
+  el.textContent=out;
+}
+
+// Word roll (designbookmark "Word roll"): the slot cycles through a pool at
+// a fixed cadence, then settles on the final word.
+export function wordRoll(el,finalWord,pool,t,t0,per=0.07){
+  if(t<t0){return;}
+  const k=Math.floor((t-t0)/per);
+  el.textContent=k>=pool.length?finalWord:pool[(k+pool.indexOf(finalWord)+1)%pool.length];
+}
+
+// Odometer (designbookmark "Odometer"): real digit columns - each digit is a
+// 0-9 strip translated vertically, so digits roll instead of swapping.
+export function odometer(el,digits){
+  el.style.display='inline-flex'; el.style.overflow='hidden'; el.style.lineHeight='1';
+  const cols=[];
+  for(let d=0;d<digits;d++){
+    const c=document.createElement('span');
+    c.style.cssText='display:inline-block;overflow:hidden;height:1em;';
+    const strip=document.createElement('span');
+    strip.style.cssText='display:flex;flex-direction:column;transition:none;';
+    for(let n=0;n<10;n++){const s=document.createElement('span');s.textContent=String(n);strip.appendChild(s);}
+    c.appendChild(strip); el.appendChild(c); cols.push(strip);
+  }
+  return (v)=>{
+    const ss=String(Math.max(0,Math.round(v))).padStart(cols.length,'0').slice(-cols.length);
+    for(let i=0;i<cols.length;i++) cols[i].style.transform=`translateY(${-(+ss[i])*10}%)`;
+  };
+}
