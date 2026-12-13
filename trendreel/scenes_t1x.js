@@ -393,10 +393,10 @@ export function render_truth(node,dur){
   big.textContent='SAME CODE.\nREAL FRAMES.';
   return (t)=>{
     const u=clamp(t/Math.max(0.5,dur));
-    strip.style.transform=`translateX(${-loop(t,7)*620}px) translateY(${lerp(40,-40,E.inOutCubic(u))}px)`;
-    scramble(big,'SAME CODE.\nREAL FRAMES.',loop(t,3)*3,0,0.6);
+    strip.style.transform=`translateX(${-loop(t,5)*760}px) translateY(${lerp(40,-40,E.inOutCubic(u))}px)`;
+    scramble(big,'SAME CODE.\nREAL FRAMES.',loop(t,2.2)*2.2,0,0.55);
     frames.forEach((f,i)=>{
-      f.style.transform=`translateY(${-loop(t+i*0.35,4)*90}px)`;
+      f.style.transform=`translateY(${-loop(t+i*0.35,3)*130}px) scale(${(1+0.02*Math.sin(t*2+i)).toFixed(4)})`;
     });
     eye.style.opacity=String(clamp(t/0.4));
   };
