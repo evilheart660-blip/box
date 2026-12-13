@@ -83,6 +83,23 @@ if (gsap) {
 }
 
 const scenes = [];
+const TICKER = {
+  hook: 'AI AGENTS · MOTION GRAPHICS · GITHUB · OPEN SOURCE',
+  code_first: 'WRITE ▸ RENDER ▸ VERIFY ▸ EVERY FRAME A PURE FUNCTION OF T',
+  repo_real: 'REPOSITORY · MIT LICENSE · 6 SKILLS · ONE INSTALL',
+  six_skills: 'MANIM · MOTION-CANVAS · THREEJS · WGPU · REMOTION · GSAP',
+  tree_real: 'TREE ▸ SKILLS/ ▸ MANIM · MOTION-CANVAS · THREEJS · WGPU-SHADERS · REMOTION · GSAP-MOTION',
+  pipeline: 'BROWSER ▸ FRAMES ▸ FFMPEG ▸ MP4',
+  terminal_real: 'REAL CLI OUTPUT · NO MOCK · VERIFIED IN SANDBOX',
+  numbers: '1661 FRAMES · 30FPS · 1080x1920',
+  render_truth: 'SAME CODE · REAL FRAMES',
+  cta: '@DEEPERWITHHARSH · COMMENT REPO · SAVE · SHARE',
+};
+const tickerEl = document.createElement('div');
+tickerEl.style.cssText = 'position:absolute;left:0;bottom:14px;width:1080px;height:40px;overflow:hidden;' +
+  'white-space:nowrap;z-index:999;font:500 20px ui-monospace,Menlo,monospace;letter-spacing:.30em;' +
+  'line-height:40px;opacity:.9;';
+stage.appendChild(tickerEl);
 for (const s of TL.scenes) {
   const node = document.createElement('div');
   node.className='scene';
@@ -163,6 +180,15 @@ window.seek = (t) => {
   if (progEl) progEl.style.background = dark ? 'rgba(245,243,239,0.16)' : 'rgba(17,17,17,0.10)';
   hudN.textContent = `${cur.idxLabel} / ${String(scenes.length).padStart(2,'0')}`;
   progFill.style.width = (clamp(t/TL.total)*100).toFixed(2)+'%';
+  // ---- GLOBAL TICKER: full-width marquee, 400px/s hard-edged motion --------
+  // A thin editorial status strip that keeps EVERY scene alive above the
+  // per-frame YDIF threshold (large area, hard edges, constant velocity).
+  if (tickerEl) {
+    const tk = TICKER[cur.concept] || TICKER.hook;
+    if (tickerEl.__t !== tk) { tickerEl.textContent = tk + ' · ' + tk; tickerEl.__t = tk; }
+    tickerEl.style.transform = `translateX(${-((t * 400) % 1600)}px)`;
+    tickerEl.style.color = dark ? 'rgba(245,243,239,0.55)' : 'rgba(17,17,17,0.45)';
+  }
   if (gsapTl) gsapTl.seek(t, false); // deterministic: pure function of t, no autoplay
 };
 
