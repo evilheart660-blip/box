@@ -314,45 +314,56 @@ export function pipeline(node,dur){
 export function terminal_real(node,dur){
   node.style.background=P.ink;
   const eye=cap01(node,'step 06 · the command','#B9AFA0');
-  const win=mk('div','',node,{position:'absolute',left:'90px',top:'320px',
-    width:'900px',height:'640px',background:'#0B0907',borderRadius:'14px',
+  const win=mk('div','',node,{position:'absolute',left:'56px',top:'286px',
+    width:'968px',height:'980px',background:'#0B0907',borderRadius:'14px',
     border:'1px solid rgba(243,231,214,0.16)',overflow:'hidden'});
   [0,1,2].forEach(i=>mk('div','',win,{position:'absolute',
     left:(26+i*26)+'px',top:'22px',width:'12px',height:'12px',borderRadius:'50%',
     background:['#FF5F57','#FEBC2E','#28C840'][i],opacity:'0.85'}));
   const body=mk('div','',win,{position:'absolute',left:'28px',top:'60px',
-    right:'20px',bottom:'16px',overflow:'hidden'});
+    right:'24px',bottom:'16px',overflow:'hidden'});
   const txt=mk('div','',body,{position:'absolute',left:0,top:0,
     fontFamily:'ui-monospace,Menlo,monospace',fontSize:'30px',lineHeight:'1.62',
     color:'#EDE8DC',whiteSpace:'pre'});
-  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'8px',
+  const cur=mk('div','',body,{position:'absolute',left:'0px',top:'0px',
+    width:'17px',height:'38px',background:P.coral});
+  const railBg=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'12px',
     bottom:'0px',background:'rgba(243,231,214,0.10)'});
-  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'8px',
+  const rail=mk('div','',win,{position:'absolute',right:'0px',top:'0px',width:'12px',
     height:'0px',background:P.coral});
   const L1="$ npx skills add Hmzbo/animation-skills -l";
   const L2="\n◇  Source: https://github.com/Hmzbo/animation-skills.git\n◇  Repository cloned\n◇  Found 6 skills\n◇  Available Skills\n\n   manim\n   motion-canvas\n   threejs\n   wgpu-shaders\n   remotion\n   gsap-motion";
-  const spin=mk('div','',win,{position:'absolute',right:'26px',bottom:'20px',
-    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'34px',color:P.coral});
-  const glow=mk('div','',win,{position:'absolute',left:0,right:0,height:'200px',
-    background:'linear-gradient(180deg,transparent,rgba(232,85,31,0.20),transparent)',
+  const spin=mk('div','',win,{position:'absolute',right:'30px',bottom:'22px',
+    fontFamily:'ui-monospace,Menlo,monospace',fontSize:'56px',color:P.coral});
+  const glow=mk('div','',win,{position:'absolute',left:0,right:0,height:'300px',
+    background:'linear-gradient(180deg,transparent,rgba(232,85,31,0.34),transparent)',
     top:'0px'});
-  const capTxt=mk('div','',node,{position:'absolute',left:'90px',top:'1040px',
-    width:'900px',fontSize:'30px',lineHeight:'1.5',color:P.cream,opacity:'0.85'});
+  const capTxt=mk('div','',node,{position:'absolute',left:'56px',top:'1310px',
+    width:'968px',fontSize:'30px',lineHeight:'1.5',color:P.cream,opacity:'0.85'});
   capTxt.textContent='ek hi repo… chhe skills… sab code se.';
+  const CW=18; // monospace advance at 30px
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    const p0=tiltIn(win,t,0,1.2,-5,14,0.8);
-    // front-loaded push: the window moves most in the first second
-    win.style.transform+=` scale(${lerp(1,1.12,E.outCubic(clamp(t/Math.max(dur,1e-3)))).toFixed(3)})`;
-    const p1=typed(L1,t*2.6,at(0),48);
-    const p2=t>at(1)?typed(L2,(t-at(1))*2.4,0,60):'';
+    const p0=tiltIn(win,t,0,0.5,-6,20,0.84);
+    // never-zero slope: continuous upward drift under a front-loaded push
+    const push=E.outCubic(clamp(t/Math.max(dur,1e-3)));
+    win.style.transform+=` translateY(${(-t*14).toFixed(1)}px) scale(${lerp(1,1.18,push).toFixed(3)})`;
+    // live terminal: text streams fast, cursor rides the line
+    const p1=typed(L1,t,0,48);
+    const p2=t>at(1)?typed(L2,t-at(1),0,60):'';
     txt.textContent=p1+p2;
-    const scroll=Math.max(0,(t-at(1))*2.4-4.2)*44; // output keeps scrolling up
+    const lastN=(p1+p2).length;
+    const lineN=(p1+p2).split('\n').length-1;
+    const colN=lastN-((p1+p2).lastIndexOf('\n')+1);
+    cur.style.left=(Math.min(50,colN)*CW)+'px';
+    cur.style.top=(lineN*48.6+6)+'px';
+    cur.style.opacity=String(Math.floor(t*7)%2?0.9:0.15);
+    const scroll=Math.max(0,lineN-11)*48.6; // output keeps scrolling up
     txt.style.transform=`translateY(${-scroll}px)`;
-    rail.style.height=(640*clamp(t/Math.max(dur,1e-3))).toFixed(0)+'px'; // continuous fill
-    spin.textContent=['◇','◈','◆','◈'][Math.floor(t*5)%4];
-    spin.style.transform=`rotate(${t*120}deg)`;
-    glow.style.top=lerp(-200,640,loop(t,1.5))+'px';
+    rail.style.height=(980*E.outCubic(clamp(t/Math.max(dur,1e-3)))).toFixed(0)+'px';
+    spin.textContent=['◇','◈','◆','◈'][Math.floor(t*6)%4];
+    spin.style.transform=`rotate(${t*160}deg)`;
+    glow.style.top=lerp(-300,980,loop(t,1.1))+'px';
     capTxt.style.opacity=String(0.85*phase(t,at(3),0.35));
     eye.style.opacity=String(p0);
   };
