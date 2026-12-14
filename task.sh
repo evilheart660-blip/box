@@ -41,7 +41,7 @@ for i in $(seq 1 40); do curl -sf "http://127.0.0.1:$PORT/t1.html" -o /dev/null 
 [ "$OK" = 1 ] && echo SERVER_OK || { echo "FATAL server down"; cat /tmp/srv.log; exit 1; }
 export BASE_URL="http://127.0.0.1:$PORT"
 
-node shoot.mjs 2>&1 | tail -6
+node shoot_hires.mjs 2>&1 | tail -8
 echo "ASSET_COUNT=$(ls assets/*.png 2>/dev/null | wc -l)"
 
 mkdir -p out
@@ -74,7 +74,10 @@ echo "VO_TOTAL=${TOT}s"
 
 ffmpeg -y -loglevel error -framerate 30 -i "$FR/f_%05d.png" -i "out/${T}_vo.m4a" \
   -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -profile:v high -level 4.1 \
-  -r 30 -g 60 -movflags +faststart -c:a aac -b:a 192k -shortest "out/${T}.mp4" 2>&1 | tail -3
+  -r 30 -g 60 -movflags +faststart -c:a aac -b:a 192k "out/${T}.mp4" 2>&1 | tail -3
+# NOTE: no -shortest. The VO track is shorter than the timeline (45.5s vs
+# 48.8s) and -shortest truncated the video to the audio length, dropping
+# the whole CTA scene. Audio is already apad+atrim'd to the timeline total.
 [ -s "out/${T}.mp4" ] || { echo "FATAL encode"; exit 1; }
 
 echo "MP4_$T=$(stat -c%s "out/${T}.mp4") bytes"
@@ -111,5 +114,8 @@ PY
 rm -rf "$FR"
 kill $SRV 2>/dev/null || true
 echo "== deliverable =="; ls -lh out/
+# ONE artifact path only: run.yml forwards a single glob, and two space-separated
+# paths silently matched nothing (the mp4 never got uploaded). Zip the lot.
+( cd out && zip -q -9 t1_deliverable.zip t1.mp4 t1_sheet.jpg t1_vo.m4a 2>/dev/null   || tar -czf t1_deliverable.zip t1.mp4 t1_sheet.jpg t1_vo.m4a )
+ls -lh out/t1_deliverable.zip
 echo DONE_T1
-# task-id: 1797224355489428749
