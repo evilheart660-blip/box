@@ -1,16 +1,26 @@
 // render_r1.mjs — deterministic frame render for R1.html
 // Serves the dir over http://127.0.0.1:<port> because file:// blocks ES module
 // imports (three.module.js) → the module never runs → window.seek is undefined.
+//
+// usage: node render_r1.mjs frames <fps> <outdir> [startFrame] [endFrame]
+// Pass a stats.json next to this file to inject real measured numbers into s4:
+//   { "frames": 826, "secs": 27.54, "render": 245 }
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 
-const MODE = process.argv[2] || 'frames';
-const FPS  = parseInt(process.argv[3] || '30', 10);
-const OUT  = process.argv[4] || 'frames_r1';
+const MODE  = process.argv[2] || 'frames';
+const FPS   = parseInt(process.argv[3] || '30', 10);
+const OUT   = process.argv[4] || 'frames_r1';
+const FSTART = process.argv[5] ? parseInt(process.argv[5], 10) : 0;
+const FEND   = process.argv[6] ? parseInt(process.argv[6], 10) : -1;
 const CHROME = process.env.CHROME_BIN || '/usr/bin/chromium';
 const ROOTDIR = path.resolve('.');
+
+let STATS = null;
+try { STATS = JSON.parse(fs.readFileSync('stats.json', 'utf8')); console.log('STATS', JSON.stringify(STATS)); }
+catch { console.log('STATS none'); }
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.png':'image/png', '.jpg':'image/jpeg', '.json':'application/json',
@@ -49,7 +59,6 @@ page.on('requestfailed', r => console.log('[reqfail]', r.url().split('/').pop(),
 
 await page.goto(url, { waitUntil:'networkidle0', timeout:120000 });
 
-// font gate — same standard as render_trend.mjs
 const fontOK = await page.evaluate(async () => {
   await document.fonts.ready;
   const faces = [...document.fonts].map(f=>({family:f.family,status:f.status}));
@@ -89,7 +98,16 @@ const badImg = (info.imgs||[]).filter(i=>!i.ok);
 if (badImg.length) console.log('IMG_FAIL', JSON.stringify(badImg));
 
 const DUR = info.dur;
-fs.rmSync(OUT, {recursive:true, force:true}); fs.mkdirSync(OUT, {recursive:true});
+const total = Math.round(DUR*FPS);
+const from = Math.max(0, FSTART);
+const to   = FEND > 0 ? Math.min(total, FEND) : total;
+
+if (STATS) {
+  await page.evaluate(s => { window.__stats = s; }, STATS);
+  console.log('STATS_INJECTED');
+}
+if (from === 0) { fs.rmSync(OUT, {recursive:true, force:true}); }
+fs.mkdirSync(OUT, {recursive:true});
 
 async function shot(t, file){
   await page.evaluate(tt => window.seek(tt), t);
@@ -97,14 +115,14 @@ async function shot(t, file){
   await page.screenshot({ path:file, type:'png' });
 }
 
-
-const total = Math.round(DUR*FPS);
 const t0 = Date.now();
-for (let i=0;i<total;i++){
+for (let i=from;i<to;i++){
   await shot(i/FPS, path.join(OUT, `f_${String(i).padStart(5,'0')}.png`));
-  if (i%60===0) console.log('FR', i, '/', total, ((Date.now()-t0)/1000).toFixed(0)+'s');
+  if (i%60===0) console.log('FR', i, '/', to, ((Date.now()-t0)/1000).toFixed(0)+'s');
 }
-console.log('FRAMES_DONE', total, 'in', ((Date.now()-t0)/1000).toFixed(1)+'s');
+const elapsed = ((Date.now()-t0)/1000);
+console.log('FRAMES_DONE', to-from, 'of', total, 'in', elapsed.toFixed(1)+'s');
+console.log('RENDER_SECONDS', elapsed.toFixed(1));
 
 const sceneErrs = await page.evaluate(()=>window.__errs||{});
 const keys = Object.keys(sceneErrs);
