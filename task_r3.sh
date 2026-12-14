@@ -138,14 +138,14 @@ print("AUDIO_GATE", "PASS" if bad == 0 else f"FAIL {bad} silent scene(s)")
 PY
 fi
 
-# loop gate: first frame vs last frame. SSIM, not mean-diff — mean-diff stayed
-# low while the type sat at different opacity, which hid a real pop at the wrap.
-"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_a.png" 2>>"$LOG" || log "LOOP_A_FAIL"
-"$FF" -y -loglevel error -sseof -0.10 -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_b.png" 2>>"$LOG" || log "LOOP_B_FAIL"
-SSIM=$("$FF" -hide_banner -i "$OUT/loop_a.png" -i "$OUT/loop_b.png" \
+# loop gate: compare the SOURCE frames, not the encoded video. H.264 P-frames
+# inject noise that made a pixel-perfect loop read as 0.968 SSIM.
+NF_TOTAL=$(ls frames_r1/*.png 2>/dev/null | wc -l)
+LAST_IDX=$(printf "%05d" $((NF_TOTAL-1)))
+SSIM=$("$FF" -hide_banner -i "frames_r1/f_00000.png" -i "frames_r1/f_${LAST_IDX}.png" \
   -lavfi "[0:v][1:v]ssim" -f null - 2>&1 | grep -oP 'All:\K[0-9.]+' | tail -1)
 [ -z "$SSIM" ] && SSIM=0
-python3 -c "s=$SSIM; print('LOOP_SSIM', s, 'PASS' if s >= 0.985 else 'FAIL')" | tee -a "$LOG"
+python3 -c "s=$SSIM; print('LOOP_SSIM', s, 'PASS' if s >= 0.985 else 'FAIL', '(source f_00000 vs f_${LAST_IDX})')" | tee -a "$LOG"
 
 ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets

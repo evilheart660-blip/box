@@ -337,10 +337,10 @@ function seek(t){
   }
 
   if (id === 's9'){
-    // same frozen pose, but a slow 3% scale settle keeps it from being a still
-    // frame (retention law) while landing exactly on 1.0 at the wrap point
+    // settle the 3% push in the FIRST HALF, then hold at exactly 1.0 — so the
+    // final frame is a true pixel twin of frame 0 instead of 0.1% off
     poseZero();
-    cv.style.transform = `scale(${1.03 - 0.03*sg(lt, 0, d*0.92)})`;
+    cv.style.transform = `scale(${1.03 - 0.03*sg(lt, 0, d*0.45)})`;
     renderer.render(scene3, cam);
     document.querySelector('#s9 h1').style.opacity = 1;
     document.querySelector('#s9 h1').style.transform = 'translateY(0px)';
