@@ -313,8 +313,11 @@ export function tree_real(node,dur){
     width:'1080px',height:'3000px'});
   const shot=img(rail,'assets/repo_tree.png',{position:'absolute',left:'-237px',
     top:'0px',width:'1554px'});
+  // the table must COVER the plate, not sit in it: at 1554 wide a 780x493
+  // source stands only 982px tall, which left a 518px black band under it.
+  // 1500/493*780 = 2373 to fill the plate height exactly.
   const tsh=img(rail,'assets/repo_skills_table.png',{position:'absolute',
-    left:'0px',top:'1776px',width:'1554px'});
+    left:'-620px',top:'1776px',width:'2373px'});
   // overlay is above the plate, so it must collapse to zero, not clip a %
   const boot=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
     width:'1080px',height:'1500px',background:P.burg,pointerEvents:'none',
@@ -532,8 +535,11 @@ export function render_truth(node,dur){
   // the frame that will take over the whole composition
   const heroHolder=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
     width:'1080px',height:'1920px',overflow:'hidden',opacity:'0'});
-  img(heroHolder,'assets/self_frame_2.png',{position:'absolute',left:'0px',top:'0px',
-    width:'1080px'});
+  // the source frame is an old reel slide: 35% of it is an empty header band,
+  // which is what read as "empty bands" on screen. Crop it: 1.35x and lift it
+  // so the panel in the middle is what actually fills the composition.
+  img(heroHolder,'assets/self_frame_2.png',{position:'absolute',left:'-189px',
+    top:'-470px',width:'1458px'});
   const head=tx(node,'ये फ़्रेम इसी वीडियो से आए हैं',
     {position:'absolute',left:'80px',top:'1400px',width:'920px'},
     headline(52,Wt.light,P.cream),`font-family:${DEV};line-height:1.16;`);
@@ -544,19 +550,35 @@ export function render_truth(node,dur){
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
     // strip travels left continuously; cards also peel at slightly different rates
-    strip.style.transform=`rotate(-6deg) translateX(${(-t*86).toFixed(1)}px)`;
+    strip.style.transform=`rotate(${(-6+Math.sin(t*0.5)*1.2).toFixed(2)}deg) translateX(${(-t*86).toFixed(1)}px) translateY(${(Math.sin(t*0.9)*12).toFixed(1)}px)`;
     cards.forEach(({c,i})=>{
-      c.style.transform=`translateY(${(Math.sin(t*0.8+i)*10).toFixed(1)}px)`;
+      // per-card float at a different phase AND a slow scale pulse: adjacent
+      // frames always differ, even when the strip is between reveals
+      c.style.transform=`translateY(${(Math.sin(t*0.8+i*1.7)*16).toFixed(1)}px) scale(${(1+0.02*Math.sin(t*1.1+i)).toFixed(4)})`;
     });
-    // at beat 3 the second card takes the frame: strip dims, hero blooms
+    // at beat 3 the second card takes the frame: strip dims, hero blooms.
+    // The 3.30s still at 41.03s came from here: once the hero filled the frame
+    // it only moved 6px/s, which the gate reads as a held image. The hero now
+    // carries its own camera move (scale + two-axis pan) and a slow parallax
+    // on the headline block, so the held frame is never a still.
     const bloom=E.inOutCubic(phase(t,at(2)+0.05,0.6));
     strip.style.opacity=String(1-0.85*bloom);
     strip.style.filter=bloom>0.02?`blur(${(bloom*8).toFixed(1)}px)`:'none';
     heroHolder.style.opacity=String(bloom);
-    heroHolder.style.transform=`scale(${lerp(1.14,1,bloom).toFixed(3)}) translateY(${(-t*6).toFixed(1)}px)`;
+    const hz=E.outCubic(clamp(bloom));
+    const drift=(t-at(2))*1.0;
+    heroHolder.style.transform=
+      `scale(${lerp(1.14,1.02,hz).toFixed(4)}) ` +
+      `translate(${(Math.sin(drift*0.9)*18*hz - hz*10).toFixed(1)}px,` +
+      `${(Math.cos(drift*0.7)*14*hz - hz*8).toFixed(1)}px) ` +
+      `rotate(${(Math.sin(drift*0.6)*0.5*hz).toFixed(3)}deg)`;
+    heroHolder.firstElementChild.style.transform =
+      `scale(${(1+0.06*E.outCubic(clamp((t-at(2))/Math.max(1,dur*0.5)))).toFixed(4)})`;
+    heroHolder.firstElementChild.style.transformOrigin='50% 42%';
     head.style.opacity=String(0.35*phase(t,0.02,0.4)+0.65*bloom);
-    head.style.transform=`translateY(${lerp(20,0,bloom).toFixed(1)}px)`;
+    head.style.transform=`translateY(${lerp(20,0,bloom).toFixed(1)}px) translateX(${driftX(t,6,0.7,0.4)}px)`;
     sub.style.opacity=String(0.85*phase(t,at(3)+0.05,0.4));
+    sub.style.transform=`translateX(${driftX(t,5,0.9,1.9)}px)`;
   };
 }
 

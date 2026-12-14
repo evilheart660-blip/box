@@ -114,4 +114,8 @@ PY
 rm -rf "$FR"
 kill $SRV 2>/dev/null || true
 echo "== deliverable =="; ls -lh out/
+# ONE artifact path only: run.yml forwards a single glob, and two space-separated
+# paths silently matched nothing (the mp4 never got uploaded). Zip the lot.
+( cd out && zip -q -9 t1_deliverable.zip t1.mp4 t1_sheet.jpg t1_vo.m4a 2>/dev/null   || tar -czf t1_deliverable.zip t1.mp4 t1_sheet.jpg t1_vo.m4a )
+ls -lh out/t1_deliverable.zip
 echo DONE_T1
