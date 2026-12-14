@@ -17,7 +17,7 @@ for i, (sid, tag, off) in enumerate(plan):
     if not os.path.exists(f):
         print("MISSING", f); continue
     inputs += ["-i", f]
-    idx = len(inputs)//2 - 1
+    idx = len(inputs)//2          # input 0 is the video, so the first VO is input 1
     ms = int(round((starts[i] + off) * 1000))
     filters.append(f"[{idx}:a]adelay={ms}|{ms},volume=1.0[a{i}]")
     labels.append(f"[a{i}]")

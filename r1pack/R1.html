@@ -46,11 +46,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);
 #s3 .code{font-family:ui-monospace,Menlo,monospace;font-size:20px;line-height:1.58;
   color:#BFC8D2;padding:118px 36px;white-space:pre}
 #s3 .code .k{color:var(--acc)} #s3 .code .c{color:#5A6672}
-#s3 .shot{width:540px;height:1288px;object-fit:cover;display:block}
+/* cover fills the pane with no dead space; anchor LEFT so the headline never
+   gets cropped by the seam (a centred crop ate the first letters) */
+#s3 .shot{width:540px;height:1288px;object-fit:cover;object-position:left center;display:block}
 #s3 .seam{position:absolute;left:539px;top:0;width:2px;height:1288px;background:var(--acc);z-index:6}
-#s3 .tag{position:absolute;top:82px;z-index:7;font-size:22px;letter-spacing:.18em;
-  text-transform:uppercase;font-weight:600}
-#s3 .tag.a{left:36px;color:var(--acc)} #s3 .tag.b{left:576px;color:#F6F3EC}
+#s3 .tag{position:absolute;top:82px;z-index:9;font-size:22px;letter-spacing:.18em;
+  text-transform:uppercase;font-weight:600;background:rgba(6,6,10,.92);
+  padding:8px 12px;border-radius:4px}
+#s3 .tag.a{left:24px;color:var(--acc)}
+#s3 .tag.b{left:564px;color:#F6F3EC}
 #s3 .foot{position:absolute;left:78px;right:78px;bottom:436px;font-size:90px;font-weight:900;
   letter-spacing:-.04em;line-height:1}
 
@@ -271,9 +275,15 @@ $('code').innerHTML =
 <span class="c">// so frame N is always identical</span>
 
 <span class="k">$</span> node render_r1.mjs frames 30
-<span class="k">›</span> 799 png
+<span class="k">›</span> <span id="nfr">826</span> png
 <span class="k">›</span> ffmpeg -crf 16
 <span class="k">→</span> r1_video_only.mp4`;
+
+// keep the proof panel honest: it prints the frame count actually rendered
+if (window.__stats && window.__stats.frames){
+  const el = document.getElementById('nfr');
+  if (el) el.textContent = String(window.__stats.frames);
+}
 
 // pose at t=0 — used by BOTH the hook's first frame and the loop's last frame
 function poseZero(){

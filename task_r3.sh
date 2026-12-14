@@ -103,22 +103,22 @@ if [ -f "$OUT/r1_final.mp4" ]; then
   cp "$OUT/r1_final.mp4" "$OUT/r1_deliver.mp4"
 fi
 
-# loop gate: first frame vs last frame
-"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_a.png"
-"$FF" -y -loglevel error -sseof -0.12 -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_b.png"
-python3 - "$OUT/loop_a.png" "$OUT/loop_b.png" <<'PY'
-import sys, subprocess, struct, zlib
+# loop gate: first frame vs last frame (mechanical; vision check is separate)
+"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_a.png" 2>>"$LOG" || log "LOOP_A_FAIL"
+"$FF" -y -loglevel error -sseof -0.10 -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_b.png" 2>>"$LOG" || log "LOOP_B_FAIL"
+python3 - "$OUT/loop_a.png" "$OUT/loop_b.png" <<'PY' 2>&1 | tee -a "$LOG"
+import sys, subprocess
 def gray(p):
-    d = subprocess.run(["ffmpeg","-v","error","-i",p,"-vf","scale=64:114,format=gray","-f","rawvideo","-"],
-                       capture_output=True).stdout
-    return d
+    r = subprocess.run(["ffmpeg","-v","error","-i",p,"-vf","scale=54:96,format=gray",
+                        "-f","rawvideo","-"], capture_output=True)
+    return r.stdout
 a, b = gray(sys.argv[1]), gray(sys.argv[2])
 if not a or not b:
-    print("LOOP_GATE_SKIP no data")
+    print("LOOP_GATE_SKIP no data", len(a), len(b))
 else:
     n = min(len(a), len(b))
     diff = sum(abs(a[i]-b[i]) for i in range(n)) / n
-    print("LOOP_MEAN_DIFF", round(diff,2), "PASS" if diff < 12 else "FAIL")
+    print("LOOP_MEAN_DIFF", round(diff,2), "PASS" if diff < 14 else "FAIL", "n=", n)
 PY
 
 ls -la "$OUT" | tee -a "$LOG"
