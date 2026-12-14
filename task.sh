@@ -5,11 +5,22 @@ set -uo pipefail
 echo "== env =="; df -h / | tail -1; node -v; python3 -V
 
 if ! command -v ffmpeg >/dev/null 2>&1; then
-  echo "== installing ffmpeg =="
+  echo "== installing ffmpeg (apt) =="
   { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } 2>&1 | tail -2 || true
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  # apt is flaky on these runners: fall back to the static build, no sudo needed
+  echo "== installing ffmpeg (static, no sudo) =="
+  mkdir -p "$PWD/.ffbin"
+  curl -fsSL --retry 3 -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
+    && tar -xJf /tmp/ff.tar.xz -C /tmp \
+    && cp /tmp/ffmpeg-*-amd64-static/ffmpeg /tmp/ffmpeg-*-amd64-static/ffprobe "$PWD/.ffbin/" \
+    && chmod +x "$PWD/.ffbin/"* \
+    && export PATH="$PWD/.ffbin:$PATH"
 fi
 command -v ffmpeg  >/dev/null 2>&1 || { echo "FATAL no ffmpeg";  exit 1; }
 command -v ffprobe >/dev/null 2>&1 || { echo "FATAL no ffprobe"; exit 1; }
+echo "FFMPEG=$(command -v ffmpeg)"
 
 CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
 echo "CHROME=$CHROME"; [ -z "$CHROME" ] && { echo "FATAL no chrome"; exit 1; }
@@ -101,4 +112,4 @@ rm -rf "$FR"
 kill $SRV 2>/dev/null || true
 echo "== deliverable =="; ls -lh out/
 echo DONE_T1
-# task-id: 1797184426085691260
+# task-id: 1797219710864935676
