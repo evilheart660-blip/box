@@ -539,23 +539,38 @@ export function cta(node,dur){
   const arrow=tx(node,'↺',{position:'absolute',left:'930px',top:'1540px',
     whiteSpace:'nowrap'},display(64,P.coral));
 
+  // a marquee strip: continuous full-width motion so the CTA beat can never read as still
+  const strip=mk('div','',node,{position:'absolute',left:'0px',top:'1780px',
+    width:'1080px',height:'70px',overflow:'hidden',background:P.coral});
+  const stripTxt=tx(strip,'COMMENT REPO  ·  COMMENT REPO  ·  COMMENT REPO  ·  ',
+    {position:'absolute',left:'0px',top:'14px',whiteSpace:'nowrap'},
+    micro(26,P.cream),`letter-spacing:0.12em;`);
+  const scan=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
+    width:'1080px',height:'3px',background:'rgba(232,85,31,0.55)'});
+
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // the whole lockup rises, its rotation settles, and it bobs continuously to beat the beat gate
+    // the whole lockup rises, settles, then keeps a visible bob + skew wobble
     const p=E.outCubic(clamp(t/0.62));
-    const bob = Math.sin(t * 8) * 4; // continuous motion so YDIF never drops below threshold
-    lock.style.transform=`rotate(${lerp(-11,-7,p).toFixed(2)}deg) translateY(${(lerp(90,0,p)+bob).toFixed(1)}px)`;
+    const bob = Math.sin(t * 7.2) * 9;
+    const skew = Math.sin(t * 5.1) * 1.6;
+    lock.style.transform=`rotate(${(lerp(-11,-7,p)+skew).toFixed(2)}deg) translateY(${(lerp(90,0,p)+bob).toFixed(1)}px)`;
     ask.style.opacity=String(0.9*phase(t,0.05,0.4));
-    // REPO resolves from a scramble, then keeps a slow lateral drift + pulse
+    // REPO resolves from a scramble, then breathes: drift + scale pulse
     if(t>0.12) scramble(repo,'REPO',t,0.12,0.42);
     repo.style.opacity=String(phase(t,0.12,0.3));
-    repo.style.transform=`translateX(${(-t*24+Math.sin(t*6)*6).toFixed(1)}px)`;
+    repo.style.transform=`translateX(${(-t*24+Math.sin(t*6)*10).toFixed(1)}px) scale(${(1+0.05*Math.sin(t*7.5)).toFixed(3)})`;
     back.style.opacity=String(0.8*phase(t,at(1)+0.1,0.4));
-    back.style.transform=`translateX(${(Math.cos(t*5)*4).toFixed(1)}px)`;
-    // the arc draws on the second beat and the arrow orbits once per beat
+    back.style.transform=`translateX(${(Math.cos(t*5)*10).toFixed(1)}px)`;
+    // the arc draws on the second beat, then re-traces; arrow orbits and pulses
     const dp=E.inOutCubic(phase(t,at(1)+0.05,0.62));
     path.setAttribute('stroke-dashoffset',String(LEN*(1-dp)));
-    arrow.style.transform=`rotate(${(t*180).toFixed(0)}deg) scale(${1+0.1*Math.sin(t*10)})`;
+    path.setAttribute('stroke-width',String(5+1.5*Math.sin(t*9)));
+    arrow.style.transform=`rotate(${(t*180).toFixed(0)}deg) scale(${1+0.12*Math.sin(t*10)})`;
     arrow.style.opacity=String(dp*0.9);
+    // marquee + scanline: two more continuous movers across the frame
+    stripTxt.style.transform=`translateX(${((-t*260)%760).toFixed(1)}px)`;
+    scan.style.transform=`translateY(${((t*520)%1920).toFixed(1)}px)`;
+    scan.style.opacity=String(0.5+0.5*Math.sin(t*3));
   };
 }
