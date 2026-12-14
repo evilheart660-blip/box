@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# task_r1.sh - render OUR reel 1 with the real HyperFrames engine, then measure VO,
-# mux audio, and extract frames. Everything absolute-path. No cd+redirect traps.
+# task_r2.sh — render R1.html with our own deterministic puppeteer renderer,
+# encode to MP4, mux the Hindi VO at exact scene starts, extract proof frames.
 set -uo pipefail
 ROOT="$PWD"
 P="$ROOT/r1pack"
@@ -8,73 +8,77 @@ OUT="$ROOT/out/assets"
 mkdir -p "$OUT"
 LOG="$OUT/render.log"
 : > "$LOG"
-
 log(){ echo "$@" | tee -a "$LOG"; }
 
 log "== env =="
 node -v | tee -a "$LOG"
+CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
+log "CHROME=$CHROME"
+[ -z "$CHROME" ] && { log "FATAL no chrome"; exit 1; }
+export CHROME_BIN="$CHROME" PUPPETEER_SKIP_DOWNLOAD=1
+
 if ! command -v ffmpeg >/dev/null 2>&1; then
   { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
 fi
 FF=$(command -v ffmpeg); FP=$(command -v ffprobe)
-log "FFMPEG=$FF"
+log "FF=$FF"
 
-log "== VO durations =="
-: > "$P/vo_dur.txt"
-for f in "$P"/videos/*.mp3; do
-  d=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$f")
+log "== deps =="
+npm i --no-audit --no-fund puppeteer-core@23 >>"$LOG" 2>&1
+log "npm_rc=$?"
+
+WORK="$ROOT/r1work"
+rm -rf "$WORK"; mkdir -p "$WORK"
+cp -r "$P"/* "$WORK"/
+cd "$WORK" || exit 1
+
+log "== VO durations (exact) =="
+: > vo_dur.txt
+for f in videos/*.mp3; do
   b=$(basename "$f" .mp3)
-  echo "$b $d" >> "$P/vo_dur.txt"
+  d=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$f")
+  echo "$b $d" >> vo_dur.txt
   log "VO $b $d"
 done
 
-log "== timeline =="
-python3 "$P/gen_timeline.py" 2>&1 | tee -a "$LOG"
-cat "$P/timeline_r1.json" | head -40 | tee -a "$LOG"
+log "== render frames =="
+node render_r1.mjs frames 30 frames_r1 2>&1 | tee -a "$LOG"
+RC=${PIPESTATUS[0]}
+log "RENDER_RC=$RC"
+NF=$(ls frames_r1/*.png 2>/dev/null | wc -l)
+log "FRAMES=$NF"
+[ "$NF" -lt 100 ] && { log "FATAL too few frames"; tail -40 "$LOG"; exit 1; }
 
-log "== hyperframes render our composition =="
-mkdir -p "$ROOT/r1proj"
-cp "$P/R1.html" "$ROOT/r1proj/index.html"
-cp -r "$P/assets" "$ROOT/r1proj/assets"
-cp -r "$P/fonts" "$ROOT/r1proj/fonts"
-cp "$P/timeline_r1.json" "$ROOT/r1proj/timeline_r1.json"
-cat > "$ROOT/r1proj/meta.json" <<'JSON'
-{"id":"r1","name":"reel1","createdAt":"2026-12-14T00:00:00.000Z"}
-JSON
-cat > "$ROOT/r1proj/package.json" <<'JSON'
-{"name":"r1","private":true,"type":"module","scripts":{
- "dev":"npx --yes hyperframes@0.10.44 preview",
- "check":"npx --yes hyperframes@0.10.44 check",
- "render":"npx --yes hyperframes@0.10.44 render"}}
-JSON
-( cd "$ROOT/r1proj" && timeout 900 npm run render >> "$LOG" 2>&1 )
-log "RENDER_RC=$?"
-
-V=$(find "$ROOT/r1proj" -name '*.mp4' -size +5k | head -1)
-log "VIDEO=$V"
-if [ -z "${V:-}" ]; then
-  log "FATAL no video"; tail -60 "$LOG"; exit 1
-fi
-cp "$V" "$OUT/r1_video_only.mp4"
+log "== encode video =="
+"$FF" -y -loglevel error -framerate 30 -i frames_r1/f_%05d.png \
+  -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart \
+  "$OUT/r1_video_only.mp4" 2>&1 | tee -a "$LOG"
 "$FP" -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames \
   -show_entries format=duration -of default=nw=1 "$OUT/r1_video_only.mp4" | tee -a "$LOG"
 
-log "== frames =="
+log "== proof frames =="
 D=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_video_only.mp4")
+log "VIDEO_DUR=$D"
 i=0
 for frac in 0 1 2 3 4 5 6 7 8 9 10 11; do
   T=$(python3 -c "print(round($D*$frac/12,2))")
   "$FF" -y -loglevel error -ss "$T" -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/f$i.png"
   i=$((i+1))
 done
-"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -vf "select='not(mod(n\,12))',scale=300:-1,tile=4x3" \
-  -frames:v 1 "$OUT/contact.jpg"
+"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" \
+  -vf "select='not(mod(n\,15))',scale=300:-1,tile=4x3" -frames:v 1 "$OUT/contact.jpg"
+log "CONTACT=$(stat -c%s "$OUT/contact.jpg" 2>/dev/null||echo 0)"
 
 log "== mux VO =="
-python3 "$P/mux_vo.py" "$OUT/r1_video_only.mp4" "$P/videos" "$P/timeline_r1.json" "$OUT/r1_final.mp4" 2>&1 | tee -a "$LOG"
+python3 mux_vo.py "$OUT/r1_video_only.mp4" videos vo_plan.json "$OUT/r1_final.mp4" 2>&1 | tee -a "$LOG"
 if [ -f "$OUT/r1_final.mp4" ]; then
   "$FP" -v error -show_entries format=duration -show_entries stream=codec_type,width,height \
     -of default=nw=1 "$OUT/r1_final.mp4" | tee -a "$LOG"
+  # speech ratio
+  SIL=$("$FF" -i "$OUT/r1_final.mp4" -af silencedetect=noise=-33dB:d=0.20 -f null - 2>&1 \
+        | grep -oP 'silence_duration: \K[0-9.]+' | awk '{s+=$1} END{print s+0}')
+  TOTD=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_final.mp4")
+  python3 -c "t=$TOTD; s=$SIL; print('SPEECH_RATIO', round((t-s)/t,3), 'silence', round(s,2), 'total', round(t,2))" | tee -a "$LOG"
   cp "$OUT/r1_final.mp4" "$OUT/r1_deliver.mp4"
 fi
 
@@ -82,4 +86,4 @@ ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets
 log "ZIP=$(stat -c%s "$ROOT/r1.zip" 2>/dev/null || echo 0)"
 log "== DONE =="
-# task-id: 1797276042694881246
+# task-id: 1797279255639768183
