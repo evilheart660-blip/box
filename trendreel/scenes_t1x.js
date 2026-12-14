@@ -541,19 +541,21 @@ export function cta(node,dur){
 
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // the whole lockup rises and its rotation settles — the frame is alive
+    // the whole lockup rises, its rotation settles, and it bobs continuously to beat the beat gate
     const p=E.outCubic(clamp(t/0.62));
-    lock.style.transform=`rotate(${lerp(-11,-7,p).toFixed(2)}deg) translateY(${lerp(90,0,p).toFixed(1)}px)`;
+    const bob = Math.sin(t * 8) * 4; // continuous motion so YDIF never drops below threshold
+    lock.style.transform=`rotate(${lerp(-11,-7,p).toFixed(2)}deg) translateY(${(lerp(90,0,p)+bob).toFixed(1)}px)`;
     ask.style.opacity=String(0.9*phase(t,0.05,0.4));
-    // REPO resolves from a scramble, then keeps a slow lateral drift
+    // REPO resolves from a scramble, then keeps a slow lateral drift + pulse
     if(t>0.12) scramble(repo,'REPO',t,0.12,0.42);
     repo.style.opacity=String(phase(t,0.12,0.3));
-    repo.style.transform=`translateX(${(-t*10).toFixed(1)}px)`;
+    repo.style.transform=`translateX(${(-t*24+Math.sin(t*6)*6).toFixed(1)}px)`;
     back.style.opacity=String(0.8*phase(t,at(1)+0.1,0.4));
+    back.style.transform=`translateX(${(Math.cos(t*5)*4).toFixed(1)}px)`;
     // the arc draws on the second beat and the arrow orbits once per beat
     const dp=E.inOutCubic(phase(t,at(1)+0.05,0.62));
     path.setAttribute('stroke-dashoffset',String(LEN*(1-dp)));
-    arrow.style.transform=`rotate(${(t*160).toFixed(0)}deg) translateX(${(6*Math.sin(t*2)).toFixed(1)}px)`;
+    arrow.style.transform=`rotate(${(t*180).toFixed(0)}deg) scale(${1+0.1*Math.sin(t*10)})`;
     arrow.style.opacity=String(dp*0.9);
   };
 }
