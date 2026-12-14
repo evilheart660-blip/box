@@ -111,7 +111,9 @@ v, f = d(sys.argv[1]), d(sys.argv[2])
 print("DUR_PARITY video", round(v,3), "final", round(f,3), "delta", round(f-v,3),
       "PASS" if abs(f-v) < 0.15 else "FAIL")
 PY
-  # per-scene audio gate: every scene window must actually carry voice
+  # per-scene audio gate: every scene window must actually carry voice.
+  # volumedetect logs mean_volume at INFO level, so -v error would hide it.
+  # -t (duration) after the input is unambiguous; -to is not.
   python3 - "$OUT/r1_final.mp4" <<'PY' 2>&1 | tee -a "$LOG"
 import subprocess, sys, re
 vid = sys.argv[1]
@@ -121,15 +123,17 @@ for d in DUR:
     starts.append(t); t += d
 bad = 0
 for i, s in enumerate(starts):
-    e = s + DUR[i]
-    r = subprocess.run(["ffmpeg","-v","error","-ss",f"{s:.2f}","-to",f"{e:.2f}",
-                        "-i",vid,"-af","volumedetect","-f","null","-"],
+    d = DUR[i]
+    r = subprocess.run(["ffmpeg","-hide_banner","-nostats","-v","info",
+                        "-ss",f"{s:.2f}","-t",f"{d:.2f}","-i",vid,
+                        "-af","volumedetect","-f","null","-"],
                        capture_output=True, text=True)
-    m = re.search(r"mean_volume: (-?[0-9.]+) dB", r.stderr)
+    txt = r.stderr
+    m = re.search(r"mean_volume:\s*(-?[0-9.]+) dB", txt)
     mv = float(m.group(1)) if m else -99.0
     ok = mv > -34.0
     if not ok: bad += 1
-    print(f"AUDIO s{i+1} {s:.2f}-{e:.2f} mean={mv:.1f}dB {'ok' if ok else 'SILENT'}")
+    print(f"AUDIO s{i+1} {s:.2f}-{s+d:.2f} mean={mv:.1f}dB {'ok' if ok else 'SILENT'}")
 print("AUDIO_GATE", "PASS" if bad == 0 else f"FAIL {bad} silent scene(s)")
 PY
 fi
@@ -156,4 +160,4 @@ ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets
 log "ZIP=$(stat -c%s "$ROOT/r1.zip" 2>/dev/null || echo 0)"
 log "== DONE =="
-# task-id: 1797285319175018883
+# task-id: 1797286164129929005
