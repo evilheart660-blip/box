@@ -296,44 +296,70 @@ export function six_skills(node,dur){
 // as rotated type. Grid hairlines march. Nothing is centred.
 export function tree_real(node,dur){
   node.style.background=P.burg;
+  // REBUILT (4th pass). Failures this scene actually went through:
+  //   1. 493px-wide screenshot scrolled through a 900px window, ran dry at
+  //      2.6s -> 4.67s of empty burgundy (the beat-gate FAIL at 22.0s);
+  //   2. the wipe overlay stayed on top of the plate;
+  //   3. a 900px plate left 700px of dead burgundy beneath it;
+  //   4. 780px assets stretched to 1080+ read as pixel mush.
+  // Now the source shots are captured at 1400x1600 @2x (shoot_hires.mjs), the
+  // plate is full-bleed 260->1800, and the page is sized to COVER it so there
+  // is never a letterbox band or an upscaled blur.
+  const S=slots(dur);
   const plate=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
-    width:'1080px',height:'900px',overflow:'hidden',background:'#0D1117'});
-  const shot=img(plate,'assets/repo_tree.png',{position:'absolute',left:'0px',
-    top:'-40px',width:'1080px'});
-  const wipe=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
-    width:'1080px',height:'900px',background:P.burg,pointerEvents:'none'});
-  const lines=[0,1,2,3].map(i=>mk('div','',node,{position:'absolute',
-    left:(180+i*240)+'px',top:'300px',width:'1px',height:'900px',
-    background:'rgba(243,231,214,0.16)'}));
-  // rotated type in the right margin — reads top→bottom
-  const vert=tx(node,'खुला',{position:'absolute',left:'946px',top:'1200px',
-    whiteSpace:'nowrap',transformOrigin:'left top'},
-    display(96,P.cream),`font-family:${DEV};`);
+    width:'1080px',height:'1500px',overflow:'hidden',background:'#0D1117'});
+  // 1400x1600 source at width 1554 keeps it slightly over-scaled, never under
+  const rail=mk('div','',plate,{position:'absolute',left:'0px',top:'0px',
+    width:'1080px',height:'3000px'});
+  const shot=img(rail,'assets/repo_tree.png',{position:'absolute',left:'-237px',
+    top:'0px',width:'1554px'});
+  const tsh=img(rail,'assets/repo_skills_table.png',{position:'absolute',
+    left:'0px',top:'1776px',width:'1554px'});
+  // overlay is above the plate, so it must collapse to zero, not clip a %
+  const boot=mk('div','',node,{position:'absolute',left:'0px',top:'300px',
+    width:'1080px',height:'1500px',background:P.burg,pointerEvents:'none',
+    transformOrigin:'right center'});
+  const tag=mk('div','',node,{position:'absolute',left:'84px',top:'196px',
+    width:'0px',height:'4px',background:P.coral});
   const cap1=tx(node,'हर स्किल का अपना फ़ोल्डर · अपना दिमाग़',
-    {position:'absolute',left:'84px',top:'184px',width:'500px'},
+    {position:'absolute',left:'84px',top:'150px',width:'760px'},
     headline(40,Wt.light,'#E9C9BD'));
-  const cap2=tx(node,'skills/oss/SKILL.md',{position:'absolute',left:'84px',
-    top:'1268px',whiteSpace:'nowrap'},code(28,'rgba(243,231,214,0.62)'));
+  // these two sit in the maroon band BELOW the plate, not over the screenshot
+  const path=tx(node,'skills/oss/SKILL.md',{position:'absolute',left:'84px',
+    top:'1836px',whiteSpace:'nowrap'},code(30,P.cream),`letter-spacing:0.02em;`);
+  const kick=tx(node,'LICENCE',{position:'absolute',left:'84px',top:'1900px',
+    whiteSpace:'nowrap'},eyebrow(24,P.coral),`font-family:${DEV};letter-spacing:0.14em;`);
+  const vert=tx(node,'खुला',{position:'absolute',left:'946px',top:'1240px',
+    whiteSpace:'nowrap',transformOrigin:'left top'},
+    display(88,'rgba(243,231,214,0.92)'),`font-family:${DEV};`);
 
   return (t)=>{
-    const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // wipe: the plate is revealed left→right in 0.62s, then the content scrolls
-    const w=E.inOutCubic(phase(t,0.12,0.62));
-    wipe.style.clipPath=`inset(0 ${(100-w*100).toFixed(1)}% 0 0)`;
-    shot.style.transform=`translateY(${(-t*64).toFixed(1)}px)`;
-    plate.style.transform=`translateY(${(-t*32).toFixed(1)}px) scale(${lerp(1,1.05,E.outCubic(clamp(t/2.2))).toFixed(3)})`;
-    // hairlines march at different speeds (parallax)
-    lines.forEach((l,i)=>{
-      l.style.opacity=String(0.10+0.30*tri(loop(t+i*0.22,1.3)));
-      l.style.transform=`translateY(${(-t*(22+i*8)).toFixed(1)}px)`;
-    });
-    // vertical word travels downward, its letters never settle
-    vert.style.transform=`rotate(90deg) translateX(${driftX(t,7,0.9,2.4)}px)`;
-    vert.style.opacity=String(0.25+0.75*phase(t,at(1)+0.05,0.42));
-    cap1.style.opacity=String(phase(t,0.06,0.4));
+    const at=k=>S[Math.min(k,S.length-1)];
+    // beat 0: the plate opens with a horizontal wipe
+    const w=E.outCubic(phase(t,0.06,0.50));
+    plate.style.clipPath=`inset(0 ${(100-w*100).toFixed(2)}% 0 0)`;
+    boot.style.transform=`scaleX(${(1-w).toFixed(3)})`;
+    boot.style.opacity=String(w>=0.999?0:1);
+    // continuous: pan the page horizontally inside its cover, so the repo name
+    // and the file list both cross the frame
+    const px=lerp(-237,-90,E.inOutCubic(clamp(t/Math.max(1,dur*0.75))));
+    shot.style.left=`${px.toFixed(0)}px`;
+    // and push down into the file list as the scene develops
+    const py=E.inOutCubic(phase(t,at(2),0.85));
+    shot.style.transform=`translateY(${(-py*150).toFixed(0)}px)`;
+    // beat 4: rail rolls to the licence table; plate holds still
+    const up=E.inOutCubic(phase(t,at(4),0.60));
+    rail.style.transform=`translateY(${(-up*1776).toFixed(0)}px)`;
+    // beat 5: the table drifts, rule sweeps, so the last beat is never a hold
+    const tp=E.outCubic(phase(t,at(5),0.55));
+    tsh.style.transform=`translate(${(-tp*90).toFixed(0)}px,${(-tp*32).toFixed(0)}px)`;
+    tag.style.width=`${(E.outCubic(phase(t,0.12,0.5))*700).toFixed(0)}px`;
+    cap1.style.opacity=String(phase(t,0.10,0.4));
     cap1.style.transform=`translateX(${driftX(t,5,0.8,1.6)}px)`;
-    cap2.style.opacity=String(0.62*phase(t,at(2)+0.1,0.4));
-    cap2.style.transform=`translateX(${driftX(t,6,1.0,0.1)}px)`;
+    path.style.opacity=String(0.9*phase(t,at(4)+0.1,0.35));
+    kick.style.opacity=String(phase(t,at(4)+0.1,0.35));
+    vert.style.transform=`rotate(90deg) translateX(${driftX(t,7,0.9,2.4)}px)`;
+    vert.style.opacity=String(0.3+0.7*phase(t,at(3)+0.05,0.42));
   };
 }
 

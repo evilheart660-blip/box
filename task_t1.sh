@@ -41,7 +41,7 @@ for i in $(seq 1 40); do curl -sf "http://127.0.0.1:$PORT/t1.html" -o /dev/null 
 [ "$OK" = 1 ] && echo SERVER_OK || { echo "FATAL server down"; cat /tmp/srv.log; exit 1; }
 export BASE_URL="http://127.0.0.1:$PORT"
 
-node shoot.mjs 2>&1 | tail -6
+node shoot_hires.mjs 2>&1 | tail -8
 echo "ASSET_COUNT=$(ls assets/*.png 2>/dev/null | wc -l)"
 
 mkdir -p out
