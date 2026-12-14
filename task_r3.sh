@@ -138,23 +138,14 @@ print("AUDIO_GATE", "PASS" if bad == 0 else f"FAIL {bad} silent scene(s)")
 PY
 fi
 
-# loop gate: first frame vs last frame (mechanical; vision check is separate)
+# loop gate: first frame vs last frame. SSIM, not mean-diff — mean-diff stayed
+# low while the type sat at different opacity, which hid a real pop at the wrap.
 "$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_a.png" 2>>"$LOG" || log "LOOP_A_FAIL"
 "$FF" -y -loglevel error -sseof -0.10 -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_b.png" 2>>"$LOG" || log "LOOP_B_FAIL"
-python3 - "$OUT/loop_a.png" "$OUT/loop_b.png" <<'PY' 2>&1 | tee -a "$LOG"
-import sys, subprocess
-def gray(p):
-    r = subprocess.run(["ffmpeg","-v","error","-i",p,"-vf","scale=54:96,format=gray",
-                        "-f","rawvideo","-"], capture_output=True)
-    return r.stdout
-a, b = gray(sys.argv[1]), gray(sys.argv[2])
-if not a or not b:
-    print("LOOP_GATE_SKIP no data", len(a), len(b))
-else:
-    n = min(len(a), len(b))
-    diff = sum(abs(a[i]-b[i]) for i in range(n)) / n
-    print("LOOP_MEAN_DIFF", round(diff,2), "PASS" if diff < 14 else "FAIL", "n=", n)
-PY
+SSIM=$("$FF" -hide_banner -i "$OUT/loop_a.png" -i "$OUT/loop_b.png" \
+  -lavfi "[0:v][1:v]ssim" -f null - 2>&1 | grep -oP 'All:\K[0-9.]+' | tail -1)
+[ -z "$SSIM" ] && SSIM=0
+python3 -c "s=$SSIM; print('LOOP_SSIM', s, 'PASS' if s >= 0.985 else 'FAIL')" | tee -a "$LOG"
 
 ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets

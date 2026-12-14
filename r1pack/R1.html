@@ -318,19 +318,30 @@ function seek(t){
   cv.style.opacity = use3D ? 1 : 0;
 
   if (id === 's1'){
-    // frame 0 must equal the loop frame: same pose, same camera, type already up
-    if (lt < 0.001){ poseZero(); renderer.render(scene3, cam); }
-    else draw3D(lt, 1 - 0.14*P);
+    // frame 0 must be a pixel-exact twin of the loop's last frame: full type,
+    // full bar, same 3D pose. Anything less shows as a pop at the wrap point.
+    if (lt < 0.001){
+      poseZero();
+      cv.style.transform = 'scale(1)';
+      renderer.render(scene3, cam);
+    } else {
+      draw3D(lt, 1 - 0.14*P);
+      cv.style.transform = `scale(${1 + 0.05*P})`;
+    }
     const h = document.querySelector('#s1 h1');
     h.style.opacity = 1;
-    h.style.transform = `translateY(${(1-sg(lt,0,0.5))*10}px)`;
-    document.querySelector('#s1 .bar').style.width = (120*sg(lt,0.25,0.9))+'px';
-    document.querySelector('#s1 .cap').style.opacity = 0.35 + 0.65*sg(lt,0.5,1.2);
-    document.querySelector('#s1 .lbl').style.opacity = 0.6 + 0.4*sg(lt,0,0.3);
+    h.style.transform = 'translateY(0px)';
+    document.querySelector('#s1 .bar').style.width = '120px';
+    document.querySelector('#s1 .cap').style.opacity = 1;
+    document.querySelector('#s1 .lbl').style.opacity = 1;
   }
 
   if (id === 's9'){
-    poseZero(); renderer.render(scene3, cam);
+    // same frozen pose, but a slow 3% scale settle keeps it from being a still
+    // frame (retention law) while landing exactly on 1.0 at the wrap point
+    poseZero();
+    cv.style.transform = `scale(${1.03 - 0.03*sg(lt, 0, d*0.92)})`;
+    renderer.render(scene3, cam);
     document.querySelector('#s9 h1').style.opacity = 1;
     document.querySelector('#s9 h1').style.transform = 'translateY(0px)';
     document.querySelector('#s9 .bar').style.width = '120px';
