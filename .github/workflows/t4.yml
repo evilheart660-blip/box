@@ -1,0 +1,39 @@
+name: t4
+# Dedicated T4 reel workflow. Isolated on purpose: run.yml is shared with other
+# jobs and executes task.sh, which belongs to reel 1. Nothing else edits this.
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_min: {description: job timeout minutes, required: false, default: "50", type: string}
+jobs:
+  t4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(github.event.inputs.timeout_min) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: work }
+      - name: render
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/logs"
+          cd "$GITHUB_WORKSPACE/work"
+          export BOX_ROOT="$GITHUB_WORKSPACE/work"
+          bash task_t4.sh 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+      - name: upload-artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t4-out
+          path: |
+            work/trendreel/out/t4.mp4
+            work/trendreel/out/t4_sheet.jpg
+            work/trendreel/out/t4_vo.m4a
+          if-no-files-found: warn
+      - name: upload-log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: t4-log
+          path: logs/stdout.txt
+          if-no-files-found: warn
