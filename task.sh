@@ -86,4 +86,4 @@ ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets
 log "ZIP=$(stat -c%s "$ROOT/r1.zip" 2>/dev/null || echo 0)"
 log "== DONE =="
-# task-id: 1797279255639768183
+# task-id: 1797280144399819556
