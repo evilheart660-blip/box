@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="fonts/fs.css" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#F7F4EE; --ground:#0A0A0B; --acc:#3EE0C0; --hot:#FF5B2E; --dim:#8C8C8C;
+  --f-disp:'Inter',system-ui,sans-serif; --f-mono:ui-monospace,Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ground);
+  font-family:var(--f-disp);color:var(--ink);-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;
+  opacity:0;visibility:hidden}
+.scene.on{opacity:1;visibility:visible}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;z-index:60;
+  background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:3px 3px}
+.safe{position:absolute;left:0;right:0;bottom:0;height:380px;pointer-events:none;z-index:70}
+
+/* ---- type scale. Big, one idea per frame. ---- */
+.h1{font-size:118px;line-height:.92;font-weight:800;letter-spacing:-.045em}
+.h2{font-size:84px;line-height:.96;font-weight:800;letter-spacing:-.04em}
+.h3{font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-.03em}
+.lbl{font-family:var(--f-mono);font-size:26px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.acc{color:var(--acc)} .hot{color:var(--hot)}
+.pad{position:absolute;left:84px;right:84px}
+
+/* ---------- 1. HOOK: real MP4 playing full-bleed + huge type ---------- */
+#s_hook video{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;
+  filter:contrast(1.06) saturate(1.05)}
+#s_hook .shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.18) 38%,rgba(0,0,0,.55) 100%)}
+#s_hook .wrap{position:absolute;left:84px;right:84px;top:250px}
+#s_hook .kicker{margin-bottom:26px}
+#s_hook h1{font-size:126px}
+#s_hook .bar{position:absolute;left:84px;bottom:430px;width:96px;height:8px;background:var(--acc)}
+
+/* ---------- 2. PROBLEM: the slow editor, real screen ---------- */
+#s_problem{background:#111114}
+#s_problem .frame{position:absolute;inset:0;background-size:cover;background-position:center top;
+  opacity:.30;filter:grayscale(.35)}
+#s_problem .wrap{position:absolute;left:84px;right:84px;top:300px}
+#s_problem .clock{position:absolute;left:84px;bottom:470px;font-family:var(--f-mono);
+  font-size:150px;font-weight:700;color:var(--hot);letter-spacing:-.03em}
+#s_problem .note{position:absolute;left:84px;bottom:414px;font-family:var(--f-mono);font-size:26px;
+  letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+#s_problem .tick{position:absolute;right:84px;bottom:470px;width:10px;height:150px;background:var(--hot)}
+
+/* ---------- 3. PROOF: split code | output, real both sides ---------- */
+#s_proof{background:#07070a}
+#s_proof .half{position:absolute;top:0;width:540px;height:1320px;overflow:hidden}
+#s_proof .code{left:0;background:#0d1117}
+#s_proof .code pre{font-family:var(--f-mono);font-size:23px;line-height:1.62;color:#c9d1d9;
+  padding:120px 46px;white-space:pre-wrap}
+#s_proof .out{right:0;background:#000}
+#s_proof .out img{width:540px;height:1320px;object-fit:cover}
+#s_proof .seam{position:absolute;left:539px;top:0;width:2px;height:1320px;background:var(--acc)}
+#s_proof .tag{position:absolute;top:76px;font-family:var(--f-mono);font-size:24px;
+  letter-spacing:.2em;text-transform:uppercase}
+#s_proof .tag.l{left:46px;color:var(--acc)} #s_proof .tag.r{right:46px;color:var(--ink)}
+#s_proof .foot{position:absolute;left:84px;right:84px;bottom:430px}
+#s_proof .arrow{font-size:92px;font-weight:800;letter-spacing:-.04em;line-height:1}
+
+/* ---------- 4. NUMBERS: real render stats, odometer feel ---------- */
+#s_numbers{background:var(--acc)}
+#s_numbers .img{position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:.14;mix-blend-mode:multiply}
+#s_numbers .wrap{position:absolute;left:84px;right:84px;top:330px;color:#06110E}
+#s_numbers .row{display:flex;align-items:baseline;gap:26px;margin-bottom:14px}
+#s_numbers .n{font-size:196px;font-weight:800;letter-spacing:-.06em;line-height:.86}
+#s_numbers .u{font-family:var(--f-mono);font-size:30px;letter-spacing:.1em;text-transform:uppercase}
+#s_numbers .rule{height:3px;background:#06110E;margin:34px 0;opacity:.35}
+
+/* ---------- 5-7. STEPS: three full-width bands, each its own composition ---- */
+.step{background:#0A0A0B}
+.step .bignum{position:absolute;right:56px;top:120px;font-size:420px;font-weight:800;
+  letter-spacing:-.07em;line-height:.8;color:#1b1b20}
+.step .cap{position:absolute;left:84px;top:250px;max-width:760px}
+.step .art{position:absolute;left:84px;right:84px;bottom:470px;height:660px;
+  border-radius:18px;overflow:hidden;background:#111114;border:1px solid #232329}
+#s_step1 .art{background:#0d1117}
+#s_step1 .file{font-family:var(--f-mono);font-size:30px;color:#c9d1d9;padding:38px 40px;line-height:2.1}
+#s_step1 .file .hi{color:var(--acc)}
+#s_step2 .art{background:#0b0b0e;padding:44px 40px;font-family:var(--f-mono);font-size:27px;
+  color:#9aa4ad;line-height:1.9}
+#s_step2 .bar{position:absolute;left:40px;right:40px;bottom:120px;height:14px;background:#1d1d22;
+  border-radius:7px;overflow:hidden}
+#s_step2 .fill{height:100%;width:0;background:var(--acc)}
+#s_step2 .pct{position:absolute;right:40px;bottom:158px;font-family:var(--f-mono);font-size:26px;color:var(--acc)}
+#s_step3 .art{padding:0}
+#s_step3 .art img{width:100%;height:100%;object-fit:cover}
+#s_step3 .mp4{position:absolute;left:40px;bottom:40px;background:rgba(0,0,0,.82);
+  padding:16px 22px;border-radius:10px;font-family:var(--f-mono);font-size:26px;color:var(--acc)}
+
+/* ---------- 8. PAYOFF: comment keyword ---------- */
+#s_payoff{background:var(--hot)}
+#s_payoff .wrap{position:absolute;left:84px;right:84px;top:420px;color:#150500}
+#s_payoff .kw{display:inline-block;background:#150500;color:var(--hot);font-family:var(--f-mono);
+  font-size:104px;font-weight:700;padding:18px 40px;letter-spacing:.02em;margin-top:40px}
+#s_payoff .sub{position:absolute;left:84px;bottom:440px;font-family:var(--f-mono);font-size:27px;
+  letter-spacing:.16em;text-transform:uppercase;color:#3d1500}
+
+/* ---------- 9. LOOP: identical framing to scene 1 ---------- */
+#s_loop video{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;
+  filter:contrast(1.06) saturate(1.05)}
+#s_loop .shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.18) 38%,rgba(0,0,0,.55) 100%)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="26"
+     data-width="1080" data-height="1920">
+
+  <!-- 1 HOOK : the MP4 is already playing. no title, no logo. -->
+  <div id="s_hook" class="scene" data-start="0" data-duration="3.4" data-track-index="0">
+    <video id="vid1" src="assets/hf_render.mp4" muted playsinline preload="auto"></video>
+    <div class="shade"></div>
+    <div class="wrap">
+      <div class="lbl kicker" id="hk1">open source · free</div>
+      <h1 class="h1" id="hk2">YE TOOL<br>SAB<br><span class="acc">CHUPA</span><br>RAHE HAI</h1>
+    </div>
+    <div class="bar" id="hk3"></div>
+  </div>
+
+  <!-- 2 PROBLEM : the current way, real editor screenshot, the clock -->
+  <div id="s_problem" class="scene" data-start="3.4" data-duration="4.6" data-track-index="0">
+    <div class="frame" id="pb0" style="background-image:url('assets/studio.png')"></div>
+    <div class="wrap">
+      <div class="lbl" id="pb1">the old way</div>
+      <h2 class="h2" id="pb2">EDITOR<br>KHOLO.<br>GHASEETO.<br><span class="hot">WAIT KARO.</span></h2>
+    </div>
+    <div class="clock" id="pb3">3:00:00</div>
+    <div class="note" id="pb4">every single time</div>
+    <div class="tick" id="pb5"></div>
+  </div>
+
+  <!-- 3 PROOF : same file, both sides real. code | output -->
+  <div id="s_proof" class="scene" data-start="8.0" data-duration="5.2" data-track-index="0">
+    <div class="half code">
+      <div class="tag l">index.html</div>
+      <pre id="pf_code">&lt;div data-start="0"
+     data-duration="10"&gt;
+
+  &lt;h1 class="clip"&gt;
+    Your frame
+  &lt;/h1&gt;
+
+&lt;/div&gt;
+
+// render
+//  →  MP4</pre>
+    </div>
+    <div class="seam" id="pf_seam"></div>
+    <div class="half out">
+      <div class="tag r">out.mp4</div>
+      <img id="pf_img" src="assets/frame_a.png" alt="" />
+    </div>
+    <div class="foot">
+      <div class="arrow" id="pf_arrow">HTML <span class="acc">→</span> MP4</div>
+    </div>
+  </div>
+
+  <!-- 4 NUMBERS : real stats from the real run -->
+  <div id="s_numbers" class="scene" data-start="13.2" data-duration="3.6" data-track-index="0">
+    <div class="img" style="background-image:url('assets/frame_b.png')"></div>
+    <div class="wrap">
+      <div class="row"><span class="n" id="nm1">300</span><span class="u">frames</span></div>
+      <div class="rule"></div>
+      <div class="row"><span class="n" id="nm2">10</span><span class="u">seconds</span></div>
+      <div class="rule"></div>
+      <div class="row"><span class="n" id="nm3">6.7</span><span class="u">sec to render</span></div>
+    </div>
+  </div>
+
+  <!-- 5 STEP 1 : write the file -->
+  <div id="s_step1" class="scene step" data-start="16.8" data-duration="2.3" data-track-index="0">
+    <div class="bignum">1</div>
+    <div class="cap"><div class="lbl">file likho</div><h3 class="h3">EK FOLDER.<br>EK HTML.</h3></div>
+    <div class="art"><div class="file" id="st1">
+      <div><span class="hi">▸</span> myreel/</div>
+      <div>&nbsp;&nbsp;├─ <span class="hi">index.html</span></div>
+      <div>&nbsp;&nbsp;└─ assets/</div>
+      <div>&nbsp;</div>
+      <div style="color:#5a6672">// no timeline</div>
+      <div style="color:#5a6672">// no drag, no drop</div>
+    </div></div>
+  </div>
+
+  <!-- 6 STEP 2 : press render -->
+  <div id="s_step2" class="scene step" data-start="19.1" data-duration="2.3" data-track-index="0">
+    <div class="bignum">2</div>
+    <div class="cap"><div class="lbl">render dabao</div><h3 class="h3">EK<br>COMMAND.</h3></div>
+    <div class="art">
+      <div id="st2">$ npm run render<br><br><span style="color:#5a6672">compiling composition…</span><br>
+      <span style="color:#5a6672">capturing frames…</span></div>
+      <div class="bar"><div class="fill" id="st2fill"></div></div>
+      <div class="pct" id="st2pct">0%</div>
+    </div>
+  </div>
+
+  <!-- 7 STEP 3 : mp4 falls out -->
+  <div id="s_step3" class="scene step" data-start="21.4" data-duration="2.3" data-track-index="0">
+    <div class="bignum">3</div>
+    <div class="cap"><div class="lbl">mp4 mila</div><h3 class="h3">NO EDITOR<br>OPENED.</h3></div>
+    <div class="art">
+      <img id="st3_img" src="assets/frame_c.png" alt="" />
+      <div class="mp4" id="st3_mp4">reelproof.mp4 · 27.5 KB</div>
+    </div>
+  </div>
+
+  <!-- 8 PAYOFF : the deliverable -->
+  <div id="s_payoff" class="scene" data-start="23.7" data-duration="2.6" data-track-index="0">
+    <div class="wrap">
+      <div class="lbl" style="color:#4a1a00">pura setup</div>
+      <h2 class="h2" id="po1">COMMENT<br>ME LIKHO</h2>
+      <div class="kw" id="po2">HERMES</div>
+    </div>
+    <div class="sub" id="po3">free · open source · no editor needed</div>
+  </div>
+
+  <!-- 9 LOOP : same frame as scene 1 -->
+  <div id="s_loop" class="scene" data-start="26.3" data-duration="0.9" data-track-index="0">
+    <video id="vid2" src="assets/hf_render.mp4" muted playsinline preload="auto"></video>
+    <div class="shade"></div>
+    <div class="safe"></div>
+  </div>
+
+</div>
+<div class="grain"></div>
+
+<script type="module">
+const TL = await (await fetch('timeline_r1.json')).json();
+const $ = (id) => document.getElementById(id);
+const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg = (t,a,b)=>clamp((t-a)/(b-a));
+
+// ---------- deterministic state: every visual is a pure function of t ----------
+const scenes = [...document.querySelectorAll('.scene')].map((el,i)=>({
+  el, start: parseFloat(el.dataset.start), dur: parseFloat(el.dataset.duration), i
+}));
+const V1 = $('vid1'), V2 = $('vid2');
+
+function show(scenes, t){
+  for (const s of scenes){
+    const on = t >= s.start && t < s.start + s.dur;
+    if (el(s) !== on) s.el.classList.toggle('on', on);
+  }
+}
+const el = (s)=>s.el.classList.contains('on');
+
+// ---------- per-scene updaters ----------
+const UP = {};
+
+// 1 HOOK — camera pushes 100% -> 110%, text tracks up out of frame
+UP.s_hook = (lt, d) => {
+  const p = seg(lt, 0, d);
+  $('s_hook').style.transform = `scale(${1 + 0.10*p})`;
+  $('s_hook').style.transformOrigin = '50% 42%';
+  $('hk1').style.opacity = seg(lt,0,0.5) * (1 - seg(lt,d-0.6,d));
+  $('hk2').style.clipPath = `inset(0 0 ${(1-seg(lt,0.06,0.75))*100}% 0)`;
+  $('hk2').style.transform = `translateY(${(1-seg(lt,0.06,0.75))*-40}px)`;
+  const w = seg(lt, 0.5, 1.6);
+  $('hk3').style.width = (96*w) + 'px';
+};
+
+// 2 PROBLEM — real screenshot drifts, the clock counts up fast
+UP.s_problem = (lt, d) => {
+  const p = seg(lt,0,d);
+  $('pb0').style.transform = `scale(${1.12 - 0.10*p}) translateX(${p*-40}px)`;
+  $('pb2').style.opacity = seg(lt,0.1,0.7);
+  $('pb2').style.transform = `translateY(${(1-seg(lt,0.1,0.7))*46}px)`;
+  // clock: 00:00:00 -> 03:00:00 monotonically (the wait)
+  const s = Math.floor(3*3600*Math.pow(p,1.7));
+  const hh = String(Math.floor(s/3600)).padStart(2,'0');
+  const mm = String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const ss = String(s%60).padStart(2,'0');
+  $('pb3').textContent = `${hh}:${mm}:${ss}`;
+  $('pb4').style.opacity = seg(lt,0.9,1.5);
+  $('pb5').style.opacity = 0.35 + 0.65*Math.abs(Math.sin(lt*4));
+};
+
+// 3 PROOF — seam opens, then output side takes the frame
+UP.s_proof = (lt, d) => {
+  const p = seg(lt, 0, 1.1);
+  $('pf_code').style.opacity = 0.35 + 0.65*seg(lt,0.05,0.6);
+  $('pf_code').style.transform = `translateY(${(1-seg(lt,0.05,0.6))*60}px)`;
+  $('pf_seam').style.height = (1320*p) + 'px';
+  $('pf_img').style.transform = `scale(${1.10 - 0.08*seg(lt,0,d)})`;
+  // typing cursor on the code
+  $('pf_code').style.borderRight = (Math.floor(lt*2)%2 ? '2px solid #3EE0C0' : '2px solid transparent');
+  $('pf_arrow').style.opacity = seg(lt,0.7,1.3);
+};
+
+// 4 NUMBERS — real stats, each counts up
+UP.s_numbers = (lt, d) => {
+  const e = seg(lt,0.05,0.9);
+  $('nm1').textContent = Math.round(300*e);
+  $('nm2').textContent = (10*e).toFixed(1);
+  $('nm3').textContent = (6.7*e).toFixed(1);
+  $('nm1').style.transform = `translateY(${(1-seg(lt,0.05,0.5))*30}px)`;
+  $('nm2').style.transform = `translateY(${(1-seg(lt,0.25,0.7))*30}px)`;
+  $('nm3').style.transform = `translateY(${(1-seg(lt,0.45,0.9))*30}px)`;
+};
+
+// 5 STEP 1 — file list reveals line by line
+UP.s_step1 = (lt) => {
+  const lines = $('st1').children;
+  [...lines].forEach((n,i)=>{
+    const q = seg(lt, 0.05 + i*0.08, 0.35 + i*0.08);
+    n.style.opacity = q; n.style.transform = `translateX(${(1-q)*26}px)`;
+  });
+  $('s_step1').querySelector('.bignum').style.transform = `translateY(${(1-seg(lt,0,0.5))*-30}px)`;
+};
+
+// 6 STEP 2 — the render bar actually fills, percentage tracks it
+UP.s_step2 = (lt, d) => {
+  const p = seg(lt, 0.15, d*0.92);
+  $('st2fill').style.width = (100*p) + '%';
+  $('st2pct').textContent = Math.round(100*p) + '%';
+  $('s_step2').querySelector('.bignum').style.transform = `translateY(${(1-seg(lt,0,0.5))*-30}px)`;
+};
+
+// 7 STEP 3 — output lands with a settle
+UP.s_step3 = (lt) => {
+  const q = seg(lt, 0.05, 0.6);
+  $('st3_img').style.transform = `scale(${1.14 - 0.14*q})`;
+  $('st3_mp4').style.opacity = seg(lt, 0.5, 0.85);
+  $('st3_mp4').style.transform = `translateY(${(1-seg(lt,0.5,0.85))*20}px)`;
+};
+
+// 8 PAYOFF — type stamps in, keyword slams
+UP.s_payoff = (lt) => {
+  const q = seg(lt, 0.05, 0.55);
+  $('po1').style.opacity = q;
+  $('po1').style.transform = `translateY(${(1-q)*40}px)`;
+  const k = seg(lt, 0.42, 0.78);
+  $('po2').style.transform = `scale(${1.28 - 0.28*k})`;
+  $('po2').style.opacity = k;
+  $('po3').style.opacity = seg(lt, 0.8, 1.1);
+};
+
+// 9 LOOP — identical framing to scene 1, so the cut back is invisible
+UP.s_loop = (lt) => { /* static by design: the loop must look like frame 1 */ };
+
+const UPD = scenes.map(s => UP[s.el.id] || (()=>{}));
+
+window.__duration = TL.total;
+window.__sceneNames = scenes.map(s=>s.el.id);
+window.seek = (t) => {
+  let cur = scenes[0];
+  for (const s of scenes) if (t >= s.start && t < s.start + s.dur) cur = s;
+  for (const s of scenes) s.el.classList.toggle('on', s === cur);
+  const lt = clamp(t - cur.start, 0, cur.dur);
+  try { UPD[scenes.indexOf(cur)](lt, cur.dur); } catch(e) { (window.__errs ||= {})[cur.el.id] = String(e); }
+  // video: keep both in sync with their own scene local time (deterministic)
+  try {
+    const vt = lt % 10;
+    if (cur.el.id === 's_hook' && Math.abs((V1.currentTime||0) - vt) > 0.2) V1.currentTime = vt;
+    if (cur.el.id === 's_loop' && Math.abs((V2.currentTime||0) - 0) > 0.2) V2.currentTime = 0;
+  } catch(e){}
+  // camera resets outside the hook scene
+  if (cur.el.id !== 's_hook') $('s_hook').style.transform = 'none';
+};
+window.seek(0);
+await document.fonts.ready;
+window.__ready = true;
+</script>
+</body>
+</html>
