@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# task_r2.sh — render R1.html with our own deterministic puppeteer renderer,
-# encode to MP4, mux the Hindi VO at exact scene starts, extract proof frames.
+# task_r3.sh — render R1.html (v2: true loop + real proof panels + measured numbers)
+# Pass 1: full render, measure real frames/secs/render-time.
+# Pass 2: re-render ONLY the numbers scene with those real values injected, splice in.
 set -uo pipefail
 ROOT="$PWD"
 P="$ROOT/r1pack"
@@ -41,13 +42,34 @@ for f in videos/*.mp3; do
   log "VO $b $d"
 done
 
-log "== render frames =="
+log "== pass 1: full render =="
 node render_r1.mjs frames 30 frames_r1 2>&1 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 log "RENDER_RC=$RC"
 NF=$(ls frames_r1/*.png 2>/dev/null | wc -l)
 log "FRAMES=$NF"
 [ "$NF" -lt 100 ] && { log "FATAL too few frames"; tail -40 "$LOG"; exit 1; }
+
+# real measured numbers from the pass we just did
+RSEC=$(grep -oP '^RENDER_SECONDS \K[0-9.]+' "$LOG" | tail -1)
+VDUR=$(python3 -c "print(round($NF/30, 2))")
+log "MEASURED frames=$NF secs=$VDUR render=$RSEC"
+python3 - "$NF" "$VDUR" "$RSEC" <<'PY'
+import json, sys
+frames, secs, render = int(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3])
+json.dump({"frames":frames, "secs":secs, "render":round(render)}, open("stats.json","w"))
+print("stats.json", open("stats.json").read())
+PY
+
+log "== pass 2: numbers scene with real values =="
+# s4 runs 12.43s → 16.81s at 30fps
+S4F0=$(( 1243 * 30 / 100 ))
+S4F1=$(( 1681 * 30 / 100 + 1 ))
+log "S4_RANGE $S4F0..$S4F1"
+node render_r1.mjs frames 30 frames_r1 "$S4F0" "$S4F1" 2>&1 | tee -a "$LOG"
+log "PASS2_RC=$?"
+NF2=$(ls frames_r1/*.png 2>/dev/null | wc -l)
+log "FRAMES_AFTER_SPLICE=$NF2"
 
 log "== encode video =="
 "$FF" -y -loglevel error -framerate 30 -i frames_r1/f_%05d.png \
@@ -60,8 +82,8 @@ log "== proof frames =="
 D=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_video_only.mp4")
 log "VIDEO_DUR=$D"
 i=0
-for frac in 0 1 2 3 4 5 6 7 8 9 10 11; do
-  T=$(python3 -c "print(round($D*$frac/12,2))")
+for frac in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
+  T=$(python3 -c "print(round($D*$frac/13,2))")
   "$FF" -y -loglevel error -ss "$T" -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/f$i.png"
   i=$((i+1))
 done
@@ -74,7 +96,6 @@ python3 mux_vo.py "$OUT/r1_video_only.mp4" videos vo_plan.json "$OUT/r1_final.mp
 if [ -f "$OUT/r1_final.mp4" ]; then
   "$FP" -v error -show_entries format=duration -show_entries stream=codec_type,width,height \
     -of default=nw=1 "$OUT/r1_final.mp4" | tee -a "$LOG"
-  # speech ratio
   SIL=$("$FF" -i "$OUT/r1_final.mp4" -af silencedetect=noise=-33dB:d=0.20 -f null - 2>&1 \
         | grep -oP 'silence_duration: \K[0-9.]+' | awk '{s+=$1} END{print s+0}')
   TOTD=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_final.mp4")
@@ -82,8 +103,26 @@ if [ -f "$OUT/r1_final.mp4" ]; then
   cp "$OUT/r1_final.mp4" "$OUT/r1_deliver.mp4"
 fi
 
+# loop gate: first frame vs last frame
+"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_a.png"
+"$FF" -y -loglevel error -sseof -0.12 -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/loop_b.png"
+python3 - "$OUT/loop_a.png" "$OUT/loop_b.png" <<'PY'
+import sys, subprocess, struct, zlib
+def gray(p):
+    d = subprocess.run(["ffmpeg","-v","error","-i",p,"-vf","scale=64:114,format=gray","-f","rawvideo","-"],
+                       capture_output=True).stdout
+    return d
+a, b = gray(sys.argv[1]), gray(sys.argv[2])
+if not a or not b:
+    print("LOOP_GATE_SKIP no data")
+else:
+    n = min(len(a), len(b))
+    diff = sum(abs(a[i]-b[i]) for i in range(n)) / n
+    print("LOOP_MEAN_DIFF", round(diff,2), "PASS" if diff < 12 else "FAIL")
+PY
+
 ls -la "$OUT" | tee -a "$LOG"
 cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets
 log "ZIP=$(stat -c%s "$ROOT/r1.zip" 2>/dev/null || echo 0)"
 log "== DONE =="
-# task-id: 1797280144399819556
+# task-id: 1797282023730814800
