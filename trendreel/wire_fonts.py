@@ -18,7 +18,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "fonts" / "fs"
-TAGS = ("t1", "t2", "t3")
+TAGS = ("t1", "t2", "t3", "t4")
 
 CDN = "https://cdn.jsdelivr.net/npm"
 FILES = [

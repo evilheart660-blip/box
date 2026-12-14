@@ -24,6 +24,13 @@ TRENDS = {
                    "macro_close", "assemble", "carve_clay", "tension",
                    "gravity_cta", "cta"],
     },
+    "t4": {
+        "slug": "T4", "name": "Premium Motion Stack", "repo": "evilheart660-blip/agent-multi-skill",
+        "pad": 0.33, "tail": 0.5,
+        "scenes": ["strike_editor", "no_timeline", "real_code", "voice_wave",
+                   "timeline_measure", "cloud_log", "specs", "split",
+                   "beat_gate", "result_strip", "cta"],
+    },
     "t3": {
         "slug": "T3", "name": "Kinetic Typography", "repo": "greensock/GSAP",
         "pad": 0.30, "tail": 0.85,
@@ -96,6 +103,14 @@ if __name__ == "__main__":
         for s in tl["scenes"]:
             print(f"  {s['i']:>2} {s['start']:>6.2f}-{s['end']:>6.2f} "
                   f"({s['dur']:>5.2f}s) {s['concept']}")
-    with open(os.path.join(HERE, "timeline.json"), "w") as f:
-        json.dump(allt, f, indent=1)
+    dest = os.path.join(HERE, "timeline.json")
+    merged = {}
+    if os.path.exists(dest):
+        try:
+            merged = json.load(open(dest))
+        except Exception:
+            merged = {}
+    merged.update(allt)
+    with open(dest, "w") as f:
+        json.dump(merged, f, indent=1)
     print("WROTE timeline.json")
