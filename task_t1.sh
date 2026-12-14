@@ -74,7 +74,10 @@ echo "VO_TOTAL=${TOT}s"
 
 ffmpeg -y -loglevel error -framerate 30 -i "$FR/f_%05d.png" -i "out/${T}_vo.m4a" \
   -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -profile:v high -level 4.1 \
-  -r 30 -g 60 -movflags +faststart -c:a aac -b:a 192k -shortest "out/${T}.mp4" 2>&1 | tail -3
+  -r 30 -g 60 -movflags +faststart -c:a aac -b:a 192k "out/${T}.mp4" 2>&1 | tail -3
+# NOTE: no -shortest. The VO track is shorter than the timeline (45.5s vs
+# 48.8s) and -shortest truncated the video to the audio length, dropping
+# the whole CTA scene. Audio is already apad+atrim'd to the timeline total.
 [ -s "out/${T}.mp4" ] || { echo "FATAL encode"; exit 1; }
 
 echo "MP4_$T=$(stat -c%s "out/${T}.mp4") bytes"

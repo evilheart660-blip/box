@@ -69,6 +69,7 @@ for (const s of TL.scenes) {
 window.__duration = TL.total;
 window.__sceneNames = scenes.map(s=>s.concept);
 window.__ready = false;
+let stageBg = '';
 
 // ---- FIT GUARD -----------------------------------------------------------
 const SAFE_W = 1008, SAFE_H = 1752;
@@ -103,11 +104,13 @@ window.seek = (t) => {
   try { cur.upd(lt, cur.dur); } catch(e) { (window.__errs=window.__errs||{})[cur.concept]=String(e); }
 
   // ---- CAMERA: one continuous push-in per scene, never bounces ----------
+  // Budget: camera x scene scale must stay <=1.08. With scene type clamped to
+  // the safe column, 1.2% push + 4px pan cannot push text off the frame.
   const u  = clamp(lt / Math.max(cur.dur, 1e-3), 0, 1);
   const ease = E.inOutCubic(u);
-  const zoom = 1.0 + 0.02 * ease;             // 2% only: text must never leave the frame
-  const panX = lerp(0, -8, ease);
-  const panY = lerp(6, -6, ease);
+  const zoom = 1.0 + 0.012 * ease;            // 1.2% only
+  const panX = lerp(0, -4, ease);
+  const panY = lerp(3, -3, ease);
   const tilt = lerp(0, -0.5, ease);           // a hair of dutch angle
   cur.node.style.transformOrigin = '50% 46%';
   cur.node.style.transform =
@@ -115,6 +118,11 @@ window.seek = (t) => {
     `rotate(${tilt.toFixed(3)}deg) scale(${zoom.toFixed(5)})`;
   // quick 3-frame fade-in on each cut - a cut with a breath, never a blank frame
   cur.node.style.opacity = String(Math.min(1, 0.45 + lt / 0.055));
+  // The -0.5deg dutch angle lifts a 4px cream sliver into the top-right
+  // corner (measured at x=1076..1079, y=0..231). Back the stage with the
+  // scene's own colour so a corner can never show the page background.
+  const bg = cur.node.style.background || '';
+  if (bg && bg !== stageBg) { stageBg = bg; stage.style.background = bg; }
 
   const fr = Math.floor(t * 30);
   if (grainEl) grainEl.style.backgroundPosition = `${(fr % 3)}px ${((fr * 2) % 3)}px`;

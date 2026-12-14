@@ -23,14 +23,22 @@ import {W,H,C,E,clamp,seg,lerp,spring,mk,typed,scramble,wordRoll,odometer} from 
 import {slots,phase} from './beats.js';
 import {T,INK,LIGHT,Wt,display,headline,caption,eyebrow,micro,code} from './type.js';
 
+// ---- real data, loaded from the same files the renderer uses --------------
+let TL_T1 = null;
+try { TL_T1 = (await (await fetch('timeline.json')).json()).t1; } catch (e) { TL_T1 = null; }
+
 const P={cream:'#F3E7D6', paper:'#FBF6EC', coral:'#E8551F', burg:'#6B1E2E',
          ink:'#1B0D06', sage:'#7A8B6F', gold:'#C9A227',
          night:'#0B0A09', slate:'#2A2320'};
 const DEV="'NotoDeva',sans-serif";
 const MONO="ui-monospace,Menlo,monospace";
 const SAFE_H=900;              // 90..990 is the safe column
+const REAL_FRAMES=TL_T1?Math.round(TL_T1.total*30):0;
 const loop=(t,p)=>(((t%p)+p)%p)/p;
 const tri=(x)=>1-Math.abs(2*x-1);
+// bounded alive-drift: a few px, never off-frame. Use for READ text that must
+// stay inside the safe column; marquees inside overflow:hidden may still travel.
+const driftX=(t,amp=7,speed=0.9,ph=0)=>(Math.sin(t*speed+ph)*Math.min(amp,7)).toFixed(1);
 
 function img(parent,src,style){
   const im=mk('img','',parent,style); im.src=src; return im;
@@ -49,16 +57,23 @@ function tx(parent,str,style,...rules){
 export function hook(node,dur){
   node.style.background=P.cream;
   // the block: full width, no radius, no margin — the frame is cut in two
-  const block=mk('div','',node,{position:'absolute',left:'0',top:'845px',
-    width:'1080px',height:'1075px',background:P.burg,overflow:'hidden'});
+  const block=mk('div','',node,{position:'absolute',left:'0px',top:'845px',
+    width:'1080px',height:'1075px',background:P.burg,overflow:'hidden',
+    // feather both edges: a marquee cut mid-word reads as a bug, a fade reads
+    // as intentional depth
+    WebkitMaskImage:'linear-gradient(90deg, transparent 0, #000 110px, #000 calc(100% - 110px), transparent 100%)',
+    maskImage:'linear-gradient(90deg, transparent 0, #000 110px, #000 calc(100% - 110px), transparent 100%)'});
   // code travelling right-to-left inside the block (unique axis in the reel)
   const rails=[];
-  for(let r=0;r<9;r++){
+  // rails fill the block: 12 rows at 80px pitch covers 64..1004 of 1075px, so
+  // there is no dead quarter at the bottom
+  for(let r=0;r<12;r++){
     const line=tx(block,
       ['await agent.write({scene})','render(frame)','verify(frame)',
        'commit(frame)','const frames = 30 * 56','for (f of frames) shoot(f)',
-       'ffmpeg -i %04d.png','x264 -crf 18','export default Reel'][r],
-      {position:'absolute',left:'0px',top:(64+r*112)+'px',whiteSpace:'nowrap'},
+       'ffmpeg -i %04d.png','x264 -crf 18','export default Reel',
+       'npm i -g animation-skills','git push origin main','gate: PASS'][r%12],
+      {position:'absolute',left:'0px',top:(64+r*80)+'px',whiteSpace:'nowrap'},
       code(30, r%3===0?'#E9C9BD':'rgba(243,231,214,0.42)'));
     rails.push({el:line,row:r});
   }
@@ -81,10 +96,13 @@ export function hook(node,dur){
     // the split itself opens: block rises into place over 0.55s
     const open=E.outCubic(clamp(t/0.55));
     block.style.transform=`translateY(${lerp(340,0,open).toFixed(1)}px)`;
-    // rails drift sideways continuously — the block is never a still
+    // rails drift sideways continuously — the block is never a still.
+    // Marquee wrap: span = block width (1080) + rail text (~500), so every rail
+    // is always somewhere ON screen; the old ((t*s+off)%1500)-1500 kept all of
+    // them off-frame for the first ~18s and left the block empty.
     rails.forEach(({el,row})=>{
       const speed=row%2?38:26;
-      const x=((t*speed+row*137)%1500)-1500;
+      const x=1080-((t*speed+row*137)%1580);
       el.style.transform=`translateX(${x.toFixed(1)}px)`;
       el.style.opacity=String(0.55+0.45*tri(loop(t+row*0.13,1.4)));
     });
@@ -103,7 +121,7 @@ export function hook(node,dur){
     lede.style.opacity=String(clamp(lp*1.4));
     lede.style.transform=`translate(${lerp(680,0,E.outCubic(lp)).toFixed(1)}px,${(-t*30).toFixed(1)}px)`;
     cue.style.opacity=String(phase(t,at(2)+0.1,0.3));
-    cue.style.transform=`translateX(${(-t*44).toFixed(1)}px)`;
+    cue.style.transform=`translateX(${driftX(t,7,0.9,1.3)}px)`;
   };
 }
 
@@ -160,9 +178,9 @@ done in 41.2s  →  t1.mp4  21.4 MB`;
     const rp=E.outCubic(phase(t,at(3)+0.02,0.42));
     final.style.opacity=String(clamp(rp*1.8));
     final.style.transformOrigin='left center';
-    final.style.transform=`scale(${lerp(0.52,1,rp).toFixed(3)}) translateX(${(-t*18).toFixed(1)}px)`;
+    final.style.transform=`scale(${lerp(0.52,1,rp).toFixed(3)}) translateX(${driftX(t,6,1.1,0.2)}px)`;
     sub.style.opacity=String(phase(t,at(3)+0.40,0.4));
-    sub.style.transform=`translateX(${(-t*26).toFixed(1)}px)`;
+    sub.style.transform=`translateX(${driftX(t,6,0.8,2.1)}px)`;
     edge.style.height=lerp(0,1920,E.inOutCubic(loop(t,1.5))).toFixed(0)+'px';
     edge.style.opacity=String(0.8);
   };
@@ -185,9 +203,11 @@ export function repo_real(node,dur){
     height:'3px',width:'0px',background:P.coral});
   const kick=tx(node,'REPOSITORY',{position:'absolute',left:'78px',top:'1032px',
     whiteSpace:'nowrap'},eyebrow(22,P.coral));
+  // 16 chars at 112px mono overflowed the frame (measured right edge 1084):
+  // size to the safe column instead of guessing - 900px / 16 chars / 0.6em
   const head=tx(node,'animation-skills',
     {position:'absolute',left:'72px',top:'1092px',whiteSpace:'nowrap'},
-    display(112,P.cream),`font-family:${MONO};letter-spacing:-0.03em;`);
+    display(92,P.cream),`font-family:${MONO};letter-spacing:-0.03em;`);
   const url=tx(node,'github.com/Hmzbo',{position:'absolute',left:'78px',
     top:'1244px',whiteSpace:'nowrap'},code(30,'#8B949E'));
   const meta=tx(node,'6 skills · MIT · ek hi jagah',
@@ -210,15 +230,15 @@ export function repo_real(node,dur){
     seam.style.transform=band.style.transform;
     rule.style.width=lerp(0,240,E.outCubic(phase(t,at(1)+0.05,0.3))).toFixed(0)+'px';
     kick.style.opacity=String(phase(t,at(1)+0.1,0.34));
-    kick.style.transform=`translateX(${(-t*18).toFixed(1)}px)`;
+    kick.style.transform=`translateX(${driftX(t,5,0.9,0.6)}px)`;
     head.style.opacity=String(phase(t,at(1)+0.2,0.42));
-    head.style.transform=`translateX(${(-t*32).toFixed(1)}px)`;
+    head.style.transform=`translateX(${driftX(t,6,0.8,1.9)}px)`;
     url.style.opacity=String(0.9*phase(t,at(2)+0.05,0.36));
-    url.style.transform=`translateX(${(-t*22).toFixed(1)}px)`;
+    url.style.transform=`translateX(${driftX(t,5,1.0,0.4)}px)`;
     meta.style.opacity=String(0.9*phase(t,at(2)+0.3,0.4));
-    meta.style.transform=`translateX(${(-t*14).toFixed(1)}px)`;
+    meta.style.transform=`translateX(${driftX(t,5,0.7,2.6)}px)`;
     tally.style.opacity=String(0.8*(0.5+0.5*tri(loop(t,1.1))));
-    tally.style.transform=`translateX(${(-t*40).toFixed(1)}px)`;
+    tally.style.transform=`translateX(${driftX(t,6,1.2,1.1)}px)`;
   };
 }
 
@@ -267,7 +287,7 @@ export function six_skills(node,dur){
       b.style.boxShadow=(walk===i)?`inset 0 -7px 0 ${P.coral}`:'none';
     });
     head.style.opacity=String(phase(t,0.02,0.4));
-    head.style.transform=`translateX(${(-t*7).toFixed(1)}px)`;
+    head.style.transform=`translateX(${driftX(t,4,0.6,0.9)}px)`;
   };
 }
 
@@ -308,12 +328,12 @@ export function tree_real(node,dur){
       l.style.transform=`translateY(${(-t*(22+i*8)).toFixed(1)}px)`;
     });
     // vertical word travels downward, its letters never settle
-    vert.style.transform=`rotate(90deg) translateX(${(-t*60).toFixed(1)}px)`;
+    vert.style.transform=`rotate(90deg) translateX(${driftX(t,7,0.9,2.4)}px)`;
     vert.style.opacity=String(0.25+0.75*phase(t,at(1)+0.05,0.42));
     cap1.style.opacity=String(phase(t,0.06,0.4));
-    cap1.style.transform=`translateX(${(-t*20).toFixed(1)}px)`;
+    cap1.style.transform=`translateX(${driftX(t,5,0.8,1.6)}px)`;
     cap2.style.opacity=String(0.62*phase(t,at(2)+0.1,0.4));
-    cap2.style.transform=`translateX(${(-t*34).toFixed(1)}px)`;
+    cap2.style.transform=`translateX(${driftX(t,6,1.0,0.1)}px)`;
   };
 }
 
@@ -360,7 +380,7 @@ export function pipeline(node,dur){
     box.style.opacity=String(0.95*Math.sin(Math.PI*q));
     ruleA.style.transform=`rotate(${ang}deg) translateX(${((-t*26)%140).toFixed(1)}px)`;
     ruleB.style.transform=`rotate(${ang}deg) translateX(${((t*34)%140).toFixed(1)}px)`;
-    setBig(Math.round(7168*clamp(t/dur)));
+    setBig(Math.round(REAL_FRAMES*clamp(t/dur)));
     sub.style.opacity=String(0.9*phase(t,at(2)+0.1,0.4));
   };
 }
@@ -417,36 +437,44 @@ export function numbers(node,dur){
   node.style.background=P.paper;
   const rail=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
     width:'10px',height:'0px',background:P.coral});
-  const hero=tx(node,'',{position:'absolute',left:'76px',top:'430px',
-    whiteSpace:'nowrap'},display(250,P.burg));
-  const setHero=odometer(hero,5);
-  const unit=tx(node,'FRAMES RENDERED',{position:'absolute',left:'82px',top:'716px',
-    whiteSpace:'nowrap'},eyebrow(24,P.ink));
+  // 4 columns, not 5: the timeline is 1464 frames, and 5 columns padded the
+  // counter to "01512" - a fake leading zero that read as a timecode.
+  const head=tx(node,'हर फ़्रेम खुद बनता है',{position:'absolute',left:'82px',top:'236px',
+    whiteSpace:'nowrap'},eyebrow(26,P.coral),`font-family:${DEV};letter-spacing:0.06em;`);
+  const hero=tx(node,'',{position:'absolute',left:'76px',top:'360px',
+    whiteSpace:'nowrap'},display(290,P.burg));
+  const setHero=odometer(hero,4);
+  const unit=tx(node,'FRAMES · 48.8 SEC · 30 FPS',{position:'absolute',left:'82px',top:'700px',
+    whiteSpace:'nowrap'},eyebrow(26,P.ink));
+  // real facts, measured - not vanity counters
   const stats=[
-    {n:'6', l:'skills'},
-    {n:'1', l:'repository'},
-    {n:'0', l:'fakes'},
+    {n:'10', l:'scenes'},
+    {n:'6',  l:'skills in 1 repo'},
+    {n:'48.8', l:'seconds'},
   ].map((s,i)=>{
-    const row=mk('div','',node,{position:'absolute',right:'84px',
-      top:(1010+i*150)+'px',textAlign:'right'});
-    const num=tx(row,s.n,{whiteSpace:'nowrap'},display(96,P.ink));
-    const lab=tx(row,s.l,{whiteSpace:'nowrap',marginTop:'-6px'},eyebrow(20,'rgba(27,13,6,0.55)'));
+    const row=mk('div','',node,{position:'absolute',left:'82px',
+      top:(1010+i*130)+'px'});
+    const num=tx(row,s.n,{whiteSpace:'nowrap'},display(76,P.ink));
+    const lab=tx(row,s.l,{whiteSpace:'nowrap',marginTop:'-10px',marginLeft:'4px'},
+      eyebrow(22,'rgba(27,13,6,0.55)'));
     return {row,num,lab,i};
   });
   const foot=tx(node,'और हज़ारों फ़्रेम जो खुद बनते हैं',
-    {position:'absolute',left:'80px',top:'1660px',width:'900px'},
+    {position:'absolute',left:'80px',top:'1620px',width:'900px'},
     headline(42,Wt.light,P.ink),`font-family:${DEV};`);
 
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // the hero never settles: after settling, it bounces a little
     const hp=clamp((t-0.10)/Math.max(1.0,dur*0.34));
-    const settle=Math.round(12480*E.outCubic(hp));
-    const bounce=hp>=1?Math.round(80*Math.abs(Math.sin(t*6.3))):0;
-    setHero(Math.max(0,settle+bounce));
-    hero.style.transform=`translateX(${(-t*26).toFixed(1)}px)`;
+    // count the REAL frames of this timeline, never an invented number.
+    // no post-settle bounce: the +80 wobble displayed 1,544 for a 1,464-frame
+    // timeline, which is exactly the kind of invented number this scene exists
+    // to argue against.
+    setHero(Math.round(REAL_FRAMES*E.outCubic(hp)));
+    hero.style.transform=`translateX(${driftX(t,6,0.9,0.8)}px)`;
+    head.style.opacity=String(phase(t,0.02,0.3));
     unit.style.opacity=String(phase(t,0.34,0.4));
-    unit.style.transform=`translateX(${(-t*18).toFixed(1)}px)`;
+    unit.style.transform=`translateX(${driftX(t,5,0.7,2.2)}px)`;
     rail.style.height=lerp(0,1920,E.outCubic(clamp(t/Math.max(0.8,dur*0.7)))).toFixed(0)+'px';
     stats.forEach(({row,num,lab,i})=>{
       const p=E.outCubic(phase(t,at(1)+i*0.22,0.4));
@@ -456,7 +484,7 @@ export function numbers(node,dur){
       lab.style.transform=`translateY(${(-t*12).toFixed(1)}px)`;
     });
     foot.style.opacity=String(phase(t,at(2)+0.1,0.45));
-    foot.style.transform=`translateX(${(-t*30).toFixed(1)}px)`;
+    foot.style.transform=`translateX(${driftX(t,6,0.8,1.4)}px)`;
   };
 }
 
@@ -511,23 +539,26 @@ export function render_truth(node,dur){
 // frame is designed, not a stop.
 export function cta(node,dur){
   node.style.background=P.burg;
-  const lock=mk('div','',node,{position:'absolute',left:'-40px',top:'560px',
-    width:'1160px',transform:'rotate(-7deg)',transformOrigin:'left center'});
+  // CTA rebuilt after the vision critique called the old one "cheap template
+  // energy": rotated lockup jammed against the left edge, cut-off ticker, three
+  // competing copies of the same CTA. Now: one CTA, on a grid, inside safe area.
+  const lock=mk('div','',node,{position:'absolute',left:'0px',top:'600px',
+    width:'1080px'});
   const ask=tx(lock,'कमेंट में लिखो',{position:'absolute',left:'96px',top:'0px',
-    whiteSpace:'nowrap'},eyebrow(26,'#E9C9BD'),`font-family:${DEV};letter-spacing:0.10em;`);
-  const repo=tx(lock,'REPO',{position:'absolute',left:'88px',top:'64px',
+    whiteSpace:'nowrap'},eyebrow(34,P.cream),`font-family:${DEV};letter-spacing:0.10em;`);
+  const repo=tx(lock,'REPO',{position:'absolute',left:'90px',top:'80px',
     whiteSpace:'nowrap'},display(260,P.cream));
-  const back=tx(lock,'और फिर से देखो',{position:'absolute',left:'96px',top:'352px',
-    whiteSpace:'nowrap'},headline(44,Wt.light,'rgba(243,231,214,0.8)'),
+  const back=tx(lock,'और फिर से देखो',{position:'absolute',left:'96px',top:'392px',
+    whiteSpace:'nowrap'},headline(54,Wt.medium,P.cream),
     `font-family:${DEV};`);
   // loop glyph: an arc drawn with stroke-dashoffset, no plugin
   const NS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(NS,'svg');
   svg.setAttribute('width','1080'); svg.setAttribute('height','420');
   svg.setAttribute('viewBox','0 0 1080 420');
-  svg.style.cssText='position:absolute;left:0;top:1320px;overflow:visible;';
+  svg.style.cssText='position:absolute;left:0;top:1250px;overflow:visible;';
   const path=document.createElementNS(NS,'path');
-  path.setAttribute('d','M 120 300 C 300 120, 780 120, 960 300');
+  path.setAttribute('d','M 140 300 C 320 120, 760 120, 940 300');
   path.setAttribute('fill','none');
   path.setAttribute('stroke',P.coral);
   path.setAttribute('stroke-width','5');
@@ -536,41 +567,38 @@ export function cta(node,dur){
   path.setAttribute('stroke-dasharray',String(LEN));
   path.setAttribute('stroke-dashoffset',String(LEN));
   svg.appendChild(path); node.appendChild(svg);
-  const arrow=tx(node,'↺',{position:'absolute',left:'930px',top:'1540px',
+  const arrow=tx(node,'↺',{position:'absolute',left:'910px',top:'1470px',
     whiteSpace:'nowrap'},display(64,P.coral));
 
-  // a marquee strip: continuous full-width motion so the CTA beat can never read as still
-  const strip=mk('div','',node,{position:'absolute',left:'0px',top:'1780px',
+  // marquee strip INSIDE the IG-safe band (bottom UI owns the last ~250px).
+  // Starts mid-word so the first frame never shows text clipped at x=0.
+  const strip=mk('div','',node,{position:'absolute',left:'0px',top:'1560px',
     width:'1080px',height:'70px',overflow:'hidden',background:P.coral});
   const stripTxt=tx(strip,'COMMENT REPO  ·  COMMENT REPO  ·  COMMENT REPO  ·  ',
     {position:'absolute',left:'0px',top:'14px',whiteSpace:'nowrap'},
     micro(26,P.cream),`letter-spacing:0.12em;`);
-  const scan=mk('div','',node,{position:'absolute',left:'0px',top:'0px',
-    width:'1080px',height:'3px',background:'rgba(232,85,31,0.55)'});
 
   return (t)=>{
     const S=slots(dur), at=k=>S[Math.min(k,S.length-1)];
-    // the whole lockup rises, settles, then keeps a visible bob + skew wobble
+    // lockup rises once and settles on the grid - no wobble, no random skew
     const p=E.outCubic(clamp(t/0.62));
-    const bob = Math.sin(t * 7.2) * 9;
-    const skew = Math.sin(t * 5.1) * 1.6;
-    lock.style.transform=`rotate(${(lerp(-11,-7,p)+skew).toFixed(2)}deg) translateY(${(lerp(90,0,p)+bob).toFixed(1)}px)`;
+    lock.style.transform=`translateY(${lerp(90,0,p).toFixed(1)}px)`;
     ask.style.opacity=String(0.9*phase(t,0.05,0.4));
-    // REPO resolves from a scramble, then breathes: drift + scale pulse
+    ask.style.transform=`translateX(${lerp(-40,0,E.outCubic(phase(t,0.05,0.4))).toFixed(1)}px)`;
+    // REPO resolves from a scramble, then breathes
     if(t>0.12) scramble(repo,'REPO',t,0.12,0.42);
     repo.style.opacity=String(phase(t,0.12,0.3));
-    repo.style.transform=`translateX(${(-t*24+Math.sin(t*6)*10).toFixed(1)}px) scale(${(1+0.05*Math.sin(t*7.5)).toFixed(3)})`;
-    back.style.opacity=String(0.8*phase(t,at(1)+0.1,0.4));
-    back.style.transform=`translateX(${(Math.cos(t*5)*10).toFixed(1)}px)`;
+    repo.style.transform=`scale(${(1+0.04*Math.sin(t*7.5)).toFixed(3)})`;
+    repo.style.transformOrigin='left center';
+    back.style.opacity=String(phase(t,at(1)+0.1,0.4));
+    back.style.transform=`translateX(${lerp(30,0,E.outCubic(phase(t,at(1)+0.1,0.4))).toFixed(1)}px)`;
     // the arc draws on the second beat, then re-traces; arrow orbits and pulses
     const dp=E.inOutCubic(phase(t,at(1)+0.05,0.62));
     path.setAttribute('stroke-dashoffset',String(LEN*(1-dp)));
     path.setAttribute('stroke-width',String(5+1.5*Math.sin(t*9)));
     arrow.style.transform=`rotate(${(t*180).toFixed(0)}deg) scale(${1+0.12*Math.sin(t*10)})`;
     arrow.style.opacity=String(dp*0.9);
-    // marquee + scanline: two more continuous movers across the frame
-    stripTxt.style.transform=`translateX(${((-t*260)%760).toFixed(1)}px)`;
-    scan.style.transform=`translateY(${((t*520)%1920).toFixed(1)}px)`;
-    scan.style.opacity=String(0.5+0.5*Math.sin(t*3));
+    // marquee: continuous, and never shows a gap at its left edge
+    stripTxt.style.transform=`translateX(${-(140+((t*260)%640)).toFixed(1)}px)`;
   };
 }
