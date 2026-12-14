@@ -54,7 +54,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground);
   text-transform:uppercase;font-weight:600;background:rgba(6,6,10,.92);
   padding:8px 12px;border-radius:4px}
 #s3 .tag.a{left:24px;color:var(--acc)}
-#s3 .tag.b{left:564px;color:#F6F3EC}
+/* right-anchored: the frame's own eyebrow sits top-LEFT, so a left tag collided with it */
+#s3 .tag.b{right:24px;left:auto;color:#F6F3EC}
 #s3 .foot{position:absolute;left:78px;right:78px;bottom:436px;font-size:90px;font-weight:900;
   letter-spacing:-.04em;line-height:1}
 

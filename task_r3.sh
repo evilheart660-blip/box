@@ -101,6 +101,37 @@ if [ -f "$OUT/r1_final.mp4" ]; then
   TOTD=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_final.mp4")
   python3 -c "t=$TOTD; s=$SIL; print('SPEECH_RATIO', round((t-s)/t,3), 'silence', round(s,2), 'total', round(t,2))" | tee -a "$LOG"
   cp "$OUT/r1_final.mp4" "$OUT/r1_deliver.mp4"
+  # duration parity: the mux must not shorten the video
+  python3 - "$OUT/r1_video_only.mp4" "$OUT/r1_final.mp4" <<'PY' 2>&1 | tee -a "$LOG"
+import subprocess, sys
+def d(p):
+    return float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
+                                 "-of","csv=p=0",p], capture_output=True, text=True).stdout.strip())
+v, f = d(sys.argv[1]), d(sys.argv[2])
+print("DUR_PARITY video", round(v,3), "final", round(f,3), "delta", round(f-v,3),
+      "PASS" if abs(f-v) < 0.15 else "FAIL")
+PY
+  # per-scene audio gate: every scene window must actually carry voice
+  python3 - "$OUT/r1_final.mp4" <<'PY' 2>&1 | tee -a "$LOG"
+import subprocess, sys, re
+vid = sys.argv[1]
+DUR = [3.45, 4.45, 4.53, 4.38, 2.07, 2.07, 2.19, 3.50]
+starts, t = [], 0.0
+for d in DUR:
+    starts.append(t); t += d
+bad = 0
+for i, s in enumerate(starts):
+    e = s + DUR[i]
+    r = subprocess.run(["ffmpeg","-v","error","-ss",f"{s:.2f}","-to",f"{e:.2f}",
+                        "-i",vid,"-af","volumedetect","-f","null","-"],
+                       capture_output=True, text=True)
+    m = re.search(r"mean_volume: (-?[0-9.]+) dB", r.stderr)
+    mv = float(m.group(1)) if m else -99.0
+    ok = mv > -34.0
+    if not ok: bad += 1
+    print(f"AUDIO s{i+1} {s:.2f}-{e:.2f} mean={mv:.1f}dB {'ok' if ok else 'SILENT'}")
+print("AUDIO_GATE", "PASS" if bad == 0 else f"FAIL {bad} silent scene(s)")
+PY
 fi
 
 # loop gate: first frame vs last frame (mechanical; vision check is separate)
