@@ -1,154 +1,35 @@
-#!/usr/bin/env bash
-# task_r3.sh — render R1.html (v2: true loop + real proof panels + measured numbers)
-# Pass 1: full render, measure real frames/secs/render-time.
-# Pass 2: re-render ONLY the numbers scene with those real values injected, splice in.
-set -uo pipefail
-ROOT="$PWD"
-P="$ROOT/r1pack"
-OUT="$ROOT/out/assets"
-mkdir -p "$OUT"
-LOG="$OUT/render.log"
-: > "$LOG"
-log(){ echo "$@" | tee -a "$LOG"; }
-
-log "== env =="
-node -v | tee -a "$LOG"
-CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
-log "CHROME=$CHROME"
-[ -z "$CHROME" ] && { log "FATAL no chrome"; exit 1; }
-export CHROME_BIN="$CHROME" PUPPETEER_SKIP_DOWNLOAD=1
-
-if ! command -v ffmpeg >/dev/null 2>&1; then
-  { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-fi
-FF=$(command -v ffmpeg); FP=$(command -v ffprobe)
-log "FF=$FF"
-
-log "== deps =="
-npm i --no-audit --no-fund puppeteer-core@23 >>"$LOG" 2>&1
-log "npm_rc=$?"
-
-WORK="$ROOT/r1work"
-rm -rf "$WORK"; mkdir -p "$WORK"
-cp -r "$P"/* "$WORK"/
-cd "$WORK" || exit 1
-
-log "== VO durations (exact) =="
-: > vo_dur.txt
-for f in videos/*.mp3; do
-  b=$(basename "$f" .mp3)
-  d=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$f")
-  echo "$b $d" >> vo_dur.txt
-  log "VO $b $d"
-done
-
-log "== pass 1: full render =="
-node render_r1.mjs frames 30 frames_r1 2>&1 | tee -a "$LOG"
-RC=${PIPESTATUS[0]}
-log "RENDER_RC=$RC"
-NF=$(ls frames_r1/*.png 2>/dev/null | wc -l)
-log "FRAMES=$NF"
-[ "$NF" -lt 100 ] && { log "FATAL too few frames"; tail -40 "$LOG"; exit 1; }
-
-# real measured numbers from the pass we just did
-RSEC=$(grep -oP '^RENDER_SECONDS \K[0-9.]+' "$LOG" | tail -1)
-VDUR=$(python3 -c "print(round($NF/30, 2))")
-log "MEASURED frames=$NF secs=$VDUR render=$RSEC"
-python3 - "$NF" "$VDUR" "$RSEC" <<'PY'
-import json, sys
-frames, secs, render = int(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3])
-json.dump({"frames":frames, "secs":secs, "render":round(render)}, open("stats.json","w"))
-print("stats.json", open("stats.json").read())
+set -e
+pip install -q numpy soundfile >/dev/null 2>&1 || pip install -q numpy >/dev/null 2>&1
+python3 - <<'PY'
+import numpy as np, subprocess, sys, os
+def load(p):
+    raw = subprocess.run(["ffmpeg","-v","error","-i",p,"-ac","1","-ar","48000","-f","f32le","-"],capture_output=True).stdout
+    return np.frombuffer(raw,dtype=np.float32)
+def f0_track(x, sr=48000, hop=480, win=2048):
+    # autocorrelation pitch track, 100 Hz range focus for voice
+    out=[]
+    for i in range(0,len(x)-win,hop):
+        f=x[i:i+win]
+        if np.sqrt(np.mean(f**2))<0.005: out.append(np.nan); continue
+        f=f-f.mean()
+        c=np.correlate(f,f,'full')[win-1:]
+        lo,hi=int(sr/400),int(sr/60)
+        seg=c[lo:hi]
+        if len(seg)==0: out.append(np.nan); continue
+        pk=int(np.argmax(seg))+lo
+        out.append(sr/pk if pk>0 else np.nan)
+    return np.array(out)
+for name,p in [("USER_SAMPLE",sys.argv[1]),("OURS_A",sys.argv[2])]:
+    x=load(p); f=f0_track(x)
+    v=f[~np.isnan(f)]
+    v=v[(v>60)&(v<400)]
+    semitones=12*np.log2(v/np.median(v))
+    print(f"{name}: dur={len(x)/48000:.2f}s voiced={len(v)}")
+    print(f"   f0_median={np.median(v):.1f}Hz  f0_range={v.min():.0f}-{v.max():.0f}Hz")
+    print(f"   pitch_sd={np.std(semitones):.2f}semitones  p10-p90={np.percentile(semitones,10):.2f}..{np.percentile(semitones,90):.2f}")
+    # frame energy variation = dynamic emphasis
+    e=np.array([np.sqrt(np.mean(x[i:i+2400]**2)) for i in range(0,len(x)-2400,2400)])
+    e=e[e>0.001]
+    print(f"   energy_sd={np.std(20*np.log10(e)):.2f}dB")
 PY
-
-log "== pass 2: numbers scene with real values =="
-# s4 runs 12.43s → 16.81s at 30fps
-S4F0=$(( 1243 * 30 / 100 ))
-S4F1=$(( 1681 * 30 / 100 + 1 ))
-log "S4_RANGE $S4F0..$S4F1"
-node render_r1.mjs frames 30 frames_r1 "$S4F0" "$S4F1" 2>&1 | tee -a "$LOG"
-log "PASS2_RC=$?"
-NF2=$(ls frames_r1/*.png 2>/dev/null | wc -l)
-log "FRAMES_AFTER_SPLICE=$NF2"
-
-log "== encode video =="
-"$FF" -y -loglevel error -framerate 30 -i frames_r1/f_%05d.png \
-  -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart \
-  "$OUT/r1_video_only.mp4" 2>&1 | tee -a "$LOG"
-"$FP" -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames \
-  -show_entries format=duration -of default=nw=1 "$OUT/r1_video_only.mp4" | tee -a "$LOG"
-
-log "== proof frames =="
-D=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_video_only.mp4")
-log "VIDEO_DUR=$D"
-i=0
-for frac in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
-  T=$(python3 -c "print(round($D*$frac/13,2))")
-  "$FF" -y -loglevel error -ss "$T" -i "$OUT/r1_video_only.mp4" -frames:v 1 "$OUT/f$i.png"
-  i=$((i+1))
-done
-"$FF" -y -loglevel error -i "$OUT/r1_video_only.mp4" \
-  -vf "select='not(mod(n\,15))',scale=300:-1,tile=4x3" -frames:v 1 "$OUT/contact.jpg"
-log "CONTACT=$(stat -c%s "$OUT/contact.jpg" 2>/dev/null||echo 0)"
-
-log "== mux VO =="
-python3 mux_vo.py "$OUT/r1_video_only.mp4" videos vo_plan.json "$OUT/r1_final.mp4" 2>&1 | tee -a "$LOG"
-if [ -f "$OUT/r1_final.mp4" ]; then
-  "$FP" -v error -show_entries format=duration -show_entries stream=codec_type,width,height \
-    -of default=nw=1 "$OUT/r1_final.mp4" | tee -a "$LOG"
-  SIL=$("$FF" -i "$OUT/r1_final.mp4" -af silencedetect=noise=-33dB:d=0.20 -f null - 2>&1 \
-        | grep -oP 'silence_duration: \K[0-9.]+' | awk '{s+=$1} END{print s+0}')
-  TOTD=$("$FP" -v error -show_entries format=duration -of csv=p=0 "$OUT/r1_final.mp4")
-  python3 -c "t=$TOTD; s=$SIL; print('SPEECH_RATIO', round((t-s)/t,3), 'silence', round(s,2), 'total', round(t,2))" | tee -a "$LOG"
-  cp "$OUT/r1_final.mp4" "$OUT/r1_deliver.mp4"
-  # duration parity: the mux must not shorten the video
-  python3 - "$OUT/r1_video_only.mp4" "$OUT/r1_final.mp4" <<'PY' 2>&1 | tee -a "$LOG"
-import subprocess, sys
-def d(p):
-    return float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
-                                 "-of","csv=p=0",p], capture_output=True, text=True).stdout.strip())
-v, f = d(sys.argv[1]), d(sys.argv[2])
-print("DUR_PARITY video", round(v,3), "final", round(f,3), "delta", round(f-v,3),
-      "PASS" if abs(f-v) < 0.15 else "FAIL")
-PY
-  # per-scene audio gate: every scene window must actually carry voice.
-  # volumedetect logs mean_volume at INFO level, so -v error would hide it.
-  # -t (duration) after the input is unambiguous; -to is not.
-  python3 - "$OUT/r1_final.mp4" <<'PY' 2>&1 | tee -a "$LOG"
-import subprocess, sys, re
-vid = sys.argv[1]
-DUR = [3.45, 4.45, 4.53, 4.38, 2.07, 2.07, 2.19, 3.50]
-starts, t = [], 0.0
-for d in DUR:
-    starts.append(t); t += d
-bad = 0
-for i, s in enumerate(starts):
-    d = DUR[i]
-    r = subprocess.run(["ffmpeg","-hide_banner","-nostats","-v","info",
-                        "-ss",f"{s:.2f}","-t",f"{d:.2f}","-i",vid,
-                        "-af","volumedetect","-f","null","-"],
-                       capture_output=True, text=True)
-    txt = r.stderr
-    m = re.search(r"mean_volume:\s*(-?[0-9.]+) dB", txt)
-    mv = float(m.group(1)) if m else -99.0
-    ok = mv > -34.0
-    if not ok: bad += 1
-    print(f"AUDIO s{i+1} {s:.2f}-{s+d:.2f} mean={mv:.1f}dB {'ok' if ok else 'SILENT'}")
-print("AUDIO_GATE", "PASS" if bad == 0 else f"FAIL {bad} silent scene(s)")
-PY
-fi
-
-# loop gate: compare the SOURCE frames, not the encoded video. H.264 P-frames
-# inject noise that made a pixel-perfect loop read as 0.968 SSIM.
-NF_TOTAL=$(ls frames_r1/*.png 2>/dev/null | wc -l)
-LAST_IDX=$(printf "%05d" $((NF_TOTAL-1)))
-SSIM=$("$FF" -hide_banner -i "frames_r1/f_00000.png" -i "frames_r1/f_${LAST_IDX}.png" \
-  -lavfi "[0:v][1:v]ssim" -f null - 2>&1 | grep -oP 'All:\K[0-9.]+' | tail -1)
-[ -z "$SSIM" ] && SSIM=0
-python3 -c "s=$SSIM; print('LOOP_SSIM', s, 'PASS' if s >= 0.985 else 'FAIL', '(source f_00000 vs f_${LAST_IDX})')" | tee -a "$LOG"
-
-ls -la "$OUT" | tee -a "$LOG"
-cd "$ROOT/out" && zip -qr "$ROOT/r1.zip" assets
-log "ZIP=$(stat -c%s "$ROOT/r1.zip" 2>/dev/null || echo 0)"
-log "== DONE =="
-# task-id: 1797288509948960512
+# task-id: 1797313982748860632
