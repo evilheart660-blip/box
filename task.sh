@@ -29,6 +29,7 @@ log "PPTR_OK"
 # project dir: R1b.html becomes index.html so the existing renderer serves it
 rm -rf r1proj && mkdir -p r1proj
 cp "$P/R1b.html" r1proj/index.html
+cp "$P/R1b.html" r1proj/R1.html
 cp -r "$P/assets" r1proj/assets
 cp -r "$P/fonts" r1proj/fonts
 cp -r "$P/vendor" r1proj/vendor
@@ -60,4 +61,4 @@ log "SHEET_OK"
 
 # ---- gate numbers ----
 $FP -v error -show_entries format=duration -of csv=p=0 "$OUT/r1b_final.mp4"
-# task-id: 1797389646011635527
+# task-id: 1797390151934416711
