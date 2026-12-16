@@ -17,6 +17,7 @@ for U in harshsharma_ai aiwithdivyam aikathekedaar; do
   UD="out/insta/$U"; mkdir -p "$UD"
   $V/python - "$U" "$UD" <<'PY' 2>&1 | tee -a "$LOG"
 import sys, os, json, traceback
+import instaloader
 U = sys.argv[1]; TD = sys.argv[2]
 L = instaloader.Instaloader(
     quiet=True, download_videos=True, download_video_thumbnails=False,
