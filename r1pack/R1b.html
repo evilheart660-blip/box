@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="fonts/fs.css" />
+<style>
+/* ============================================================
+   R1b · hyperframes reel · LIGHT GROUND EDITION
+   Ground law: white / warm paper / ice / cream only.
+   Black-purple banned. Colour lives in type, objects, accents.
+   Timeline is locked to the real voice master's silence map:
+   every scene boundary sits in a voice pause, never mid-word.
+   ============================================================ */
+:root{
+  --ink:#14141A;        /* near-black type, never a ground */
+  --paper:#FAFAF8;      /* cohere.com ground */
+  --warm:#FCF9F7;       /* craft.do ground */
+  --ice:#EAF2FF;        /* cool ground */
+  --cream:#F6EFE3;      /* warm ground */
+  --blue:#1657FF;       /* clean-product accent (palette bank) */
+  --hot:#E8551F;        /* editorial coral */
+  --lime:#C6F24E;       /* energy accent */
+  --butter:#F5E27A;     /* soft accent */
+  --mint:#38E0BE;       /* tech accent */
+  --dim:#6E6E78;        /* muted ink for micro type */
+  --line:#E4E2DD;       /* hairlines on light ground */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:'Inter',sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;opacity:0;visibility:hidden}
+.sc.on{opacity:1;visibility:visible}
+#webgl{position:absolute;inset:0;width:1080px;height:1920px;z-index:1}
+.grain{position:absolute;inset:0;z-index:55;pointer-events:none;opacity:.035;mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px,#14141A 1px,transparent 0);background-size:3px 3px}
+.lbl{font-size:24px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
+.blue{color:var(--blue)} .hot{color:var(--hot)} .mint{color:var(--mint)}
+
+/* ---------- S1 HOOK · white editorial ---------- */
+#s1,#s13{background:var(--paper)}
+#s1 .t,#s13 .t{position:absolute;left:78px;right:64px;top:170px;z-index:5}
+#s1 .lbl,#s13 .lbl{margin-bottom:34px}
+#s1 h1,#s13 h1{font-size:196px;line-height:.88;font-weight:900;letter-spacing:-.055em}
+#s1 h1 .u,#s13 h1 .u{position:relative;display:inline-block}
+#s1 h1 .u::after,#s13 h1 .u::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:22px;background:var(--hot);z-index:-1;transform-origin:left}
+#s1 .bar,#s13 .bar{position:absolute;left:78px;bottom:392px;height:10px;width:130px;background:var(--blue)}
+#s1 .cap,#s13 .cap{position:absolute;left:78px;bottom:300px;font-size:30px;font-weight:600;letter-spacing:.08em;color:var(--dim)}
+#s1 .knot-note,#s13 .knot-note{position:absolute;right:78px;bottom:300px;font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- S2 PROBLEM · warm paper + glass ---------- */
+#s2{background:var(--warm)}
+#s2 .bg{position:absolute;inset:0;background-size:cover;background-position:50% 0;opacity:.16;filter:grayscale(.3) contrast(1.05)}
+#s2 .t{position:absolute;left:78px;right:78px;top:250px;z-index:5}
+#s2 h2{font-size:112px;line-height:.94;font-weight:900;letter-spacing:-.045em;margin-top:26px}
+#s2 .glass{position:absolute;left:78px;right:78px;bottom:400px;height:300px;border-radius:26px;z-index:5;
+  background:rgba(255,255,255,.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 24px 80px rgba(20,20,26,.10);padding:44px 46px}
+#s2 .clock{font-size:150px;font-weight:900;letter-spacing:-.04em;color:var(--hot);font-variant-numeric:tabular-nums;line-height:1}
+#s2 .note{margin-top:10px;font-size:24px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- S3 PROOF · ice split ---------- */
+#s3{background:var(--ice)}
+#s3 .pane{position:absolute;top:0;height:1290px;width:540px;overflow:hidden}
+#s3 .l{left:0;background:#FFFFFF}
+#s3 .r{left:540px;background:#F1F5FC}
+#s3 .code{font-family:ui-monospace,Menlo,monospace;font-size:20px;line-height:1.6;color:#3A4350;padding:120px 34px;white-space:pre}
+#s3 .code .k{color:var(--blue);font-weight:700} #s3 .code .c{color:#8B95A2}
+#s3 .shot{width:540px;height:1290px;object-fit:cover;object-position:left center;display:block}
+#s3 .seam{position:absolute;left:539px;top:0;width:2px;height:1290px;background:var(--blue);z-index:6}
+#s3 .tag{position:absolute;top:84px;z-index:9;font-size:22px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:6px}
+#s3 .tag.a{left:24px;color:var(--blue)}
+#s3 .tag.b{right:24px;color:var(--ink)}
+#s3 .foot{position:absolute;left:78px;right:78px;bottom:436px;font-size:96px;font-weight:900;letter-spacing:-.045em;line-height:1}
+
+/* ---------- S4 NUMBERS · grid bloom on white ---------- */
+#s4{background:var(--paper)}
+#s4 .grid{position:absolute;inset:0;
+  background-image:linear-gradient(to right,#EDEBE6 1px,transparent 1px),linear-gradient(to bottom,#EDEBE6 1px,transparent 1px);
+  background-size:96px 96px}
+#s4 .bloom{position:absolute;inset:0;background:radial-gradient(circle 700px at 85% 12%,rgba(22,87,255,.14),transparent 70%)}
+#s4 .w{position:absolute;left:78px;right:78px;top:330px;z-index:5}
+#s4 .row{display:flex;align-items:flex-end;gap:24px;margin-bottom:8px}
+#s4 .n{font-size:196px;font-weight:900;letter-spacing:-.06em;line-height:.84;font-variant-numeric:tabular-nums;color:var(--ink)}
+#s4 .u{font-size:26px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;padding-bottom:24px;color:var(--dim)}
+#s4 .rl{height:2px;background:var(--line);margin:28px 0}
+#s4 .src{position:absolute;left:78px;bottom:430px;font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#s4 .poster{position:absolute;right:78px;top:300px;width:300px;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 60px rgba(20,20,26,.12)}
+
+/* ---------- Steps · shared ---------- */
+.st{background:var(--warm)}
+.st .num{position:absolute;right:44px;top:96px;font-size:430px;font-weight:900;letter-spacing:-.08em;line-height:.78;color:#EFEAE1}
+.st .hd{position:absolute;left:78px;top:250px;max-width:760px;z-index:5}
+.st .hd h3{font-size:84px;line-height:.98;font-weight:900;letter-spacing:-.04em;margin-top:20px}
+.st .box{position:absolute;left:78px;right:78px;bottom:452px;height:648px;border-radius:24px;overflow:hidden;
+  background:#fff;border:1px solid var(--line);box-shadow:0 30px 90px rgba(20,20,26,.08)}
+#s5 .tree{font-family:ui-monospace,Menlo,monospace;font-size:28px;line-height:2.1;padding:44px 40px;color:#3A4350}
+#s5 .tree .hi{color:var(--blue);font-weight:700} #s5 .tree .cm{color:#9AA3AE}
+#s6 .box{padding:44px 40px}
+#s6 .term{font-family:ui-monospace,Menlo,monospace;font-size:24px;line-height:1.85;color:#5A6472}
+#s6 .term .p{color:var(--blue);font-weight:700}
+#s6 .bar{position:absolute;left:40px;right:40px;bottom:118px;height:14px;background:#EFEDE8;border-radius:8px;overflow:hidden}
+#s6 .fill{height:100%;width:0;background:var(--blue);border-radius:8px}
+#s6 .pct{position:absolute;right:40px;bottom:154px;font-family:ui-monospace,monospace;font-size:25px;color:var(--blue);font-weight:700}
+#s7 .box{padding:0}
+#s7 .shot{width:100%;height:100%;object-fit:cover;display:block}
+#s7 .mp4{position:absolute;left:36px;bottom:36px;background:rgba(20,20,26,.92);padding:15px 22px;border-radius:12px;
+  font-family:ui-monospace,monospace;font-size:23px;color:#fff}
+
+/* ---------- S8 PAYOFF · CTA light ---------- */
+#s8{background:var(--cream)}
+#s8 .w{position:absolute;left:78px;right:78px;top:380px;z-index:5}
+#s8 h2{font-size:108px;line-height:.94;font-weight:900;letter-spacing:-.045em;margin-top:22px}
+#s8 .capdown{display:inline-block;background:var(--ink);color:#fff;font-size:92px;font-weight:900;padding:18px 40px;letter-spacing:.01em;margin-top:40px;border-radius:6px}
+#s8 .sb{position:absolute;left:78px;right:78px;bottom:430px;font-size:25px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- S9 CTA-A · tilt card with real github shot ---------- */
+#s9{background:var(--paper)}
+#s9 .wrap{position:absolute;left:98px;right:98px;top:420px;perspective:1200px}
+#s9 .card{border-radius:28px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 40px 120px rgba(20,20,26,.14);transform-origin:50% 100%}
+#s9 .card img{width:100%;display:block}
+#s9 .meta{padding:34px 38px;display:flex;align-items:baseline;gap:18px}
+#s9 .meta .n{font-size:64px;font-weight:900;letter-spacing:-.04em}
+#s9 .meta .u{font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+#s9 .hd2{position:absolute;left:78px;top:230px}
+#s9 .hd2 h3{font-size:88px;font-weight:900;letter-spacing:-.045em;line-height:.96;margin-top:18px}
+
+/* ---------- S10 CTA-B · glass stat card ---------- */
+#s10{background:var(--ice)}
+#s10 .bg{position:absolute;inset:0;background-size:cover;background-position:50% 20%;opacity:.14;filter:grayscale(.4)}
+#s10 .glass{position:absolute;left:78px;right:78px;top:430px;border-radius:30px;padding:52px 50px;z-index:5;
+  background:rgba(255,255,255,.6);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 30px 100px rgba(20,20,26,.10)}
+#s10 .glass .big{font-size:90px;font-weight:900;letter-spacing:-.04em;line-height:.95}
+#s10 .glass .sub{margin-top:18px;font-size:26px;color:var(--dim);font-weight:600;letter-spacing:.06em}
+#s10 .glass img{width:100%;border-radius:16px;margin-top:30px;border:1px solid var(--line)}
+#s10 .hd2{position:absolute;left:78px;top:230px}
+#s10 .hd2 h3{font-size:80px;font-weight:900;letter-spacing:-.045em;line-height:.96;margin-top:18px}
+
+/* ---------- S11 CTA-C · activity ring ---------- */
+#s11{background:var(--warm)}
+#s11 .ringwrap{position:absolute;left:50%;transform:translateX(-50%);top:420px;width:560px;height:560px}
+#s11 .ring{width:560px;height:560px;border-radius:50%;
+  background:conic-gradient(var(--blue) 0deg, var(--blue) var(--deg,0deg), #EFEAE1 var(--deg,0deg));
+  -webkit-mask:radial-gradient(circle, transparent 61%, #000 62%);
+          mask:radial-gradient(circle, transparent 61%, #000 62%)}
+#s11 .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s11 .ringc .n{font-size:120px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#s11 .ringc .u{font-size:24px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);font-weight:700}
+#s11 .hd2{position:absolute;left:78px;top:230px}
+#s11 .hd2 h3{font-size:80px;font-weight:900;letter-spacing:-.045em;line-height:.96;margin-top:18px}
+
+/* ---------- S12 FINAL · big statement ---------- */
+#s12{background:var(--paper)}
+#s12 .w{position:absolute;left:78px;right:64px;top:330px;z-index:5}
+#s12 h2{font-size:150px;line-height:.92;font-weight:900;letter-spacing:-.05em}
+#s12 .foot{position:absolute;left:78px;bottom:330px;font-size:28px;font-weight:600;letter-spacing:.1em;color:var(--dim)}
+#s12 .chip{display:inline-block;margin-bottom:30px;font-size:24px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  background:var(--lime);color:var(--ink);padding:12px 20px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="webgl"></canvas>
+
+  <!-- S1 HOOK -->
+  <div id="s1" class="sc">
+    <div class="t">
+      <div class="lbl">open source · free</div>
+      <h1>YE TOOL<br>SAB<br><span class="u blue">CHUPA</span><br>RAHE</h1>
+    </div>
+    <div class="bar"></div>
+    <div class="cap">koi batata hi nahi</div>
+    <div class="knot-note">1080 × 1920 · 30 fps</div>
+  </div>
+
+  <!-- S2 PROBLEM -->
+  <div id="s2" class="sc">
+    <div class="bg" style="background-image:url('assets/studio.png')"></div>
+    <div class="t">
+      <div class="lbl">the old way</div>
+      <h2>EDITOR.<br>TIMELINE.<br><span class="hot">TEEN GHANTE.</span></h2>
+    </div>
+    <div class="glass">
+      <div class="clock">00:00:00</div>
+      <div class="note">har ek video pe · har baar</div>
+    </div>
+  </div>
+
+  <!-- S3 PROOF -->
+  <div id="s3" class="sc">
+    <div class="pane l"><div class="code" id="code"></div></div>
+    <div class="seam"></div>
+    <div class="pane r"><img class="shot" id="shot3" src="assets/proof_out.png" alt="" /></div>
+    <div class="tag a">R1.html</div>
+    <div class="tag b">frame 00066</div>
+    <div class="foot" id="foot3">HTML <span class="blue">→</span> MP4</div>
+  </div>
+
+  <!-- S4 NUMBERS -->
+  <div id="s4" class="sc">
+    <div class="grid"></div>
+    <div class="bloom"></div>
+    <img class="poster" src="assets/frame_a.png" alt="" />
+    <div class="w">
+      <div class="row"><span class="n" id="n1">0</span><span class="u">frames</span></div>
+      <div class="rl"></div>
+      <div class="row"><span class="n" id="n2">0.0</span><span class="u">seconds</span></div>
+      <div class="rl"></div>
+      <div class="row"><span class="n" id="n3">0</span><span class="u">sec render</span></div>
+    </div>
+    <div class="src" id="src4">measured · 1080×1920 · 30 fps</div>
+  </div>
+
+  <!-- S5 STEP 1 -->
+  <div id="s5" class="sc st">
+    <div class="num">1</div>
+    <div class="hd"><div class="lbl">file likho</div><h3>EK FOLDER.<br>EK HTML.</h3></div>
+    <div class="box"><div class="tree" id="tree">
+      <div><span class="hi">▸</span> r1work/</div>
+      <div>&nbsp;&nbsp;├─ <span class="hi">R1.html</span></div>
+      <div>&nbsp;&nbsp;├─ render_r1.mjs</div>
+      <div>&nbsp;&nbsp;└─ vendor/three/</div>
+      <div>&nbsp;</div>
+      <div class="cm">// koi timeline nahi</div>
+      <div class="cm">// koi drag-drop nahi</div>
+    </div></div>
+  </div>
+
+  <!-- S6 STEP 2 -->
+  <div id="s6" class="sc st">
+    <div class="num">2</div>
+    <div class="hd"><div class="lbl">render dabao</div><h3>EK<br>COMMAND.</h3></div>
+    <div class="box">
+      <div class="term"><span class="p">$</span> node render_r1.mjs frames 30<br><br>
+        <span class="p">›</span> capturing frames…</div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+  </div>
+
+  <!-- S7 STEP 3 -->
+  <div id="s7" class="sc st">
+    <div class="num">3</div>
+    <div class="hd"><div class="lbl">mp4 mila</div><h3>NO EDITOR<br>OPENED.</h3></div>
+    <div class="box"><img class="shot" id="shot7" src="assets/step3.png" alt="" />
+      <div class="mp4">r1_video_only.mp4 · 1080×1920</div>
+    </div>
+  </div>
+
+  <!-- S8 PAYOFF -->
+  <div id="s8" class="sc">
+    <div class="w">
+      <div class="lbl">pura setup</div>
+      <h2>CAPTION<br>MEIN HAI</h2>
+      <div class="capdown">CAPTION ↓</div>
+    </div>
+    <div class="sb">free · open source · koi editor nahi</div>
+  </div>
+
+  <!-- S9 CTA-A -->
+  <div id="s9" class="sc">
+    <div class="hd2"><div class="lbl">jo mila</div><h3>103K LOG<br>EK REPO PE.</h3></div>
+    <div class="wrap"><div class="card" id="tilt">
+      <img src="assets/github.png" alt="" />
+      <div class="meta"><span class="n">103.4K ★</span><span class="u">heygen-com/hyperframes</span></div>
+    </div></div>
+  </div>
+
+  <!-- S10 CTA-B -->
+  <div id="s10" class="sc">
+    <div class="bg" style="background-image:url('assets/studio.png')"></div>
+    <div class="hd2"><div class="lbl">studio</div><h3>FRAME SE<br>MP4 TAK.</h3></div>
+    <div class="glass">
+      <div class="big">6.7s</div>
+      <div class="sub">300 frames · 10.0 s video · ek laptop pe</div>
+      <img src="assets/frame_b.png" alt="" />
+    </div>
+  </div>
+
+  <!-- S11 CTA-C -->
+  <div id="s11" class="sc">
+    <div class="hd2"><div class="lbl">render time</div><h3>PHONE PE<br>BHI.</h3></div>
+    <div class="ringwrap">
+      <div class="ring" id="ring"></div>
+      <div class="ringc"><div class="n" id="ringn">0</div><div class="u">seconds</div></div>
+    </div>
+  </div>
+
+  <!-- S12 FINAL -->
+  <div id="s12" class="sc">
+    <div class="w">
+      <div class="chip">no editor</div>
+      <h2>HTML<br>LIKHO.<br><span class="blue">VIDEO</span><br>PAO.</h2>
+    </div>
+    <div class="foot">github.com/heygen-com/hyperframes · free · Apache-2.0</div>
+  </div>
+
+  <!-- S13 LOOP -->
+  <div id="s13" class="sc">
+    <div class="t">
+      <div class="lbl">open source · free</div>
+      <h1>YE TOOL<br>SAB<br><span class="u blue">CHUPA</span><br>RAHE</h1>
+    </div>
+    <div class="bar"></div>
+    <div class="cap">koi batata hi nahi</div>
+    <div class="knot-note">1080 × 1920 · 30 fps</div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three/three.module.js';
+
+/* Scene boundaries locked to the real voice master silence map:
+   0 / 6.57 / 9.70 / 14.52 / 22.24 / 24.56 / 26.36 / 29.62 / 32.94 / 36.76 / 40.99 / 43.33 / 46.52 / 48.00 */
+const SCENES = [
+  {id:'s1',  dur:6.57},
+  {id:'s2',  dur:3.13},
+  {id:'s3',  dur:4.82},
+  {id:'s4',  dur:7.72},
+  {id:'s5',  dur:2.32},
+  {id:'s6',  dur:1.80},
+  {id:'s7',  dur:3.26},
+  {id:'s8',  dur:3.32},
+  {id:'s9',  dur:3.82},
+  {id:'s10', dur:4.23},
+  {id:'s11', dur:2.34},
+  {id:'s12', dur:3.19},
+  {id:'s13', dur:1.48},
+];
+let t0=0;
+for (const s of SCENES){ s.start=t0; t0+=s.dur; s.end=t0; }
+const TOTAL = t0; // 48.00
+
+const cv = document.getElementById('webgl');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, preserveDrawingBuffer:true, alpha:true});
+renderer.setSize(1080,1920,false);
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+
+const scene3 = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, 1080/1920, 0.1, 100);
+
+const knot = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.34, 0.40, 260, 40, 2, 3),
+  new THREE.MeshStandardMaterial({color:0x1657FF, metalness:0.55, roughness:0.30}));
+knot.position.y = 0.28;
+scene3.add(knot);
+
+const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1),
+  new THREE.MeshStandardMaterial({color:0xE8551F, metalness:0.35, roughness:0.40}));
+inner.position.y = 0.28;
+scene3.add(inner);
+
+scene3.add(new THREE.AmbientLight(0xffffff, 2.2));
+const L1 = new THREE.DirectionalLight(0xffffff, 3.6); L1.position.set(4,6,5); scene3.add(L1);
+const L2 = new THREE.DirectionalLight(0xBFD4FF, 2.2); L2.position.set(-5,-2,3); scene3.add(L2);
+const L3 = new THREE.DirectionalLight(0xFFE0C7, 1.8); L3.position.set(0,-6,-4); scene3.add(L3);
+
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sg=(t,a,b)=>cl((t-a)/(b-a));
+
+const els = SCENES.map(s=>({...s, el:$(s.id)}));
+
+// the real scene table of this very file, shown as the left proof panel
+$('code').innerHTML =
+`const SCENES = [
+  <span class="k">{id:'s1', dur:6.57}</span>,
+  <span class="k">{id:'s2', dur:3.13}</span>,
+  <span class="k">{id:'s3', dur:4.82}</span>,
+  <span class="k">{id:'s4', dur:7.72}</span>,
+  <span class="k">{id:'s5', dur:2.32}</span>,
+  <span class="k">{id:'s6', dur:1.80}</span>,
+  <span class="k">{id:'s7', dur:3.26}</span>,
+  <span class="k">{id:'s8', dur:3.32}</span>,
+  <span class="k">{id:'s9', dur:3.82}</span>,
+  <span class="k">{id:'s10', dur:4.23}</span>,
+  <span class="k">{id:'s11', dur:2.34}</span>,
+  <span class="k">{id:'s12', dur:3.19}</span>,
+  <span class="k">{id:'s13', dur:1.48}</span>,
+];
+
+<span class="c">// seek(t) is a pure function of t</span>
+<span class="c">// so frame N is always identical</span>
+
+<span class="k">$</span> node render_r1.mjs frames 30
+<span class="k">›</span> <span id="nfr">1440</span> png
+<span class="k">›</span> ffmpeg -crf 16
+<span class="k">→</span> r1_video_only.mp4`;
+
+if (window.__stats && window.__stats.frames){
+  const el = document.getElementById('nfr');
+  if (el) el.textContent = String(window.__stats.frames);
+}
+
+function poseZero(){
+  knot.rotation.set(0.32, 0, 0);
+  inner.rotation.set(0, 0, 0);
+  inner.position.y = 0.28;
+  cam.position.set(0, 0.35, 6.2);
+  cam.lookAt(0, 0.28, 0);
+}
+
+function draw3D(t, push){
+  const spin = 0.55 * t;
+  knot.rotation.set(0.32 + spin*0.72, spin, 0.18*Math.sin(t*0.9));
+  inner.rotation.set(spin*0.9, -spin*1.6, 0);
+  inner.position.y = 0.28 + Math.sin(t*1.7)*0.1;
+  cam.position.z = 6.2 * push;
+  cam.position.x = Math.sin(t*0.5)*0.55;
+  cam.lookAt(0, 0.28, 0);
+  renderer.render(scene3, cam);
+}
+
+function seek(t){
+  t = Math.max(0, Math.min(TOTAL - 1e-4, t));
+  let cur = els[0];
+  for (const s of els) if (t >= s.start && t < s.end) cur = s;
+  for (const s of els) s.el.classList.toggle('on', s === cur);
+  const lt = t - cur.start, d = cur.dur, P = lt/d;
+  const id = cur.id;
+
+  const use3D = (id === 's1' || id === 's13');
+  cv.style.opacity = use3D ? 1 : 0;
+
+  if (id === 's1'){
+    if (lt < 0.001){
+      poseZero();
+      cv.style.transform = 'scale(1)';
+      renderer.render(scene3, cam);
+    } else {
+      draw3D(lt, 1 - 0.14*P);
+      cv.style.transform = `scale(${1 + 0.05*P})`;
+    }
+    const h = document.querySelector('#s1 h1');
+    h.style.opacity = 1;
+    h.style.transform = 'translateY(0px)';
+    document.querySelector('#s1 .bar').style.width = '130px';
+    document.querySelector('#s1 .cap').style.opacity = 1;
+    document.querySelector('#s1 .lbl').style.opacity = 1;
+    const u = document.querySelector('#s1 h1 .u');
+    if (u) u.style.setProperty('--x', P);
+  }
+
+  if (id === 's13'){
+    poseZero();
+    cv.style.transform = `scale(${1.03 - 0.03*sg(lt, 0, d*0.45)})`;
+    renderer.render(scene3, cam);
+    document.querySelector('#s13 h1').style.opacity = 1;
+    document.querySelector('#s13 h1').style.transform = 'translateY(0px)';
+    document.querySelector('#s13 .bar').style.width = '130px';
+    document.querySelector('#s13 .cap').style.opacity = 1;
+    document.querySelector('#s13 .lbl').style.opacity = 1;
+  }
+
+  if (id === 's2'){
+    const bg = document.querySelector('#s2 .bg');
+    bg.style.transform = `scale(${1.16-0.10*P}) translateX(${P*-46}px)`;
+    const h2 = document.querySelector('#s2 h2');
+    h2.style.opacity = sg(lt,0.06,0.5);
+    h2.style.transform = `translateY(${(1-sg(lt,0.06,0.5))*44}px)`;
+    const secs = Math.floor(3*3600*Math.pow(P,1.9));
+    const hh=String(Math.floor(secs/3600)).padStart(2,'0');
+    const mm=String(Math.floor((secs%3600)/60)).padStart(2,'0');
+    const ss=String(secs%60).padStart(2,'0');
+    document.querySelector('#s2 .clock').textContent = `${hh}:${mm}:${ss}`;
+    document.querySelector('#s2 .note').style.opacity = sg(lt,0.7,1.3);
+    const g = document.querySelector('#s2 .glass');
+    g.style.transform = `translateY(${(1-sg(lt,0.1,0.7))*60}px)`;
+  }
+
+  if (id === 's3'){
+    document.querySelector('#s3 .seam').style.height = (1290*sg(lt,0,0.7))+'px';
+    document.querySelector('#s3 .code').style.transform = `translateY(${(1-sg(lt,0,0.6))*46}px)`;
+    $('shot3').style.transform = `scale(${1.09-0.07*P})`;
+    $('foot3').style.opacity = sg(lt,0.4,0.95);
+    $('foot3').style.transform = `translateY(${(1-sg(lt,0.4,0.95))*30}px)`;
+  }
+
+  if (id === 's4'){
+    const S = window.__stats || {frames:1440, secs:48.0, render:420};
+    const e = sg(lt,0.03,0.8);
+    $('n1').textContent = Math.round(S.frames*e);
+    $('n2').textContent = (S.secs*e).toFixed(1);
+    $('n3').textContent = Math.round(S.render*e);
+    ['n1','n2','n3'].forEach((k,i)=>{
+      $(k).style.transform = `translateY(${(1-sg(lt,0.03+i*0.14,0.45+i*0.14))*28}px)`;
+    });
+    $('src4').style.opacity = sg(lt,0.6,1.0);
+    const poster = document.querySelector('#s4 .poster');
+    poster.style.transform = `rotate(${-4+2*P}deg) translateY(${(1-sg(lt,0,0.5))*40}px)`;
+    poster.style.opacity = sg(lt,0,0.4);
+  }
+
+  if (id === 's5'){
+    [...$('tree').children].forEach((n,i)=>{
+      const q = sg(lt, 0.04+i*0.05, 0.26+i*0.05);
+      n.style.opacity=q; n.style.transform=`translateX(${(1-q)*24}px)`;
+    });
+    document.querySelector('#s5 .num').style.transform=`translateY(${(1-sg(lt,0,0.45))*-26}px)`;
+  }
+
+  if (id === 's6'){
+    const p = sg(lt,0.08,d*0.9);
+    $('fill').style.width=(100*p)+'%';
+    $('pct').textContent=Math.round(100*p)+'%';
+    document.querySelector('#s6 .num').style.transform=`translateY(${(1-sg(lt,0,0.45))*-26}px)`;
+  }
+
+  if (id === 's7'){
+    $('shot7').style.transform=`scale(${1.12-0.12*sg(lt,0.03,0.6)})`;
+    const m = document.querySelector('#s7 .mp4');
+    m.style.opacity=sg(lt,0.32,0.68);
+    m.style.transform=`translateY(${(1-sg(lt,0.32,0.68))*18}px)`;
+    document.querySelector('#s7 .num').style.transform=`translateY(${(1-sg(lt,0,0.45))*-26}px)`;
+  }
+
+  if (id === 's8'){
+    const h = document.querySelector('#s8 h2');
+    h.style.opacity=sg(lt,0.04,0.45);
+    h.style.transform=`translateY(${(1-sg(lt,0.04,0.45))*36}px)`;
+    const k = sg(lt,0.28,0.58);
+    document.querySelector('#s8 .capdown').style.transform=`scale(${1.3-0.3*k})`;
+    document.querySelector('#s8 .capdown').style.opacity=k;
+    document.querySelector('#s8 .sb').style.opacity=sg(lt,0.6,0.9);
+  }
+
+  if (id === 's9'){
+    const card = document.getElementById('tilt');
+    const rx = 10 - 14*sg(lt,0,0.8);
+    card.style.transform = `rotateX(${rx}deg) rotateZ(${-2+2*P}deg) translateY(${(1-sg(lt,0,0.5))*60}px)`;
+    card.style.opacity = sg(lt,0,0.35);
+    document.querySelector('#s9 .hd2 h3').style.transform = `translateY(${(1-sg(lt,0.1,0.6))*30}px)`;
+    document.querySelector('#s9 .hd2 h3').style.opacity = sg(lt,0.1,0.6);
+  }
+
+  if (id === 's10'){
+    const g = document.querySelector('#s10 .glass');
+    g.style.transform = `translateY(${(1-sg(lt,0.05,0.6))*80}px)`;
+    g.style.opacity = sg(lt,0.05,0.45);
+    const bg = document.querySelector('#s10 .bg');
+    bg.style.transform = `scale(${1.1-0.06*P})`;
+    document.querySelector('#s10 .hd2 h3').style.opacity = sg(lt,0.1,0.55);
+  }
+
+  if (id === 's11'){
+    const deg = 360*0.72*sg(lt,0.06,0.85);
+    document.getElementById('ring').style.setProperty('--deg', deg+'deg');
+    $('ringn').textContent = Math.round(7.0*sg(lt,0.06,0.85));
+    document.querySelector('#s11 .hd2 h3').style.opacity = sg(lt,0.1,0.55);
+  }
+
+  if (id === 's12'){
+    const h = document.querySelector('#s12 h2');
+    h.style.opacity = sg(lt,0.02,0.4);
+    h.style.transform = `translateY(${(1-sg(lt,0.02,0.4))*40}px)`;
+    document.querySelector('#s12 .foot').style.opacity = sg(lt,0.5,0.85);
+    document.querySelector('#s12 .chip').style.transform = `scale(${0.8+0.2*sg(lt,0.1,0.5)})`;
+  }
+
+  if (!use3D) renderer.render(scene3, cam);
+}
+
+window.__duration = TOTAL;
+window.__sceneNames = els.map(s=>s.id);
+window.__errs = {};
+window.seek = (t) => { try { seek(t); } catch(e){ window.__errs[String(t)]=String(e); } };
+window.seek(0);
+await document.fonts.ready;
+window.__ready = true;
+</script>
+</body>
+</html>
