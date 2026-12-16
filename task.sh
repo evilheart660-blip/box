@@ -1,64 +1,78 @@
 #!/usr/bin/env bash
-# task_r1b.sh - render R1b.html (light ground, 48s, 13 scenes), mux the locked
-# 47.77s voice master 1:1 (scene boundaries follow its silence map), encode MP4.
+# task_voice.sh - 1) ASR the voice master (what does it actually say?)
+#                  2) slice a clean ref from it
+#                  3) generate FRESH Hindi voice with IndicF5
 set -uo pipefail
-ROOT="$PWD"
-P="$ROOT/r1pack"
-OUT="$ROOT/out/assets"
-mkdir -p "$OUT"
-LOG="$OUT/render.log"
-: > "$LOG"
+ROOT="$PWD"; P="$ROOT/r1pack"; OUT="$ROOT/out/voice"; mkdir -p "$OUT"
+LOG="$OUT/voice.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-log "== env =="
-node -v | tee -a "$LOG"
-if ! command -v ffmpeg >/dev/null 2>&1; then
-  { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1 || true
-fi
+log "== env =="; python3 -V | tee -a "$LOG"
 FF=$(command -v ffmpeg); FP=$(command -v ffprobe)
-log "FFMPEG=$FF"
+if [ -z "$FF" ]; then { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1; FF=$(command -v ffmpeg); FP=$(command -v ffprobe); fi
+[ -z "$FF" ] && { log "FATAL no ffmpeg"; exit 1; }
 
-CHROME=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
-log "CHROME=$CHROME"
-[ -z "$CHROME" ] && { log "FATAL no chrome"; exit 1; }
-export CHROME_BIN="$CHROME"
-export PUPPETEER_SKIP_DOWNLOAD=1
-npm i --no-audit --no-fund puppeteer-core@23 >/dev/null 2>&1
-log "PPTR_OK"
+MASTER="$P/VOICE-FINAL-1.10x.m4a"
+[ -f "$MASTER" ] || { log "FATAL no master"; exit 1; }
+log "MASTER dur=$($FP -v error -show_entries format=duration -of csv=p=0 "$MASTER")"
 
-# project dir: R1b.html becomes index.html so the existing renderer serves it
-rm -rf r1proj && mkdir -p r1proj
-cp "$P/R1b.html" r1proj/index.html
-cp "$P/R1b.html" r1proj/R1.html
-cp -r "$P/assets" r1proj/assets
-cp -r "$P/fonts" r1proj/fonts
-cp -r "$P/vendor" r1proj/vendor
-cp "$P/render_r1.mjs" r1proj/render.mjs
-cd r1proj
-FR=frames_r1
-rm -rf "$FR"
-node render.mjs frames 30 "$FR" 2>&1 | grep -E "FONT_GATE|FONTS |INFO|FRAMES_DONE|FR |FATAL|SCENE_ERR|PAGE_ERRORS|IMG_FAIL|RENDER_" | tail -25
-N=$(ls "$FR"/*.png 2>/dev/null | wc -l)
-log "FRAMES=$N"
-[ "$N" -eq 0 ] && { log "FATAL no frames"; exit 1; }
+python3 -m venv venv-v
+V="$ROOT/venv-v/bin"
+$V/pip install -q --upgrade pip 2>&1 | tail -1
+$V/pip install -q "av<13" faster-whisper soundfile numpy 2>&1 | tail -3
+$V/python -c "import faster_whisper; print('FW_OK')" 2>&1 | tail -2
 
-# ---- encode video-only ----
-$FF -y -loglevel error -framerate 30 -i "$FR/f_%05d.png" -c:v libx264 -preset medium -crf 16 \
-  -pix_fmt yuv420p -movflags +faststart "$OUT/r1b_video_only.mp4"
-log "ENCODED $(du -h "$OUT/r1b_video_only.mp4" | cut -f1)"
+log "== 1) TRANSCRIBE the master: what does the voice actually say =="
+$V/python - <<'PY' 2>&1 | tee -a "$LOG"
+from faster_whisper import WhisperModel
+m = WhisperModel("small", device="cpu", compute_type="int8")
+segs, info = m.transcribe("r1pack/VOICE-FINAL-1.10x.m4a", language="hi", beam_size=5, vad_filter=True)
+print("LANG", info.language, "DUR", round(info.duration,2))
+for s in segs:
+    print(f"[{s.start:6.2f} -> {s.end:6.2f}] {s.text.strip()}")
+PY
 
-# ---- mux the locked voice master 1:1 ----
-$FF -y -loglevel error -i "$OUT/r1b_video_only.mp4" -i "$P/VOICE-FINAL-1.10x.m4a" \
-  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest "$OUT/r1b_final.mp4"
-log "MUXED"
-$FP -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames \
-  -show_entries format=duration -of default=nw=1 "$OUT/r1b_final.mp4" | tee -a "$LOG"
+log "== 2) slice a 12s ref + its text =="
+$FF -y -loglevel error -ss 0 -t 12 -i "$MASTER" -ar 16000 -ac 1 "$OUT/ref.wav"
+$V/python - <<'PY' 2>&1 | tee -a "$LOG"
+from faster_whisper import WhisperModel
+m = WhisperModel("small", device="cpu", compute_type="int8")
+segs, info = m.transcribe("out/voice/ref.wav", language="hi", beam_size=5, vad_filter=True)
+txt = " ".join(s.text.strip() for s in segs)
+open("out/voice/ref_text.txt","w").write(txt)
+print("REF_TEXT<<<"+txt+">>>")
+PY
 
-# ---- contact sheet ----
-$FF -y -loglevel error -i "$OUT/r1b_final.mp4" -vf "select='not(mod(n\,12))',scale=300:-1,tile=4x3" \
-  -frames:v 1 "$OUT/r1b_contact.jpg"
-log "SHEET_OK"
+log "== 3) IndicF5 fresh voice =="
+$V/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+$V/pip install -q transformers soundfile 2>&1 | tail -2
+$V/python - <<'PY' 2>&1 | tee -a "$LOG"
+import numpy as np, soundfile as sf, os, traceback
+try:
+    from transformers import AutoModel
+    ref_text = open("out/voice/ref_text.txt").read().strip()
+    print("REF_TEXT_USED:", ref_text[:90])
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    print("MODEL_OK")
+    lines = [("L1","ये टूल सब छुपा रहे हैं।"),
+             ("L2","एडिटर। टाइमलाइन। तीन घंटे।"),
+             ("L3","एक HTML फ़ाइल। और ये आउटपुट।"),
+             ("L4","तीन सौ फ़्रेम। छह पॉइंट सात सेकंड।"),
+             ("L5","फ़ाइल लिखो। रेंडर दबाओ। MP4 मिला।"),
+             ("L6","पूरा सेटअप कैप्शन में है।")]
+    for lab, txt in lines:
+        try:
+            a = model(txt, ref_audio_path="out/voice/ref.wav", ref_text=ref_text)
+            a = np.array(a, dtype=np.float32)
+            if a.max() > 1.0: a = a/32768.0
+            sf.write(f"out/voice/{lab}.wav", a, 24000)
+            print("WROTE", lab, round(len(a)/24000,2), "s")
+        except Exception as e:
+            print("LINE_FAIL", lab, repr(e)[:200])
+except Exception as e:
+    print("F5_FAIL", repr(e)[:400]); traceback.print_exc()
+PY
 
-# ---- gate numbers ----
-$FP -v error -show_entries format=duration -of csv=p=0 "$OUT/r1b_final.mp4"
-# task-id: 1797409493562932932
+log "== files =="; ls -la "$OUT" | tee -a "$LOG"
+echo VOICE_TASK_DONE
+# task-id: 1797415168554320458
