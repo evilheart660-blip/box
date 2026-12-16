@@ -61,4 +61,4 @@ log "SHEET_OK"
 
 # ---- gate numbers ----
 $FP -v error -show_entries format=duration -of csv=p=0 "$OUT/r1b_final.mp4"
-# task-id: 1797390151934416711
+# task-id: 1797408743229565195
