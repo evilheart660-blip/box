@@ -17,6 +17,7 @@ for U in harshsharma_ai aiwithdivyam aikathekedaar; do
   UD="out/insta/$U"; mkdir -p "$UD"
   $V/python - "$U" "$UD" <<'PY' 2>&1 | tee -a "$LOG"
 import sys, os, json, traceback
+import instaloader
 U = sys.argv[1]; TD = sys.argv[2]
 L = instaloader.Instaloader(
     quiet=True, download_videos=True, download_video_thumbnails=False,
@@ -47,4 +48,4 @@ done
 log "===== files ====="
 find out/insta -type f | head -60 | tee -a "$LOG"
 echo INSTA_DONE
-# task-id: 1797419295066101821
+# task-id: 1797420856170687422
