@@ -1,51 +1,31 @@
 #!/usr/bin/env bash
+# task_insta2.sh - try public access paths for the 3 creators
 set -uo pipefail
-OUT="$PWD/out/insta"; mkdir -p "$OUT"
-LOG="$OUT/insta.log"; : > "$LOG"
+OUT="$PWD/out/insta2"; mkdir -p "$OUT"
+LOG="$OUT/log.txt"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-log "== install deps =="
-python3 -m venv venv-i 2>/dev/null || true
-V="$PWD/venv-i/bin"
+python3 -m venv venv-y 2>/dev/null || true
+V="$PWD/venv-y/bin"
 $V/pip install -q --upgrade pip 2>&1 | tail -1
-$V/pip install -q instaloader yt-dlp 2>&1 | tail -2
-$V/python -c "import instaloader; print('IL_OK', instaloader.__version__)"
-$V/pip install -q httpx Pillow 2>&1 | tail -1
+$V/pip install -q yt-dlp 2>&1 | tail -2
+Y="$V/yt-dlp"
+$Y --version | tee -a "$LOG"
 
 for U in harshsharma_ai aiwithdivyam aikathekedaar; do
-  log "===== @$U ====="
-  UD="out/insta/$U"; mkdir -p "$UD"
-  $V/python - "$U" "$UD" <<'PY' 2>&1 | tee -a "$LOG"
-import sys, os, json, traceback
-import instaloader
-U = sys.argv[1]; TD = sys.argv[2]
-L = instaloader.Instaloader(
-    quiet=True, download_videos=True, download_video_thumbnails=False,
-    download_geotags=False, download_comments=False, save_metadata=False,
-    post_metadata_txt_pattern="", dirname_pattern=TD,
-    filename_pattern="{shortcode}")
-try:
-    P = instaloader.Profile.from_username(L.context, U)
-    print(f"FOLLOWERS={P.followers} MEDIACOUNT={P.mediacount}")
-    print(f"BIO={P.biography[:120]!r}")
-    posts = list(P.get_posts())
-    rows = []
-    for p in posts[:12]:
-        r = {"shortcode": p.shortcode, "date": str(p.date_utc)[:10],
-             "caption": (p.caption or "")[:500], "likes": p.likes,
-             "is_video": p.is_video, "media_product_type": p.media_product_type,
-             "video_url": p.video_url if p.is_video else None}
-        rows.append(r)
-        print(f"[{r['date']}] {'VIDEO' if p.is_video else 'IMG'} | {p.likes} likes | {p.caption[:80] if p.caption else '(no caption)'}")
-    json.dump(rows, open(f"{TD}/posts.json","w"), indent=1)
-    print(f"DUMPED {len(rows)} posts")
-except Exception as e:
-    print(f"FAIL {U}: {repr(e)[:300]}")
-    traceback.print_exc()
-PY
+  log "===== @$U profile ====="
+  $Y --no-warnings --playlist-end 12 --print "%(id)s | %(title).80s | %(duration)s s" \
+     --skip-download "https://www.instagram.com/$U/" 2>&1 | tail -15 | tee -a "$LOG"
 done
 
-log "===== files ====="
-find out/insta -type f | head -60 | tee -a "$LOG"
-echo INSTA_DONE
-# task-id: 1797420856170687422
+log "===== embed page probe ====="
+for U in harshsharma_ai aiwithdivyam aikathekedaar; do
+  log "--- embed $U ---"
+  curl -sL -A "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120 Mobile" \
+    "https://www.instagram.com/$U/embed/" -o "$OUT/$U.embed.html"
+  wc -c "$OUT/$U.embed.html" | tee -a "$LOG"
+  grep -o 'shortcode[^,]*' "$OUT/$U.embed.html" | head -3 | tee -a "$LOG"
+done
+
+echo INSTA2_DONE
+# task-id: 1797421230973789060
