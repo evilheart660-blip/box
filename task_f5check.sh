@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# task_f5check.sh - run the user's exact IndicF5 setup and report the truth:
+#   conda create -n indicf5 python=3.10 -y
+#   conda activate indicf5
+#   pip install git+https://github.com/ai4bharat/IndicF5.git
+# then load the model and generate ONE line from vo_ref/ref.wav.
+set -uo pipefail
+ROOT="$PWD"; OUT="$ROOT/out/f5check"; mkdir -p "$OUT"
+LOG="$OUT/f5check.log"; : > "$LOG"
+log(){ echo "$@" | tee -a "$LOG"; }
+
+log "== python/conda env =="
+if command -v conda >/dev/null; then
+  log "conda found"
+  # shellcheck disable=SC1090
+  source "$(conda info --base)/etc/profile.d/conda.sh"
+  conda create -n indicf5 python=3.10 -y 2>&1 | tail -3
+  conda activate indicf5
+  PY=$(command -v python)
+else
+  log "no conda - using uv python 3.10 venv"
+  command -v uv || pip install -q uv 2>/dev/null || true
+  uv python install 3.10 2>&1 | tail -2
+  uv venv -p 3.10 "$ROOT/venv-f5" 2>&1 | tail -2
+  PY="$ROOT/venv-f5/bin/python"
+fi
+log "PY=$PY"; "$PY" -V
+
+log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
+"$PY" -m pip install -q --upgrade pip 2>&1 | tail -1
+"$PY" -m pip install -q "git+https://github.com/ai4bharat/IndicF5.git" 2>&1 | tail -5
+"$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
+
+log "== load ai4bharat/IndicF5 (no token) =="
+"$PY" - <<'PY' 2>&1 | tee -a "$LOG"
+import traceback
+try:
+    from transformers import AutoModel
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    print("MODEL_LOADED")
+    import numpy as np, soundfile as sf
+    audio = model("और यही अच्छी एडिटिंग का असली काम है।",
+                  ref_audio_path="vo_ref/ref.wav",
+                  ref_text=open("ref_text.txt").read().strip())
+    audio = np.array(audio, dtype=np.float32)
+    if audio.max() > 1.0: audio = audio/32768.0
+    sf.write("out/f5check/line_test.wav", audio, 24000)
+    print("GENERATED", round(len(audio)/24000, 2), "s")
+except Exception:
+    print("F5_FAIL")
+    traceback.print_exc()
+PY
+
+ls -la "$OUT" | tee -a "$LOG"
+echo F5CHECK_DONE
