@@ -28,6 +28,9 @@ log "PY=$PY"; "$PY" -V
 
 log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
 "$PY" -m pip install -q --upgrade pip 2>&1 | tail -1
+# pin the known-good torch/torchaudio pair first: newer torchaudio breaks
+# F5's MelSpectrogram with "Tensor on device cpu is not on the expected device meta!"
+"$PY" -m pip install -q "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
 "$PY" -m pip install -q "git+https://github.com/ai4bharat/IndicF5.git" 2>&1 | tail -5
 "$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
 
@@ -57,4 +60,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797493214763353854
+# task-id: 1797493859418239738
