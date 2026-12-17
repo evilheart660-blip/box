@@ -360,7 +360,7 @@ function draw3D(t, push){
   globe.rotation.set(0.4 + spin*0.6, spin, 0.16*Math.sin(t*0.9));
   core.rotation.set(spin*0.9, -spin*1.5, 0);
   cam.position.z = 6.4 * push;
-  cam.position.x = Math.sin(t*0.5)*0.5;
+  cam.position.x = Math.sin(t*0.35)*0.28;
   cam.lookAt(0, 0.15, 0);
   renderer.render(scene3, cam);
 }
@@ -378,8 +378,10 @@ function seek(t){
 
   if (id === 's1' || id === 's12'){
     poseZero();
-    draw3D(lt + (id === 's12' ? 4.4 : 0), 1 - 0.14*P);
-    cv.style.transform = `scale(${1 + 0.05*P})`;
+    // human feel: barely-there drift, no robotic zoom push
+    const e = 1 - Math.pow(1 - P, 2);
+    draw3D(lt + (id === 's12' ? 4.4 : 0), 1 - 0.035*e);
+    cv.style.transform = `scale(${1 + 0.012*e})`;
     const h1 = cur.el.querySelector('h1');
     h1.style.transform = `translateY(${(1-sg(lt,0,0.6))*40}px)`;
     cur.el.querySelector('.sub').style.opacity = sg(lt,0.25,0.7);
