@@ -2,7 +2,7 @@
 # task_voice3.sh - generate the 12 reel-2 Hindi lines with edge-tts (free
 # Microsoft neural voices, no auth). IndicF5 on cpu produced constant-DC audio.
 set -uo pipefail
-ROOT="$PWD"; OUT="$ROOT/out/voice3"; mkdir -p "$OUT"
+ROOT="$PWD"; OUT="$ROOT/out/voice4"; mkdir -p "$OUT"
 LOG="$OUT/voice3.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
@@ -43,7 +43,7 @@ LINES = [
 async def one(tag, text):
     mp3 = os.path.join(OUT, tag + ".mp3")
     wav = os.path.join(OUT, tag + ".wav")
-    c = edge_tts.Communicate(text, VOICE, rate="-4%")
+    c = edge_tts.Communicate(text, VOICE, rate="+25%")
     await c.save(mp3)
     subprocess.run(["ffmpeg","-y","-loglevel","error","-i",mp3,"-ar","24000","-ac","1",wav], check=True)
     return wav
@@ -61,5 +61,5 @@ for f in "$OUT"/L*.wav; do
   D=$($FF -i "$f" -af volumedetect -f null - 2>&1 | grep -o "mean_volume: .*" | head -1)
   log "$(basename "$f") $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")s $D"
 done
-log VOICE3_TASK_DONE
-# task-id: 1797532983222600826
+log VOICE4_TASK_DONE
+# task-id: 1797534181954941162
