@@ -24,4 +24,4 @@ $FF -y -loglevel error -pattern_type glob -framerate 30 -i "$OUT/frames/f_*.png"
 $FF -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_video_only.mp4" | tee -a "$LOG"
 $FF -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_video_only.mp4" | tee -a "$LOG"
 echo RENDER2_DONE
-# task-id: 1797507660531881687
+# task-id: 1797512768990859990
