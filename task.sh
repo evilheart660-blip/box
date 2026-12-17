@@ -1,79 +1,65 @@
 #!/usr/bin/env bash
-# task_mux2.sh - mux the 12 VO lines of reel 2 onto the rendered video.
-# Each line starts exactly at its scene start; DURS must match R2.html SCENES.
-# Video: out/reel2/reel2_video_only.mp4  Voice: out/voice2/L01..L12.wav
+# task_voice3.sh - generate the 12 reel-2 Hindi lines with edge-tts (free
+# Microsoft neural voices, no auth). IndicF5 on cpu produced constant-DC audio.
 set -uo pipefail
-ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo2"
-OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
-LOG="$OUT/mux2.log"; : > "$LOG"
+ROOT="$PWD"; OUT="$ROOT/out/voice3"; mkdir -p "$OUT"
+LOG="$OUT/voice3.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-FF=$(command -v ffmpeg); FP=$(command -v ffprobe); [ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); FP=$(command -v ffprobe); }
+PY=""
+if command -v uv >/dev/null; then
+  uv venv -p 3.10 "$ROOT/venv-v3" 2>&1 | tail -1
+  PY="$ROOT/venv-v3/bin/python"
+else
+  python3 -m venv "$ROOT/venv-v3" 2>&1 | tail -1
+  PY="$ROOT/venv-v3/bin/python"
+fi
+log "PY=$PY"
+"$PY" -m pip install -q edge-tts 2>&1 | tail -2
 
-[ -f "$V" ] || { log "FATAL no video $V"; exit 1; }
-VID_DUR=$($FP -v error -show_entries format=duration -of csv=p=0 "$V")
-log "VID_DUR=$VID_DUR"
+FF=$(command -v ffmpeg); [ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); }
 
-python3 - "$V" "$A" "$OUT" <<'PY' 2>&1 | tee -a "$LOG"
-import json, os, subprocess, sys
+"$PY" - "$OUT" <<'PY' 2>&1 | tee -a "$LOG"
+import asyncio, subprocess, sys, os
+import edge_tts
 
-video, vdir, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
+OUT = sys.argv[1]
+VOICE = "hi-IN-MadhurNeural"
+LINES = [
+ ("L01", "एजेंट को ब्राउज़र चलाना हो, तो पहला खयाल क्या आता है? कुकीज़ एक्सपोर्ट करना?"),
+ ("L02", "उसकी ज़रूरत ही नहीं। ओपन सी एल आई तुम्हारे लॉग इन किए हुए क्रोम से सीधे बात करता है।"),
+ ("L03", "एक छोटा एक्सटेंशन, और एक लोकल डेमन। बस।"),
+ ("L04", "सौ सत्तर से ज़्यादा साइट्स के एडेप्टर पहले से हैं। रेडिट, एक्स, झीहू, यूट्यूब।"),
+ ("L05", "और अगर साइट की कोई कमांड नहीं? तो ब्राउज़र प्रिमिटिव्स से कोई भी पेज चलाओ।"),
+ ("L06", "क्लिक, टाइप, फ़ॉर्म भरो, डेटा निकालो, स्क्रीनशॉट लो।"),
+ ("L07", "हर कमांड जेसन देती है। ओके ट्रू, या ओके फ़ॉल्स। एजेंट के लिए ठीक-ठाक।"),
+ ("L08", "फिर यही रोज़ का काम बन जाता है।"),
+ ("L09", "जो काम तुम ब्राउज़र में करते हो, वो कमांड बन जाता है।"),
+ ("L10", "क्योंकि एजेंट को पिक्सल नहीं, इंटरफ़ेस चाहिए।"),
+ ("L11", "इसलिए अगली बार कुकीज़ मत ढूँढो। ब्राउज़र को ही टूल बनाओ।"),
+ ("L12", "पूरा सेटअप कैप्शन में है।"),
+]
 
-# must match R2.html SCENES exactly (s1..s12)
-DURS = [4.40, 4.80, 4.60, 4.80, 4.40, 4.80, 4.40, 4.20, 4.60, 4.20, 5.60, 1.20]
-# line -> scene index (0-based). s12 is the loop coda, no VO.
-LINEMAP = [("L%02d" % (i+1), i) for i in range(11)] + [("L12", 10)]
+async def one(tag, text):
+    mp3 = os.path.join(OUT, tag + ".mp3")
+    wav = os.path.join(OUT, tag + ".wav")
+    c = edge_tts.Communicate(text, VOICE, rate="-4%")
+    await c.save(mp3)
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-i",mp3,"-ar","24000","-ac","1",wav], check=True)
+    return wav
 
-starts, t = [], 0.0
-for d in DURS:
-    starts.append(t); t += d
-
-def probe(p):
-    r = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
-                        "-of","csv=p=0",p], capture_output=True, text=True)
-    return float(r.stdout.strip())
-
-viddur = probe(video)
-inputs, filters, labels = [], [], []
-for k, (tag, si) in enumerate(LINEMAP):
-    f = os.path.join(vdir, tag + ".wav")
-    if not os.path.exists(f):
-        print("MISSING", f); continue
-    inputs += ["-i", f]
-    idx = len(inputs)//2
-    dur = probe(f)
-    scene_dur = DURS[si]
-    if tag == "L12":
-        # coda line: place so it ends right at the video end
-        ms = int(round(max(starts[si], viddur - dur - 0.05) * 1000))
-        tempo = 1.0
-    else:
-        ms = int(round(starts[si] * 1000))
-        # fit inside the scene (leave 0.12s breathing room) with gentle atempo
-        avail = scene_dur - 0.12
-        tempo = min(max(dur / avail, 1.0), 1.22)
-    chain = f"adelay={ms}|{ms}"
-    if tempo > 1.001:
-        chain = f"atempo={tempo:.4f}," + chain
-    filters.append(f"[{idx}:a]{chain},volume=1.0[a{idx}]")
-    labels.append(f"[a{idx}]")
-    print(f"{tag} -> s{si+1} @ {ms/1000:.2f}s dur={dur:.2f} tempo={tempo:.2f}")
-
-n = len(labels)
-if n == 0:
-    print("NO_LINES"); sys.exit(1)
-filters.append("".join(labels) + f"amix=inputs={n}:duration=longest:normalize=0[mx]")
-filters.append(f"[mx]apad=whole_dur={viddur:.3f},atrim=0:{viddur:.3f}[pd]")
-cmd = (["ffmpeg","-y","-loglevel","error","-i",video] + inputs +
-       ["-filter_complex",";".join(filters),"-map","0:v","-map","[pd]",
-        "-c:v","copy","-c:a","aac","-b:a","192k","-t",f"{viddur:.3f}",
-        os.path.join(outdir,"reel2_final.mp4")])
-print("RUN", " ".join(cmd)[:300])
-subprocess.run(cmd, check=True)
-print("MUX_DONE")
+async def main():
+    for tag, text in LINES:
+        await one(tag, text)
+        print("GEN", tag)
+asyncio.run(main())
 PY
 
-$FP -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_final.mp4" | tee -a "$LOG"
-$FP -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_final.mp4" | tee -a "$LOG"
-echo MUX2_TASK_DONE
-# task-id: 1797531343154057113
+log "== verify =="
+for f in "$OUT"/L*.wav; do
+  [ -f "$f" ] || continue
+  D=$($FF -i "$f" -af volumedetect -f null - 2>&1 | grep -o "mean_volume: .*" | head -1)
+  log "$(basename "$f") $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")s $D"
+done
+log VOICE3_TASK_DONE
+# task-id: 1797532983222600826
