@@ -31,10 +31,14 @@ log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
 "$PY" -m pip install -q "git+https://github.com/ai4bharat/IndicF5.git" 2>&1 | tail -5
 "$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
 
-log "== load ai4bharat/IndicF5 (no token) =="
+log "== load ai4bharat/IndicF5 (HF_TOKEN from secret) =="
 "$PY" - <<'PY' 2>&1 | tee -a "$LOG"
-import traceback
+import os, traceback
 try:
+    from huggingface_hub import login
+    tok = os.environ.get("HF_TOKEN", "").strip()
+    print("TOKEN_SET", bool(tok))
+    if tok: login(token=tok, add_to_git_credential=False)
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
     print("MODEL_LOADED")
