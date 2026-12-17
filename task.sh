@@ -73,9 +73,21 @@ try:
     # from this module at load time, so patching here reaches it.
     import f5_tts.infer.utils_infer as ui
     _lv = ui.load_vocoder
+    # accelerate's init_empty_weights doesn't only push a meta device context:
+    # it patches nn.Module.register_parameter/register_buffer to force new
+    # tensors onto meta. A nested cpu context can't undo that, so swap the
+    # patched hooks back to the originals (captured here, before the context
+    # is entered) while the vocoder is built.
+    import torch.nn as _nn
+    _ORIG_RP, _ORIG_RB = _nn.Module.register_parameter, _nn.Module.register_buffer
     def _lv_cpu(*a, **k):
-        with torch.device("cpu"):
-            return _lv(*a, **k)
+        rp, rb = _nn.Module.register_parameter, _nn.Module.register_buffer
+        _nn.Module.register_parameter, _nn.Module.register_buffer = _ORIG_RP, _ORIG_RB
+        try:
+            with torch.device("cpu"):
+                return _lv(*a, **k)
+        finally:
+            _nn.Module.register_parameter, _nn.Module.register_buffer = rp, rb
     ui.load_vocoder = _lv_cpu
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
@@ -96,4 +108,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797499116945263427
+# task-id: 1797499643385695690
