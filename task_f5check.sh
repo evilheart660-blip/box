@@ -43,6 +43,7 @@ log "== load ai4bharat/IndicF5 (HF_TOKEN from secret) =="
 # breaks torchaudio MelSpectrogram ("Tensor on device cpu ... expected device meta").
 # TORCHDYNAMO_DISABLE makes torch.compile a no-op while keeping the same code path.
 export TORCHDYNAMO_DISABLE=1
+export TORCH_COMPILE_DISABLE=1
 "$PY" - <<'PY' 2>&1 | tee -a "$LOG"
 import os, traceback
 try:
