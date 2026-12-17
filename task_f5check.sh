@@ -57,6 +57,15 @@ try:
     import torch
     torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
     print("COMPILE_NEUTRALIZED", torch.__version__)
+    # transformers inits the model under a meta-device context; vocos's
+    # MelSpectrogram then mixes meta and cpu tensors ("Tensor on device cpu is
+    # not on the expected device meta"). Force cpu for its construction.
+    import torchaudio.transforms as tat
+    _ms_init = tat.MelSpectrogram.__init__
+    def _ms_cpu_init(self, *a, **k):
+        with torch.device("cpu"):
+            _ms_init(self, *a, **k)
+    tat.MelSpectrogram.__init__ = _ms_cpu_init
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
                                       low_cpu_mem_usage=False)
