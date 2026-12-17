@@ -1,28 +1,60 @@
 #!/usr/bin/env bash
-# task_render1.sh - render R1.html frames and encode the video-only MP4.
-# Fix: the renderer writes f_01314.png style names, so encode with a glob
-# pattern instead of %05d.png. Voice is muxed separately when available.
+# task_f5check.sh - run the user's exact IndicF5 setup and report the truth:
+#   conda create -n indicf5 python=3.10 -y
+#   conda activate indicf5
+#   pip install git+https://github.com/ai4bharat/IndicF5.git
+# then load the model and generate ONE line from vo_ref/ref.wav.
 set -uo pipefail
-ROOT="$PWD"; P="$ROOT/r1pack"; OUT="$ROOT/out/reel1"; mkdir -p "$OUT"
-LOG="$OUT/render1.log"; : > "$LOG"
+ROOT="$PWD"; OUT="$ROOT/out/f5check"; mkdir -p "$OUT"
+LOG="$OUT/f5check.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-FF=$(command -v ffmpeg)
-[ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); }
-command -v node || { log "FATAL no node"; exit 1; }
-command -v chromium || command -v chromium-browser || sudo apt-get install -y -qq chromium 2>/dev/null || true
+log "== python/conda env =="
+if command -v conda >/dev/null; then
+  log "conda found"
+  # shellcheck disable=SC1090
+  source "$(conda info --base)/etc/profile.d/conda.sh"
+  conda create -n indicf5 python=3.10 -y 2>&1 | tail -3
+  conda activate indicf5
+  PY=$(command -v python)
+else
+  log "no conda - using uv python 3.10 venv"
+  command -v uv || pip install -q uv 2>/dev/null || true
+  uv python install 3.10 2>&1 | tail -2
+  uv venv -p 3.10 "$ROOT/venv-f5" 2>&1 | tail -2
+  PY="$ROOT/venv-f5/bin/python"
+fi
+log "PY=$PY"; "$PY" -V
 
-cd "$P"
-npm install -q puppeteer-core 2>&1 | tail -1
-CHROME=$(command -v chromium || command -v chromium-browser || echo /usr/bin/chromium)
-CHROME_BIN="$CHROME" node render_r1.mjs frames 30 "$OUT/frames" 2>&1 | tail -8
-NFR=$(ls "$OUT"/frames/f_*.png 2>/dev/null | wc -l); log "FRAMES=$NFR"
-[ "$NFR" -lt 10 ] && { log "FATAL too few frames"; exit 1; }
+log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
+"$PY" -m pip install -q --upgrade pip 2>&1 | tail -1
+"$PY" -m pip install -q "git+https://github.com/ai4bharat/IndicF5.git" 2>&1 | tail -5
+"$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
 
-log "== encode (glob pattern) =="
-$FF -y -loglevel error -pattern_type glob -framerate 30 -i "$OUT/frames/f_*.png" \
-  -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium "$OUT/reel1_video_only.mp4"
-$FF -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel1_video_only.mp4" | tee -a "$LOG"
-$FF -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel1_video_only.mp4" | tee -a "$LOG"
-echo RENDER1_DONE
-# task-id: 1797491565276251294
+log "== load ai4bharat/IndicF5 (HF_TOKEN from secret) =="
+"$PY" - <<'PY' 2>&1 | tee -a "$LOG"
+import os, traceback
+try:
+    from huggingface_hub import login
+    tok = os.environ.get("HF_TOKEN", "").strip()
+    print("TOKEN_SET", bool(tok))
+    if tok: login(token=tok, add_to_git_credential=False)
+    from transformers import AutoModel
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    print("MODEL_LOADED")
+    import numpy as np, soundfile as sf
+    audio = model("और यही अच्छी एडिटिंग का असली काम है।",
+                  ref_audio_path="vo_ref/ref.wav",
+                  ref_text=open("ref_text.txt").read().strip())
+    audio = np.array(audio, dtype=np.float32)
+    if audio.max() > 1.0: audio = audio/32768.0
+    sf.write("out/f5check/line_test.wav", audio, 24000)
+    print("GENERATED", round(len(audio)/24000, 2), "s")
+except Exception:
+    print("F5_FAIL")
+    traceback.print_exc()
+PY
+
+ls -la "$OUT" | tee -a "$LOG"
+echo F5CHECK_DONE
+# task-id: 1797493214763353854
