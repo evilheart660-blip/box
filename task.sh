@@ -89,6 +89,16 @@ try:
         finally:
             _nn.Module.register_parameter, _nn.Module.register_buffer = rp, rb
     ui.load_vocoder = _lv_cpu
+    _lm = ui.load_model
+    def _lm_cpu(*a, **k):
+        rp, rb = _nn.Module.register_parameter, _nn.Module.register_buffer
+        _nn.Module.register_parameter, _nn.Module.register_buffer = _ORIG_RP, _ORIG_RB
+        try:
+            with torch.device("cpu"):
+                return _lm(*a, **k)
+        finally:
+            _nn.Module.register_parameter, _nn.Module.register_buffer = rp, rb
+    ui.load_model = _lm_cpu
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
                                       low_cpu_mem_usage=False)
@@ -108,4 +118,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797499643385695690
+# task-id: 1797500243495326187
