@@ -51,6 +51,12 @@ try:
     tok = os.environ.get("HF_TOKEN", "").strip()
     print("TOKEN_SET", bool(tok))
     if tok: login(token=tok, add_to_git_credential=False)
+    # model.py calls torch.compile(vocoder); dynamo's fake-tensor tracing breaks
+    # torchaudio MelSpectrogram ("cpu ... meta"). Env vars do not stop it here,
+    # so neutralize torch.compile itself before the model module imports torch.
+    import torch
+    torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
+    print("COMPILE_NEUTRALIZED", torch.__version__)
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
     print("MODEL_LOADED")
@@ -69,4 +75,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797496577706655199
+# task-id: 1797496890251476833
