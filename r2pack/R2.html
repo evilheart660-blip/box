@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="fonts/fs.css" />
+<style>
+/* R2 (2026-12-17) - subject: jackwener/OpenCLI.
+   Ground law: white / light neutral only.
+   Design language from 10-CRAFT/21st-library:
+   - cohere.com (hero): white ground, oversized editorial h1, tight tracking, 12-step ladder
+   - www.craft.do (pricing): warm paper #FCF9F7, soft radii
+   - cap.so: 1px-step ladder rows, container 1120
+   - posthog.com (cta): cream block, mono url underline
+   Theme: the browser you already use is the tool. */
+:root{
+  --paper:#FFFFFF; --warm:#FCF9F7; --cream:#F6EFE3; --ice:#EAF2FF;
+  --ink:#212121; --ink2:#72738E; --line:#E4E4E8;
+  --blue:#4C6EE6; --hot:#E8551F; --green:#0B6B4F; --grime:#F2F2F2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:'Inter',sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;opacity:0;visibility:hidden}
+.sc.on{opacity:1;visibility:visible}
+.grain{position:absolute;inset:0;z-index:55;pointer-events:none;opacity:.04;mix-blend-mode:multiply;
+  background-image:radial-gradient(circle at 1px 1px,#000 1px,transparent 0);background-size:3px 3px}
+.lbl{font-size:24px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--blue)}
+.acc{color:var(--blue)} .hot{color:var(--hot)} .grn{color:var(--green)}
+.mono{font-family:ui-monospace,Menlo,monospace}
+#webgl{position:absolute;inset:0;width:1080px;height:1920px;z-index:0;pointer-events:none}
+
+/* ---------- S1 HOOK: 21st cohere.com hero ---------- */
+#s1{background:var(--paper)}
+#s1 .t{position:absolute;left:96px;right:96px;top:300px;z-index:2}
+#s1 .lbl{margin-bottom:40px}
+#s1 h1{font-size:150px;line-height:.92;font-weight:800;letter-spacing:-4px;color:var(--ink)}
+#s1 .sub{position:absolute;left:96px;right:96px;top:1230px;font-size:33px;line-height:1.45;color:var(--ink2);max-width:790px;z-index:2}
+#s1 .bar{position:absolute;left:96px;bottom:420px;height:10px;width:150px;background:var(--blue);z-index:2}
+#s1 .cap{position:absolute;left:96px;bottom:330px;font-size:30px;font-weight:500;letter-spacing:.08em;color:var(--ink2);z-index:2}
+
+/* ---------- S2 PROBLEM: warm paper, strikethrough list ---------- */
+#s2{background:var(--warm)}
+#s2 .t{position:absolute;left:96px;right:96px;top:260px}
+#s2 h2{font-size:104px;line-height:.98;font-weight:800;letter-spacing:-2.8px;margin-top:28px}
+#s2 .q{display:inline-block;position:relative}
+#s2 .q::after{content:'';position:absolute;left:-8px;right:-8px;top:53%;height:10px;background:var(--hot);transform:scaleX(0);transform-origin:left}
+#s2 .list{position:absolute;left:96px;right:96px;top:1080px;display:flex;flex-direction:column;gap:28px}
+#s2 .row{display:flex;align-items:center;gap:26px;font-size:40px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:28px}
+#s2 .row .x{width:54px;height:54px;border-radius:999px;background:#FBEAE3;color:var(--hot);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;flex:none}
+#s2 .row .strike{position:relative}
+#s2 .row .strike::after{content:'';position:absolute;left:0;right:0;top:55%;height:4px;background:var(--ink2);transform:scaleX(var(--k,0));transform-origin:left}
+#s2 .ans{position:absolute;left:96px;right:96px;bottom:400px;font-size:44px;font-weight:700;color:var(--green);opacity:0}
+
+/* ---------- S3 WHAT: cap.so ladder on white ---------- */
+#s3{background:var(--paper)}
+#s3 .t{position:absolute;left:96px;right:96px;top:250px}
+#s3 h2{font-size:112px;line-height:.96;font-weight:800;letter-spacing:-3px;margin-top:26px}
+#s3 .stack{position:absolute;left:96px;right:96px;top:1040px}
+#s3 .chan{display:flex;align-items:baseline;gap:22px;border-bottom:1px solid var(--line);padding:26px 0}
+#s3 .chan .k{width:320px;font-size:32px;color:var(--ink2)}
+#s3 .chan .arrow{font-size:30px;color:var(--hot);width:60px}
+#s3 .chan .v{font-size:32px;color:var(--ink)}
+#s3 .note{position:absolute;left:96px;bottom:380px;font-size:26px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+
+/* ---------- S4 MECHANISM: diagram ---------- */
+#s4{background:var(--paper)}
+#s4 .t{position:absolute;left:96px;right:96px;top:250px}
+#s4 h2{font-size:100px;line-height:.98;font-weight:800;letter-spacing:-2.6px;margin-top:26px}
+#s4 .dia{position:absolute;left:96px;right:96px;top:960px;height:600px}
+#s4 .node{position:absolute;left:0;width:100%;display:flex;align-items:center;gap:30px;opacity:0}
+#s4 .node .box{flex:1;border:1px solid var(--line);border-radius:18px;background:#fff;padding:30px 36px;box-shadow:0 14px 40px rgba(20,20,30,.05)}
+#s4 .node .tag{font-size:38px;font-weight:800;letter-spacing:-.5px}
+#s4 .node .sub{font-size:25px;color:var(--ink2);margin-top:6px}
+#s4 .node .ic{width:76px;height:76px;border-radius:16px;background:var(--ice);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:34px;flex:none}
+
+/* ---------- S5 ADAPTERS: number + tag grid ---------- */
+#s5{background:#FFFFFF}
+#s5 .grid{position:absolute;inset:0;background-image:linear-gradient(to right,#F0F0F0 1px,transparent 1px),linear-gradient(to bottom,#F0F0F0 1px,transparent 1px);background-size:96px 64px}
+#s5 .w{position:absolute;left:96px;right:96px;top:330px}
+#s5 .row{display:flex;align-items:flex-end;gap:24px}
+#s5 .n{font-size:230px;font-weight:800;letter-spacing:-9px;line-height:.84;font-variant-numeric:tabular-nums;color:var(--ink)}
+#s5 .u{font-size:30px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;padding-bottom:30px;white-space:nowrap;color:var(--blue)}
+#s5 .tags{position:absolute;left:96px;right:96px;top:1000px;display:flex;flex-wrap:wrap;gap:18px}
+#s5 .tag{font-family:ui-monospace,monospace;font-size:28px;padding:16px 26px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#3A3A42;opacity:0}
+#s5 .src{position:absolute;left:96px;bottom:420px;font-size:24px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+
+/* ---------- S6 PRIMITIVES: terminal card ---------- */
+#s6{background:var(--paper)}
+#s6 .hd{position:absolute;left:96px;top:270px;max-width:880px}
+#s6 h3{font-size:96px;line-height:.98;font-weight:800;letter-spacing:-2.6px;margin-top:24px}
+#s6 .box{position:absolute;left:96px;right:96px;bottom:440px;height:780px;border-radius:22px;overflow:hidden;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 20px 70px rgba(20,20,30,.08);padding:52px 46px}
+#s6 .term{font-family:ui-monospace,Menlo,monospace;font-size:30px;line-height:2.0;color:#5A5A64}
+#s6 .term .p{color:var(--blue)}
+#s6 .term .c{color:#A0A0AA}
+#s6 .lines div{opacity:0}
+
+/* ---------- S7 CONTRACT: code card ---------- */
+#s7{background:var(--paper)}
+#s7 .hd{position:absolute;left:96px;top:270px}
+#s7 h3{font-size:96px;line-height:.98;font-weight:800;letter-spacing:-2.6px;margin-top:24px}
+#s7 .box{position:absolute;left:96px;right:96px;bottom:440px;height:760px;border-radius:22px;overflow:hidden;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 20px 70px rgba(20,20,30,.08);padding:50px 46px}
+#s7 .code{font-family:ui-monospace,Menlo,monospace;font-size:31px;line-height:1.95;color:#3A3A42;white-space:pre}
+#s7 .code .k{color:var(--blue)} #s7 .code .s{color:var(--green)} #s7 .code .e{color:var(--hot)} #s7 .code .d{color:#A0A0AA}
+#s7 .note{position:absolute;left:46px;right:46px;bottom:44px;font-size:26px;color:var(--ink2);letter-spacing:.04em}
+
+/* ---------- S8 FLOW: cream, numbered ---------- */
+#s8{background:var(--cream)}
+#s8 .t{position:absolute;left:96px;right:96px;top:280px}
+#s8 h2{font-size:104px;line-height:.98;font-weight:800;letter-spacing:-2.8px;margin-top:26px}
+#s8 .steps{position:absolute;left:96px;right:96px;top:1050px;display:flex;flex-direction:column;gap:44px}
+#s8 .stp{display:flex;align-items:center;gap:34px;opacity:0}
+#s8 .stp .n{width:92px;height:92px;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;flex:none}
+#s8 .stp .tx{font-size:44px;font-weight:600;color:var(--ink)}
+#s8 .stp .tx small{display:block;font-size:27px;font-weight:400;color:var(--ink2);margin-top:6px}
+
+/* ---------- S9 STATEMENT: huge type ---------- */
+#s9{background:var(--paper)}
+#s9 .w{position:absolute;left:96px;right:96px;top:430px}
+#s9 h2{font-size:118px;line-height:.95;font-weight:800;letter-spacing:-3.4px}
+#s9 .tick{position:absolute;left:96px;right:96px;bottom:520px;font-family:ui-monospace,monospace;font-size:30px;color:var(--ink2);display:flex;gap:18px;align-items:center}
+#s9 .tick .arrow{color:var(--hot);font-size:34px}
+#s9 .k{color:var(--ink);font-weight:700}
+
+/* ---------- S10 INSIGHT: warm, two-line quote ---------- */
+#s10{background:var(--warm)}
+#s10 .w{position:absolute;left:96px;right:96px;top:420px}
+#s10 h2{font-size:112px;line-height:.96;font-weight:800;letter-spacing:-3.2px}
+#s10 .sub{position:absolute;left:96px;right:96px;top:1200px;font-size:50px;line-height:1.5;color:var(--ink2)}
+#s10 .sub b{color:var(--ink)}
+
+/* ---------- S11 PAYOFF: posthog cream cta ---------- */
+#s11{background:var(--cream)}
+#s11 .w{position:absolute;left:96px;right:96px;top:430px}
+#s11 h2{font-size:120px;line-height:.95;font-weight:800;letter-spacing:-3.4px;margin-top:26px}
+#s11 .url{display:inline-block;margin-top:52px;font-family:ui-monospace,monospace;font-size:34px;color:var(--blue);border-bottom:4px solid var(--blue);padding-bottom:12px}
+#s11 .sb{position:absolute;left:96px;right:96px;bottom:440px;font-size:26px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+#s11 .rule{position:absolute;left:96px;bottom:540px;height:8px;width:190px;background:var(--hot)}
+
+/* ---------- S12 LOOP: same as s1 ---------- */
+#s12{background:var(--paper)}
+#s12 .t{position:absolute;left:96px;right:96px;top:300px;z-index:2}
+#s12 .lbl{margin-bottom:40px}
+#s12 h1{font-size:150px;line-height:.92;font-weight:800;letter-spacing:-4px;color:var(--ink)}
+#s12 .sub{position:absolute;left:96px;right:96px;top:1230px;font-size:33px;line-height:1.45;color:var(--ink2);max-width:790px;z-index:2}
+#s12 .bar{position:absolute;left:96px;bottom:420px;height:10px;width:150px;background:var(--blue);z-index:2}
+#s12 .cap{position:absolute;left:96px;bottom:330px;font-size:30px;font-weight:500;letter-spacing:.08em;color:var(--ink2);z-index:2}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="webgl"></canvas>
+
+  <!-- S1 HOOK: 21st cohere.com hero -->
+  <div id="s1" class="sc">
+    <div class="t">
+      <div class="lbl">opencli &middot; day 3</div>
+      <h1>AGENT KO<br>BROWSER<br><span class="acc">CHAHIYE?</span></h1>
+    </div>
+    <div class="sub">Cookie export ka jhanjhat chhodo. Tumhara logged-in Chrome hi tool ban jaata hai.</div>
+    <div class="bar"></div>
+    <div class="cap">koi api key nahi &middot; koi cookie file nahi</div>
+  </div>
+
+  <!-- S2 PROBLEM -->
+  <div id="s2" class="sc">
+    <div class="t">
+      <div class="lbl">pehla khayal</div>
+      <h2><span class="q">COOKIE EXPORT?</span></h2>
+    </div>
+    <div class="list">
+      <div class="row"><span class="x">&times;</span><span class="strike">cookies nikalo</span></div>
+      <div class="row"><span class="x">&times;</span><span class="strike">api key dhoondo</span></div>
+      <div class="row"><span class="x">&times;</span><span class="strike">captcha se lado</span></div>
+    </div>
+    <div class="ans">Uski zaroorat hi nahi.</div>
+  </div>
+
+  <!-- S3 WHAT IT IS: cap.so ladder -->
+  <div id="s3" class="sc">
+    <div class="t">
+      <div class="lbl">to hai kya</div>
+      <h2>HAR WEBSITE<br>EK CLI.</h2>
+    </div>
+    <div class="stack">
+      <div class="chan"><span class="k">reddit.com</span><span class="arrow">&rarr;</span><span class="v mono">opencli reddit hot</span></div>
+      <div class="chan"><span class="k">x.com</span><span class="arrow">&rarr;</span><span class="v mono">opencli twitter timeline</span></div>
+      <div class="chan"><span class="k">hacker news</span><span class="arrow">&rarr;</span><span class="v mono">opencli hackernews top</span></div>
+      <div class="chan"><span class="k">amazon</span><span class="arrow">&rarr;</span><span class="v mono">opencli amazon search</span></div>
+    </div>
+    <div class="note">jo site chala rahe ho, wahi command ban jaati hai</div>
+  </div>
+
+  <!-- S4 MECHANISM -->
+  <div id="s4" class="sc">
+    <div class="t">
+      <div class="lbl">andar kya hai</div>
+      <h2>EK EXTENSION.<br>EK DAEMON.</h2>
+    </div>
+    <div class="dia">
+      <div class="node" style="top:0"><span class="ic">&#9673;</span><div class="box"><div class="tag">Tumhara Chrome</div><div class="sub">pehle se logged in, sab sites</div></div></div>
+      <div class="node" style="top:190px"><span class="ic">&#9096;</span><div class="box"><div class="tag">Browser Bridge extension</div><div class="sub">page se baat karta hai</div></div></div>
+      <div class="node" style="top:380px"><span class="ic">&#9881;</span><div class="box"><div class="tag">Local daemon</div><div class="sub">commands ko kaam mein badalta hai</div></div></div>
+      <div class="node" style="top:570px"><span class="ic">&gt;_</span><div class="box"><div class="tag mono">opencli browser click ...</div><div class="sub">agent sirf JSON dekhta hai</div></div></div>
+    </div>
+  </div>
+
+  <!-- S5 ADAPTERS -->
+  <div id="s5" class="sc">
+    <div class="grid"></div>
+    <div class="w">
+      <div class="row"><span class="n">170+</span><span class="u">site adapters</span></div>
+    </div>
+    <div class="tags">
+      <span class="tag">reddit</span><span class="tag">twitter/x</span><span class="tag">zhihu</span>
+      <span class="tag">hackernews</span><span class="tag">bilibili</span><span class="tag">linkedin</span>
+      <span class="tag">amazon</span><span class="tag">claude</span><span class="tag">gemini</span>
+      <span class="tag">notebooklm</span><span class="tag">upwork</span><span class="tag">midjourney</span>
+    </div>
+    <div class="src">aur agar site ki command nahi hai? aage dekho</div>
+  </div>
+
+  <!-- S6 PRIMITIVES -->
+  <div id="s6" class="sc">
+    <div class="hd"><div class="lbl">kisi bhi page par</div><h3>BROWSER<br>PRIMITIVES.</h3></div>
+    <div class="box">
+      <div class="term lines">
+        <div><span class="p">$</span> opencli browser open https://site.com</div>
+        <div><span class="p">$</span> opencli browser click --sel "#login"</div>
+        <div><span class="p">$</span> opencli browser fill --sel "#q" --text "hi"</div>
+        <div><span class="p">$</span> opencli browser extract --sel ".post"</div>
+        <div><span class="p">$</span> opencli browser screenshot</div>
+        <div><span class="p">$</span> opencli browser network --static</div>
+        <div><span class="c"># 170+ adapters ke bahar bhi kaam karta hai</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7 CONTRACT -->
+  <div id="s7" class="sc">
+    <div class="hd"><div class="lbl">agent ke liye</div><h3>JSON.<br>HAR JAWAB.</h3></div>
+    <div class="box">
+      <div class="code" id="code"><span class="d">// success</span>
+{ <span class="k">"ok"</span>: <span class="s">true</span>, <span class="k">"data"</span>: ... }
+
+<span class="d">// failure - stdout par, exit code nonzero</span>
+{ <span class="k">"ok"</span>: <span class="s">false</span>,
+  <span class="k">"error"</span>: { <span class="e">"code"</span>: ..., <span class="e">"message"</span>: ..., <span class="e">"hint"</span>: ... } }</div>
+      <div class="note">stdout JSON &middot; logs stderr &middot; parse karne ka jhanjhat khatam</div>
+    </div>
+  </div>
+
+  <!-- S8 FLOW -->
+  <div id="s8" class="sc">
+    <div class="t"><div class="lbl">roz ka kaam</div><h2>TEEN STEP.<br>BAS.</h2></div>
+    <div class="steps">
+      <div class="stp"><span class="n">1</span><div class="tx">Browser kholo<small>jo pehle se logged in hai</small></div></div>
+      <div class="stp"><span class="n">2</span><div class="tx">Command chalao<small>opencli &lt;site&gt; &lt;command&gt;</small></div></div>
+      <div class="stp"><span class="n">3</span><div class="tx">JSON lo<small>agent seedha padh leta hai</small></div></div>
+    </div>
+  </div>
+
+  <!-- S9 STATEMENT -->
+  <div id="s9" class="sc">
+    <div class="w">
+      <div class="lbl">asli baat</div>
+      <h2>JO BROWSER<br>MEIN KARTE HO,<br><span class="acc">WO COMMAND<br>BAN JAATA HAI.</span></h2>
+    </div>
+    <div class="tick"><span class="k">click</span><span class="arrow">&rarr;</span><span class="k">command</span><span class="arrow">&middot;</span><span class="k">form</span><span class="arrow">&rarr;</span><span class="k">command</span><span class="arrow">&middot;</span><span class="k">scrape</span><span class="arrow">&rarr;</span><span class="k">command</span></div>
+  </div>
+
+  <!-- S10 INSIGHT -->
+  <div id="s10" class="sc">
+    <div class="w">
+      <div class="lbl">isliye</div>
+      <h2>AGENT KO<br>PIXELS NAHI,<br><span class="hot">INTERFACE</span><br>CHAHIYE.</h2>
+    </div>
+    <div class="sub">Screenshot dekhna = <b>mehnga</b>.<br>DOM padhna = <b>sasta</b>. Isliye JSON.</div>
+  </div>
+
+  <!-- S11 PAYOFF -->
+  <div id="s11" class="sc">
+    <div class="w">
+      <div class="lbl">shuru karo</div>
+      <h2>NAPM SE<br>INSTALL.</h2>
+      <div class="url">npm install -g @jackwener/opencli</div>
+    </div>
+    <div class="rule"></div>
+    <div class="sb">pura setup caption mein &darr; &middot; github.com/jackwener/OpenCLI</div>
+  </div>
+
+  <!-- S12 LOOP -->
+  <div id="s12" class="sc">
+    <div class="t">
+      <div class="lbl">opencli &middot; day 3</div>
+      <h1>AGENT KO<br>BROWSER<br><span class="acc">CHAHIYE?</span></h1>
+    </div>
+    <div class="sub">Cookie export ka jhanjhat chhodo. Tumhara logged-in Chrome hi tool ban jaata hai.</div>
+    <div class="bar"></div>
+    <div class="cap">koi api key nahi &middot; koi cookie file nahi</div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three/three.module.js';
+
+const SCENES = [
+  {id:'s1',  dur:4.40},
+  {id:'s2',  dur:4.80},
+  {id:'s3',  dur:4.60},
+  {id:'s4',  dur:4.80},
+  {id:'s5',  dur:4.40},
+  {id:'s6',  dur:4.80},
+  {id:'s7',  dur:4.40},
+  {id:'s8',  dur:4.20},
+  {id:'s9',  dur:4.60},
+  {id:'s10', dur:4.20},
+  {id:'s11', dur:5.60},
+  {id:'s12', dur:1.20},
+];
+let t0=0;
+for (const s of SCENES){ s.start=t0; t0+=s.dur; s.end=t0; }
+const TOTAL = t0;
+
+const cv = document.getElementById('webgl');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, preserveDrawingBuffer:true, alpha:true});
+renderer.setSize(1080,1920,false);
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+
+// hook visual: wireframe globe = "the whole web, already logged in"
+const scene3 = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, 1080/1920, 0.1, 100);
+const globe = new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.55, 2)),
+  new THREE.LineBasicMaterial({color:0x4C6EE6, transparent:true, opacity:0.55}));
+globe.position.y = 0.15; scene3.add(globe);
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1),
+  new THREE.MeshStandardMaterial({color:0xE8551F, metalness:0.4, roughness:0.35}));
+core.position.y = 0.15; scene3.add(core);
+scene3.add(new THREE.AmbientLight(0xFFFFFF, 2.2));
+const L1 = new THREE.DirectionalLight(0xFFFFFF, 3.4); L1.position.set(4,6,5); scene3.add(L1);
+const L2 = new THREE.DirectionalLight(0xDCE6FF, 2.2); L2.position.set(-5,-2,3); scene3.add(L2);
+
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const sg=(t,a,b)=>cl((t-a)/(b-a));
+const els = SCENES.map(s=>({...s, el:$(s.id)}));
+
+function poseZero(){
+  globe.rotation.set(0.4, 0, 0);
+  core.rotation.set(0, 0, 0);
+  cam.position.set(0, 0.2, 6.4);
+  cam.lookAt(0, 0.15, 0);
+}
+function draw3D(t, push){
+  const spin = 0.5 * t;
+  globe.rotation.set(0.4 + spin*0.6, spin, 0.16*Math.sin(t*0.9));
+  core.rotation.set(spin*0.9, -spin*1.5, 0);
+  cam.position.z = 6.4 * push;
+  cam.position.x = Math.sin(t*0.5)*0.5;
+  cam.lookAt(0, 0.15, 0);
+  renderer.render(scene3, cam);
+}
+
+function seek(t){
+  t = Math.max(0, Math.min(TOTAL - 1e-4, t));
+  let cur = els[0];
+  for (const s of els) if (t >= s.start && t < s.end) cur = s;
+  for (const s of els) s.el.classList.toggle('on', s === cur);
+  const lt = t - cur.start, d = cur.dur, P = lt/d;
+  const id = cur.id;
+  const use3D = (id === 's1' || id === 's12');
+  cv.style.opacity = use3D ? 1 : 0;
+  const fadeIn = (el, a, b) => { const q = sg(lt, a, b); el.style.opacity = q; el.style.transform = `translateY(${(1-q)*34}px)`; return q; };
+
+  if (id === 's1' || id === 's12'){
+    poseZero();
+    draw3D(lt + (id === 's12' ? 4.4 : 0), 1 - 0.14*P);
+    cv.style.transform = `scale(${1 + 0.05*P})`;
+    const h1 = cur.el.querySelector('h1');
+    h1.style.transform = `translateY(${(1-sg(lt,0,0.6))*40}px)`;
+    cur.el.querySelector('.sub').style.opacity = sg(lt,0.25,0.7);
+  }
+  if (id === 's2'){
+    document.querySelector('#s2 .q').style.transform = `translateY(${(1-sg(lt,0.05,0.45))*30}px)`;
+    document.querySelector('#s2 .q').style.opacity = sg(lt,0.05,0.45);
+    document.querySelectorAll('#s2 .row').forEach((r,i)=>{
+      const q = sg(lt, 0.35+i*0.22, 0.65+i*0.22);
+      r.style.opacity = q;
+      r.querySelector('.strike').style.setProperty('--k', q);
+    });
+    const ans = document.querySelector('#s2 .ans');
+    ans.style.opacity = sg(lt, d*0.72, d*0.95);
+  }
+  if (id === 's3'){
+    document.querySelector('#s3 h2').style.opacity = sg(lt,0.05,0.45);
+    document.querySelector('#s3 h2').style.transform = `translateY(${(1-sg(lt,0.05,0.45))*40}px)`;
+    document.querySelectorAll('#s3 .chan').forEach((r,i)=>{
+      const q = sg(lt, 0.25+i*0.16, 0.55+i*0.16);
+      r.style.opacity = q; r.style.transform = `translateX(${(1-q)*34}px)`;
+    });
+    document.querySelector('#s3 .note').style.opacity = sg(lt,0.75,0.98);
+  }
+  if (id === 's4'){
+    document.querySelector('#s4 h2').style.opacity = sg(lt,0.05,0.45);
+    document.querySelector('#s4 h2').style.transform = `translateY(${(1-sg(lt,0.05,0.45))*40}px)`;
+    document.querySelectorAll('#s4 .node').forEach((n,i)=>{
+      const q = sg(lt, 0.2+i*0.18, 0.5+i*0.18);
+      n.style.opacity = q;
+      n.style.transform = `translateY(${(1-q)*40}px)`;
+    });
+  }
+  if (id === 's5'){
+    const nEl = document.querySelector('#s5 .n');
+    nEl.textContent = Math.round(170*sg(lt,0.05,0.8)) + '+';
+    document.querySelector('#s5 .u').style.opacity = sg(lt,0.1,0.4);
+    document.querySelectorAll('#s5 .tag').forEach((tg,i)=>{
+      const q = sg(lt, 0.18+i*0.05, 0.42+i*0.05);
+      tg.style.opacity = q; tg.style.transform = `translateY(${(1-q)*22}px)`;
+    });
+    document.querySelector('#s5 .src').style.opacity = sg(lt,0.8,0.98);
+  }
+  if (id === 's6'){
+    document.querySelector('#s6 h3').style.opacity = sg(lt,0.05,0.4);
+    document.querySelector('#s6 h3').style.transform = `translateY(${(1-sg(lt,0.05,0.4))*40}px)`;
+    document.querySelector('#s6 .box').style.opacity = sg(lt,0.12,0.32);
+    document.querySelectorAll('#s6 .lines div').forEach((ln,i)=>{
+      ln.style.opacity = sg(lt, 0.25+i*0.1, 0.4+i*0.1);
+      ln.style.transform = `translateX(${(1-sg(lt,0.25+i*0.1,0.4+i*0.1))*18}px)`;
+    });
+  }
+  if (id === 's7'){
+    document.querySelector('#s7 h3').style.opacity = sg(lt,0.05,0.4);
+    document.querySelector('#s7 h3').style.transform = `translateY(${(1-sg(lt,0.05,0.4))*40}px)`;
+    document.querySelector('#s7 .box').style.opacity = sg(lt,0.12,0.32);
+    document.querySelector('#s7 .code').style.opacity = sg(lt,0.25,0.55);
+    document.querySelector('#s7 .note').style.opacity = sg(lt,0.6,0.9);
+  }
+  if (id === 's8'){
+    document.querySelector('#s8 h2').style.opacity = sg(lt,0.05,0.4);
+    document.querySelector('#s8 h2').style.transform = `translateY(${(1-sg(lt,0.05,0.4))*40}px)`;
+    document.querySelectorAll('#s8 .stp').forEach((st,i)=>{
+      const q = sg(lt, 0.2+i*0.2, 0.5+i*0.2);
+      st.style.opacity = q; st.style.transform = `translateX(${(1-q)*40}px)`;
+    });
+  }
+  if (id === 's9'){
+    document.querySelector('#s9 h2').style.opacity = sg(lt,0.04,0.45);
+    document.querySelector('#s9 h2').style.transform = `translateY(${(1-sg(lt,0.04,0.45))*44}px)`;
+    document.querySelector('#s9 .tick').style.opacity = sg(lt,0.5,0.8);
+  }
+  if (id === 's10'){
+    document.querySelector('#s10 h2').style.opacity = sg(lt,0.04,0.45);
+    document.querySelector('#s10 h2').style.transform = `translateY(${(1-sg(lt,0.04,0.45))*44}px)`;
+    document.querySelector('#s10 .sub').style.opacity = sg(lt,0.45,0.75);
+  }
+  if (id === 's11'){
+    const h = document.querySelector('#s11 h2');
+    h.style.opacity = sg(lt,0.04,0.4); h.style.transform = `translateY(${(1-sg(lt,0.04,0.4))*36}px)`;
+    const k = sg(lt,0.3,0.6);
+    const u = document.querySelector('#s11 .url');
+    u.style.opacity = k; u.style.transform = `translateY(${(1-k)*20}px)`;
+    document.querySelector('#s11 .sb').style.opacity = sg(lt,0.58,0.9);
+    document.querySelector('#s11 .rule').style.width = (190*sg(lt,0.18,0.6))+'px';
+  }
+  if (!use3D) renderer.render(scene3, cam);
+}
+
+window.__duration = TOTAL;
+window.__sceneNames = els.map(s=>s.id);
+window.__errs = {};
+window.seek = (t) => { try { seek(t); } catch(e){ window.__errs[String(t)]=String(e); } };
+window.seek(0);
+await document.fonts.ready;
+window.__ready = true;
+</script>
+</body>
+</html>
