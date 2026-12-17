@@ -103,7 +103,7 @@ try:
     # remote code only defines the older _tied_weights_keys. Shim the attribute.
     from transformers import PreTrainedModel as _PTM
     if not hasattr(_PTM, "all_tied_weights_keys"):
-        _PTM.all_tied_weights_keys = set()
+        _PTM.all_tied_weights_keys = {}
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
                                       low_cpu_mem_usage=False)
