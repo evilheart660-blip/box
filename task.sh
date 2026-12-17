@@ -39,6 +39,10 @@ log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
 "$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
 
 log "== load ai4bharat/IndicF5 (HF_TOKEN from secret) =="
+# model.py wraps the vocoder in torch.compile(); dynamo's fake-tensor tracing
+# breaks torchaudio MelSpectrogram ("Tensor on device cpu ... expected device meta").
+# TORCHDYNAMO_DISABLE makes torch.compile a no-op while keeping the same code path.
+export TORCHDYNAMO_DISABLE=1
 "$PY" - <<'PY' 2>&1 | tee -a "$LOG"
 import os, traceback
 try:
@@ -64,4 +68,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797495353759655751
+# task-id: 1797496014437589627
