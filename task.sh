@@ -58,7 +58,8 @@ try:
     torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
     print("COMPILE_NEUTRALIZED", torch.__version__)
     from transformers import AutoModel
-    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
+                                      low_cpu_mem_usage=False)
     print("MODEL_LOADED")
     import numpy as np, soundfile as sf
     audio = model("और यही अच्छी एडिटिंग का असली काम है।",
@@ -75,4 +76,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797496890251476833
+# task-id: 1797497274322035010
