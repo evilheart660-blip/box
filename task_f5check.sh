@@ -66,6 +66,15 @@ try:
         with torch.device("cpu"):
             _ms_init(self, *a, **k)
     tat.MelSpectrogram.__init__ = _ms_cpu_init
+    # Newer transformers always inits the model under accelerate's
+    # init_empty_weights() (meta device), which breaks the vocoder's .to(device).
+    # Neutralize it so modules are built on real cpu tensors.
+    from contextlib import nullcontext
+    import accelerate.utils as au
+    au.init_empty_weights = lambda *a, **k: nullcontext()
+    import transformers.modeling_utils as mu
+    if hasattr(mu, "init_empty_weights"):
+        mu.init_empty_weights = lambda *a, **k: nullcontext()
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
                                       low_cpu_mem_usage=False)
