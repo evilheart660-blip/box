@@ -32,7 +32,9 @@ log "== pip install git+https://github.com/ai4bharat/IndicF5.git =="
 # AFTER IndicF5, force a MATCHING torch/torchaudio pair: IndicF5's deps upgrade
 # torch but leave torchaudio behind, and mismatched pairs break F5's
 # MelSpectrogram with "Tensor on device cpu is not on the expected device meta!"
-"$PY" -m pip install -q --force-reinstall --no-deps "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+"$PY" -m pip install -q --force-reinstall --no-deps "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
+# IndicF5 requirements.txt pins numpy<=1.26.4
+"$PY" -m pip install -q "numpy<=1.26.4" 2>&1 | tail -1
 "$PY" -c "import torch, torchaudio; print('TORCH', torch.__version__, 'TA', torchaudio.__version__)" 2>&1 | tail -2
 "$PY" -c "import importlib; m=importlib.import_module('f5_tts'); print('F5TTS_PKG_OK', m.__file__)" 2>&1 | tail -2
 
@@ -62,4 +64,4 @@ PY
 
 ls -la "$OUT" | tee -a "$LOG"
 echo F5CHECK_DONE
-# task-id: 1797494355914934768
+# task-id: 1797495353759655751
