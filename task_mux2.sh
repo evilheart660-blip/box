@@ -35,16 +35,29 @@ def probe(p):
 
 viddur = probe(video)
 inputs, filters, labels = [], [], []
-for tag, si in LINEMAP:
+for k, (tag, si) in enumerate(LINEMAP):
     f = os.path.join(vdir, tag + ".wav")
     if not os.path.exists(f):
         print("MISSING", f); continue
     inputs += ["-i", f]
     idx = len(inputs)//2
-    ms = int(round(starts[si] * 1000))
-    filters.append(f"[{idx}:a]adelay={ms}|{ms},volume=1.0[a{idx}]")
+    dur = probe(f)
+    scene_dur = DURS[si]
+    if tag == "L12":
+        # coda line: place so it ends right at the video end
+        ms = int(round(max(starts[si], viddur - dur - 0.05) * 1000))
+        tempo = 1.0
+    else:
+        ms = int(round(starts[si] * 1000))
+        # fit inside the scene (leave 0.12s breathing room) with gentle atempo
+        avail = scene_dur - 0.12
+        tempo = min(max(dur / avail, 1.0), 1.22)
+    chain = f"adelay={ms}|{ms}"
+    if tempo > 1.001:
+        chain = f"atempo={tempo:.4f}," + chain
+    filters.append(f"[{idx}:a]{chain},volume=1.0[a{idx}]")
     labels.append(f"[a{idx}]")
-    print(f"{tag} -> s{si+1} @ {starts[si]:.2f}s dur={probe(f):.2f}")
+    print(f"{tag} -> s{si+1} @ {ms/1000:.2f}s dur={dur:.2f} tempo={tempo:.2f}")
 
 n = len(labels)
 if n == 0:
