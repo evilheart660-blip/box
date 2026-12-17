@@ -8,10 +8,10 @@ OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
 LOG="$OUT/mux2.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-FF=$(command -v ffmpeg); [ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); }
+FF=$(command -v ffmpeg); FP=$(command -v ffprobe); [ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); FP=$(command -v ffprobe); }
 
 [ -f "$V" ] || { log "FATAL no video $V"; exit 1; }
-VID_DUR=$($FF -v error -show_entries format=duration -of csv=p=0 "$V")
+VID_DUR=$($FP -v error -show_entries format=duration -of csv=p=0 "$V")
 log "VID_DUR=$VID_DUR"
 
 python3 - "$V" "$A" "$OUT" <<'PY' 2>&1 | tee -a "$LOG"
@@ -73,6 +73,6 @@ subprocess.run(cmd, check=True)
 print("MUX_DONE")
 PY
 
-$FF -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_final.mp4" | tee -a "$LOG"
-$FF -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_final.mp4" | tee -a "$LOG"
+$FP -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_final.mp4" | tee -a "$LOG"
+$FP -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_final.mp4" | tee -a "$LOG"
 echo MUX2_TASK_DONE
