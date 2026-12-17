@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const PORT = server.address().port;
-const url = `http://127.0.0.1:${PORT}/R1.html`;
+const url = `http://127.0.0.1:${PORT}/R2.html`;
 console.log('SERVE', url);
 
 const browser = await puppeteer.launch({
