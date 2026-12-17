@@ -66,15 +66,17 @@ try:
         with torch.device("cpu"):
             _ms_init(self, *a, **k)
     tat.MelSpectrogram.__init__ = _ms_cpu_init
-    # Newer transformers always inits the model under accelerate's
-    # init_empty_weights() (meta device), which breaks the vocoder's .to(device).
-    # Neutralize it so modules are built on real cpu tensors.
-    from contextlib import nullcontext
-    import accelerate.utils as au
-    au.init_empty_weights = lambda *a, **k: nullcontext()
-    import transformers.modeling_utils as mu
-    if hasattr(mu, "init_empty_weights"):
-        mu.init_empty_weights = lambda *a, **k: nullcontext()
+    # transformers inits the remote model under a meta-device context; the
+    # vocoder built inside it then fails on .to(device) ("Cannot copy out of
+    # meta tensor"). Meta is a thread-local device context, so nesting a cpu
+    # context around load_vocoder overrides it. model.py imports load_vocoder
+    # from this module at load time, so patching here reaches it.
+    import f5_tts.infer.utils_infer as ui
+    _lv = ui.load_vocoder
+    def _lv_cpu(*a, **k):
+        with torch.device("cpu"):
+            return _lv(*a, **k)
+    ui.load_vocoder = _lv_cpu
     from transformers import AutoModel
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
                                       low_cpu_mem_usage=False)
