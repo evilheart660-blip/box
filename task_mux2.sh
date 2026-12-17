@@ -3,7 +3,7 @@
 # Each line starts exactly at its scene start; DURS must match R2.html SCENES.
 # Video: out/reel2/reel2_video_only.mp4  Voice: out/voice2/L01..L12.wav
 set -uo pipefail
-ROOT="$PWD"; V="$ROOT/out/reel2/reel2_video_only.mp4"; A="$ROOT/vo2"
+ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo2"
 OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
 LOG="$OUT/mux2.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
