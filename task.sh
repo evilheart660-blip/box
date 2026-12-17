@@ -3,7 +3,7 @@
 # Each line starts exactly at its scene start; DURS must match R2.html SCENES.
 # Video: out/reel2/reel2_video_only.mp4  Voice: out/voice2/L01..L12.wav
 set -uo pipefail
-ROOT="$PWD"; V="$ROOT/out/reel2/reel2_video_only.mp4"; A="$ROOT/out/voice2"
+ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo2"
 OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
 LOG="$OUT/mux2.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
@@ -63,4 +63,4 @@ PY
 $FF -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_final.mp4" | tee -a "$LOG"
 $FF -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_final.mp4" | tee -a "$LOG"
 echo MUX2_TASK_DONE
-# task-id: 1797529511561289926
+# task-id: 1797530025711822880
