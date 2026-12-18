@@ -24,4 +24,4 @@ $FF -y -loglevel error -pattern_type glob -framerate 30 -i "$OUT/frames/f_*.png"
 $FF -v error -show_entries format=duration,size -of default=nw=1 "$OUT/omtrial.mp4" | tee -a "$LOG"
 $FF -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/omtrial.mp4" | tee -a "$LOG"
 echo OMTRIAL_DONE
-# task-id: 1797582638891975758
+# task-id: 1797583106563184632
