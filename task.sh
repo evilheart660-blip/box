@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# task_voice6.sh - IndicF5 with Bunty's voice at 1.1x, ONE test line.
-# Root-cause fix: transformers builds the model inside accelerate's
-# init_empty_weights() (meta device), so the vocoder gets empty weights and
-# emits NaN audio (constant -32768 WAVs). Patch EVERY module that imported
-# init_empty_weights to a nullcontext, whatever the import style.
+# task_voice7.sh - IndicF5 with Bunty's voice at 1.1x, ONE test line.
+# Root-cause fix v2: torch's meta device is a DeviceContext TorchFunctionMode
+# that injects device='meta' into tensor constructors. Neutralize the context
+# itself: entering 'meta' does nothing, so the vocoder builds on cpu with real
+# weights (the NaN/-32768 audio came from empty meta weights).
 set -uo pipefail
-ROOT="$PWD"; OUT="$ROOT/out/voice6"; mkdir -p "$OUT"
-LOG="$OUT/voice6.log"; : > "$LOG"
+ROOT="$PWD"; OUT="$ROOT/out/voice7"; mkdir -p "$OUT"
+LOG="$OUT/voice7.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
 if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then . "$HOME/miniconda3/etc/profile.d/conda.sh"
@@ -32,23 +32,24 @@ try:
     print("TOKEN_SET", bool(tok))
     if tok: login(token=tok, add_to_git_credential=False)
 
-    import contextlib, sys
     import torch
     torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
 
-    # --- root-cause fix: neutralize the meta-device init everywhere ---
-    import accelerate
-    _orig = accelerate.init_empty_weights
-    patched = []
-    for name, mod in list(sys.modules.items()):
-        if mod is None: continue
-        try:
-            if getattr(mod, "init_empty_weights", None) is _orig:
-                mod.init_empty_weights = lambda *a, **k: contextlib.nullcontext()
-                patched.append(name)
-        except Exception:
-            pass
-    print("INIT_EMPTY_PATCHED", len(patched), patched[:6])
+    # --- root fix: the meta device context becomes a no-op ---
+    import torch.utils._device as _dev
+    class _NoopDeviceContext(torch.overrides.TorchFunctionMode):
+        def __init__(self, device):
+            self.device = torch.device(device)
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def __torch_function__(self, func, types, args=(), kwargs=None):
+            return func(*args, **(kwargs or {}))
+    _dev.DeviceContext = _NoopDeviceContext
+    # torch.device('meta') as a context manager resolves DeviceContext at call
+    # time from this module, so the swap is enough.
+    print("DEVICE_CONTEXT_NEUTRALIZED")
 
     from transformers import PreTrainedModel as _PTM
     if not hasattr(_PTM, "all_tied_weights_keys"):
@@ -59,7 +60,6 @@ try:
                                       low_cpu_mem_usage=False)
     print("MODEL_LOADED")
 
-    # health check: params must be real (finite), not empty/meta
     tot = bad = 0
     for n, p in model.named_parameters():
         tot += p.numel()
@@ -73,7 +73,7 @@ try:
                   ref_text=open("ref_text.txt", encoding="utf-8").read().strip())
     audio = np.array(audio, dtype=np.float32)
     if np.abs(audio).max() > 1.0: audio = audio / 32768.0
-    sf.write("out/voice6/L01.wav", audio, 24000)
+    sf.write("out/voice7/L01.wav", audio, 24000)
     print("GENERATED", round(len(audio)/24000, 2), "s uniq", len(set(np.round(audio, 6))),
           "min", round(float(audio.min()), 3), "max", round(float(audio.max()), 3),
           "rms", round(float(np.sqrt((audio**2).mean())), 4))
@@ -86,5 +86,5 @@ log "== verify =="
 if [ -f "$OUT/L01.wav" ]; then
   ffmpeg -i "$OUT/L01.wav" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$LOG"
 fi
-echo VOICE6_TASK_DONE
-# task-id: 1797579620774907812
+echo VOICE7_TASK_DONE
+# task-id: 1797580516960333170
