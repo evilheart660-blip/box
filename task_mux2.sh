@@ -20,7 +20,7 @@ import json, os, subprocess, sys
 video, vdir, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
 
 # must match R2.html SCENES exactly (s1..s12)
-DURS = [4.40, 4.80, 4.60, 4.80, 4.40, 4.80, 4.40, 4.20, 4.60, 4.20, 5.60, 1.20]
+DURS = [5.82, 6.46, 4.33, 6.06, 5.46, 3.57, 6.48, 2.29, 3.61, 3.13, 6.42, 1.20]
 # line -> scene index (0-based). s12 is the loop coda, no VO.
 LINEMAP = [("L%02d" % (i+1), i) for i in range(11)] + [("L12", 10)]
 
@@ -34,6 +34,7 @@ def probe(p):
     return float(r.stdout.strip())
 
 viddur = probe(video)
+L11_DUR = probe(os.path.join(vdir, "L11.wav")) if os.path.exists(os.path.join(vdir, "L11.wav")) else 0.0
 inputs, filters, labels = [], [], []
 for k, (tag, si) in enumerate(LINEMAP):
     f = os.path.join(vdir, tag + ".wav")
@@ -44,14 +45,12 @@ for k, (tag, si) in enumerate(LINEMAP):
     dur = probe(f)
     scene_dur = DURS[si]
     if tag == "L12":
-        # coda line: place so it ends right at the video end
-        ms = int(round(max(starts[si], viddur - dur - 0.05) * 1000))
+        # coda line: plays inside s11 right after L11
+        ms = int(round((starts[si] + L11_DUR + 0.45) * 1000))
         tempo = 1.0
     else:
         ms = int(round(starts[si] * 1000))
-        # fit inside the scene (leave 0.12s breathing room) with gentle atempo
-        avail = scene_dur - 0.12
-        tempo = min(max(dur / avail, 1.0), 1.22)
+        tempo = 1.0
     chain = f"adelay={ms}|{ms}"
     if tempo > 1.001:
         chain = f"atempo={tempo:.4f}," + chain
