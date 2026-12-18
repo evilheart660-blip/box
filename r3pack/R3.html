@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<title>R3 · mem0</title>
+<script src="./vendor/gsap.min.js"></script>
+<style>
+@font-face { font-family:'Inter'; font-style:normal; font-weight:100 900; src:url(./fonts/inter-var.woff2) format('woff2'); }
+@font-face { font-family:'Noto Sans Devanagari'; font-style:normal; font-weight:100 900; src:url(./fonts/deva-var.woff2) format('woff2'); }
+:root{
+  --paper:#FBFAF7; --white:#fff; --ink:#212121; --ink2:#5C5C5C; --mute:#72738E;
+  --grad:linear-gradient(90deg,#ED8D77,#B977CA,#5674DF);
+  --line:#E7E5E0; --code:#1B1B1F;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);color:var(--ink);
+  font-family:'Inter','Noto Sans Devanagari',sans-serif;-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:0 84px;opacity:0}
+.kicker{font-size:30px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.huge{font-size:150px;font-weight:800;letter-spacing:-.05em;line-height:.96}
+.big{font-size:104px;font-weight:800;letter-spacing:-.04em;line-height:1.02}
+.mid{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1.14}
+.body{font-size:42px;font-weight:500;color:var(--ink2);line-height:1.32}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.gradbar{width:180px;height:10px;border-radius:5px;background:var(--grad)}
+/* s2 chat */
+.bubble{max-width:760px;padding:34px 40px;border-radius:28px;font-size:44px;font-weight:600;line-height:1.25}
+.bub-u{align-self:flex-start;background:#EFEDE8;color:var(--ink)}
+.bub-a{align-self:flex-end;background:var(--ink);color:#fff}
+.bub-x{align-self:flex-end;background:#fff;border:3px dashed #D8D4CC;color:#B4B0A6}
+/* code card */
+.card{background:var(--code);border-radius:28px;padding:56px 52px;color:#E8E8EC;width:100%}
+.card .ln{font-size:36px;line-height:1.75;white-space:pre}
+.card .cm{color:#8B8B96}.card .kw{color:#C792EA}.card .fn{color:#82AAFF}.card .st{color:#C3E88D}
+/* stat */
+.statnum{font-size:340px;font-weight:800;letter-spacing:-.07em;line-height:.9;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.statlab{font-size:44px;font-weight:600;color:var(--ink2);margin-top:18px}
+.delta{display:inline-block;margin-top:34px;font-size:38px;font-weight:700;color:#2E7D4F;
+  border:3px solid #2E7D4F;border-radius:999px;padding:14px 32px}
+/* chips */
+.chiprow{display:flex;flex-direction:column;gap:26px;margin-top:48px}
+.chip{border:3px solid var(--ink);border-radius:999px;padding:24px 40px;font-size:40px;font-weight:700;
+  display:flex;align-items:center;gap:22px}
+.chip .n{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+/* s10 statement */
+.statement{font-size:132px;font-weight:800;letter-spacing:-.045em;line-height:1.0}
+.statement em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* s11 terminal */
+.term{background:var(--code);border-radius:24px;padding:52px 48px;width:100%;color:#E8E8EC}
+.term .p{color:#7FD88F;font-size:40px}.term .c{color:#fff;font-size:40px}
+.cursor{display:inline-block;width:22px;height:44px;background:#C792EA;vertical-align:middle;margin-left:6px}
+/* s12 caption */
+.url{display:inline-block;font-size:40px;font-weight:600;color:#5674DF;border-bottom:4px solid #5674DF;padding-bottom:10px}
+.tag{font-size:34px;font-weight:600;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="55" data-width="1080" data-height="1920">
+
+  <!-- s1 hook -->
+  <div id="s1" class="scene" data-composition-id="s1" data-start="0" data-duration="5">
+    <div class="kicker">problem</div>
+    <div class="huge" style="margin-top:36px">TERA<br/>AI SAB<br/><span style="color:#B4B0A6">BHUL</span><br/>JATA HAI.</div>
+    <div class="gradbar" style="margin-top:56px"></div>
+  </div>
+
+  <!-- s2 recognition -->
+  <div id="s2" class="scene" data-composition-id="s2" data-start="5" data-duration="6">
+    <div class="kicker">har chat</div>
+    <div style="display:flex;flex-direction:column;gap:24px;margin-top:44px">
+      <div class="bubble bub-u">mera naam Harsh hai</div>
+      <div class="bubble bub-a">noted!</div>
+      <div class="bubble bub-x">naam? phir se?</div>
+    </div>
+    <div class="body" style="margin-top:44px">Naam, pasand, pichhli baat: sab dobara.</div>
+  </div>
+
+  <!-- s3 the name -->
+  <div id="s3" class="scene" data-composition-id="s3" data-start="11" data-duration="4.6">
+    <div class="kicker">memory layer</div>
+    <div style="font-size:200px;font-weight:800;letter-spacing:-.06em;margin-top:20px">mem0</div>
+    <div class="gradbar" style="margin-top:10px;width:340px"></div>
+    <div class="mid" style="margin-top:40px">ek line ka jawab.</div>
+  </div>
+
+  <!-- s4 add -->
+  <div id="s4" class="scene" data-composition-id="s4" data-start="15.6" data-duration="5.2">
+    <div class="kicker">save</div>
+    <div class="card" style="margin-top:36px">
+      <div class="ln"><span class="kw">memory</span>.<span class="fn">add</span>(</div>
+      <div class="ln">  <span class="st">"Harsh ko dark mode pasand hai"</span>,</div>
+      <div class="ln">  user_id=<span class="st">"harsh"</span>)</div>
+      <div class="ln cm"># ek call, bas</div>
+    </div>
+  </div>
+
+  <!-- s5 search -->
+  <div id="s5" class="scene" data-composition-id="s5" data-start="20.8" data-duration="5.2">
+    <div class="kicker">recall</div>
+    <div class="card" style="margin-top:36px">
+      <div class="ln"><span class="kw">memory</span>.<span class="fn">search</span>(</div>
+      <div class="ln">  <span class="st">"theme kya pasand hai?"</span>)</div>
+      <div class="ln cm"># -> dark mode</div>
+    </div>
+    <div class="body" style="margin-top:40px">Sahi purani baat, sahi waqt par wapas.</div>
+  </div>
+
+  <!-- s6 stat 1 -->
+  <div id="s6" class="scene" data-composition-id="s6" data-start="26" data-duration="4.4">
+    <div class="kicker">LoCoMo benchmark</div>
+    <div class="statnum" data-count="92.5">92.5</div>
+    <div class="statlab">memory reasoning score</div>
+    <div><span class="delta">+21 pehle se</span></div>
+  </div>
+
+  <!-- s7 stat 2 -->
+  <div id="s7" class="scene" data-composition-id="s7" data-start="30.4" data-duration="4.2">
+    <div class="kicker">LongMemEval</div>
+    <div class="statnum" data-count="94.4">94.4</div>
+    <div class="statlab">lambi yaaddasht</div>
+    <div><span class="delta">+27 pehle se</span></div>
+  </div>
+
+  <!-- s8 stat 3 -->
+  <div id="s8" class="scene" data-composition-id="s8" data-start="34.6" data-duration="4.2">
+    <div class="kicker">BEAM scale test</div>
+    <div class="statnum" style="font-size:240px" data-count="1M">1M</div>
+    <div class="statlab">tokens tak yaad rakhta hai</div>
+  </div>
+
+  <!-- s9 how -->
+  <div id="s9" class="scene" data-composition-id="s9" data-start="38.8" data-duration="5.4">
+    <div class="kicker">kyun kaam karta hai</div>
+    <div class="chiprow">
+      <div class="chip"><span class="n">1</span>Sirf jodna, kuch mitta nahi</div>
+      <div class="chip"><span class="n">2</span>Har cheez entity se judti hai</div>
+      <div class="chip"><span class="n">3</span>Teen tarah se dhoondta hai</div>
+    </div>
+  </div>
+
+  <!-- s10 statement -->
+  <div id="s10" class="scene" data-composition-id="s10" data-start="44.2" data-duration="4.4">
+    <div class="statement">Agent ko<br/><em>yaad</em> rakhna<br/>chahiye.</div>
+    <div class="body" style="margin-top:36px">Har baar shuru se nahi.</div>
+  </div>
+
+  <!-- s11 install -->
+  <div id="s11" class="scene" data-composition-id="s11" data-start="48.6" data-duration="4.2">
+    <div class="kicker">free · open source</div>
+    <div class="term" style="margin-top:36px">
+      <div class="p">$ <span class="c">pip install mem0ai</span></div>
+      <div style="margin-top:18px"><span class="cursor"></span></div>
+    </div>
+    <div class="body" style="margin-top:36px">Apache 2.0. Apne server par bhi chalta hai.</div>
+  </div>
+
+  <!-- s12 cta -->
+  <div id="s12" class="scene" data-composition-id="s12" data-start="52.8" data-duration="2.2">
+    <div class="tag">PURA SETUP CAPTION MEIN HAI</div>
+    <div class="url" style="margin-top:28px">github.com/mem0ai/mem0</div>
+  </div>
+
+</div>
+
+<script>
+const TOTAL = 55;
+const scenes = [...document.querySelectorAll('.scene')];
+const tl = gsap.timeline({ paused: true });
+
+function at(sel){ return scenes.findIndex(s => s.id === sel.replace('#','')); }
+function startOf(el){ return parseFloat(el.dataset.start); }
+function durOf(el){ return parseFloat(el.dataset.duration); }
+
+// per-scene entrance: fade + rise, staggered children
+scenes.forEach((sc, i) => {
+  const t0 = startOf(sc), d = durOf(sc);
+  const kids = [...sc.children];
+  tl.to(sc, { opacity: 1, duration: 0.32, ease: 'power2.out' }, t0);
+  kids.forEach((k, j) => {
+    tl.fromTo(k, { opacity: 0, y: 54 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, t0 + 0.10 + j * 0.14);
+  });
+  // exit (except last)
+  if (i < scenes.length - 1) {
+    tl.to(sc, { opacity: 0, duration: 0.28, ease: 'power2.in' }, t0 + d - 0.28);
+  }
+});
+
+// number count-ups
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = parseFloat(el.dataset.count);
+  const sc = el.closest('.scene');
+  const t0 = startOf(sc) + 0.2;
+  const obj = { v: 0 };
+  tl.to(obj, {
+    v: target, duration: 1.1, ease: 'power2.out',
+    onUpdate(){ el.textContent = el.textContent.includes('M') ? el.dataset.count
+      : (target % 1 ? obj.v.toFixed(1) : Math.round(obj.v)); }
+  }, t0);
+  if (el.textContent.includes('M')) el.textContent = el.dataset.count;
+});
+
+// code lines type-on: reveal line by line
+document.querySelectorAll('.card .ln').forEach((ln, i) => {
+  const sc = ln.closest('.scene');
+  tl.fromTo(ln, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' },
+    startOf(sc) + 0.35 + i * 0.30);
+});
+
+// terminal cursor blink
+tl.to('.cursor', { opacity: 0, duration: 0.28, repeat: 5, yoyo: true, ease: 'none' }, 48.9);
+
+tl.to({}, { duration: 0.01 }, TOTAL);
+
+window.seek = t => tl.seek(t, false);
+window.__duration = TOTAL;
+window.__sceneNames = scenes.map(s => s.id);
+window.__ready = true;
+</script>
+</body>
+</html>
