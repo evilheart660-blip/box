@@ -1,65 +1,50 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "=== ROBLOX SHORTS PRODUCTION v5 ==="
+echo "=== ROBLOX SHORTS PRODUCTION v6 ==="
 echo "Date: $(date)"
 echo "User: $(whoami)"
 echo "Node: $(node --version)"
+echo "FFmpeg: $(ffmpeg -version | head -1)"
 echo "Docker: $(docker --version 2>/dev/null || echo 'not available')"
 
-# Step 1: Install ffmpeg with sudo
-echo "Installing ffmpeg..."
-sudo -n apt-get update -qq 2>&1 | tail -1 || true
-sudo -n apt-get install -y -qq ffmpeg 2>&1 | tail -3 || echo "apt-get attempted"
-echo "FFmpeg: $(ffmpeg -version | head -1 || echo 'still not found')"
-
-# Step 2: Download hackerlolord skill suite with proper headers
-echo "Downloading hackerlolord/roblox-shorts-skill-suite..."
+# Step 1: Try nocodehack/roblox-engine (Blender-based, works headless)
+echo ""
+echo "=== Downloading nocodehack/roblox-engine ==="
 cd /tmp
-rm -rf skill_suite skill.zip
-curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64)" \
-  -H "Accept: application/vnd.github.v3+json" \
-  https://github.com/hackerlolord/roblox-shorts-skill-suite/archive/refs/heads/main.zip \
-  -o skill.zip 2>&1 || echo "curl failed, trying alternate..."
-
-echo "File size: $(wc -c < skill.zip 2>/dev/null || echo 0) bytes"
-file skill.zip 2>/dev/null || echo "file command failed"
-
-if [ -s skill.zip ] && file skill.zip | grep -q "Zip archive"; then
-  unzip -o skill.zip -d skill_suite
-  echo "Suite extracted:"
-  ls skill_suite/roblox-shorts-skill-suite-main/ | head -20
+rm -rf roblox_engine roblox_engine.zip
+curl -fsSL -A "Mozilla/5.0" https://github.com/nocodehack/nocodehack-roblox-engine/archive/refs/heads/main.zip -o roblox_engine.zip 2>&1 || echo "curl failed"
+echo "File size: $(wc -c < roblox_engine.zip 2>/dev/null || echo 0) bytes"
+if [ -s roblox_engine.zip ] && file roblox_engine.zip | grep -q "Zip archive"; then
+  unzip -o roblox_engine.zip -d roblox_engine
+  echo "Engine extracted:"
+  ls roblox_engine/nocodehack-roblox-engine-main/ | head -20
 else
-  echo "Zip download failed, trying git clone..."
-  git clone --depth 1 https://github.com/hackerlolord/roblox-shorts-skill-suite.git skill_suite 2>&1 || echo "Git clone also failed"
+  echo "Zip failed, trying git..."
+  git clone https://github.com/nocodehack/nocodehack-roblox-engine.git roblox_engine 2>&1 || echo "Git clone failed"
 fi
 
-# Step 3: Install npm deps if suite exists
-if [ -d skill_suite/roblox-shorts-skill-suite-main ]; then
-  cd skill_suite/roblox-shorts-skill-suite-main
-  echo "Installing npm deps..."
-  npm install 2>&1 | tail -5 || echo "npm install done"
+# Step 2: Check what's in the engine
+if [ -d roblox_engine/nocodehack-roblox-engine-main ]; then
+  cd roblox_engine/nocodehack-roblox-engine-main
+  echo ""
+  echo "=== ENGINE CONTENTS ==="
+  ls -la
+  echo ""
+  echo "=== README ==="
+  cat README.md 2>/dev/null | head -80 || echo "No README"
   
-  echo "Available scripts:"
-  ls scripts/ 2>/dev/null || echo "No scripts dir"
+  # Check for Blender requirement
+  echo ""
+  echo "=== CHECKING BLENDER ==="
+  which blender 2>/dev/null && blender --version || echo "Blender not installed"
   
-  # Step 4: Test director.mjs
-  echo "Testing director..."
-  mkdir -p /tmp/output
-  cat > /tmp/output/test_script.json << 'EOF'
-{"hook":"In this town, nobody is allowed to speak above a whisper.","rule":"Every word spoken above a whisper echoes until sunset.","twist":"The whisper rule was actually a monster trap","narrator":"fast child voice","shots":45,"format":"9:16","fps":25,"voice":"kokoro"}
-EOF
-
-  if [ -f scripts/director.mjs ]; then
-    node scripts/director.mjs --script /tmp/output/test_script.json --out /tmp/output/test_episode.json 2>&1 || echo "Director exit: $?"
-    echo "Director output:"
-    cat /tmp/output/test_episode.json 2>/dev/null | head -100 || echo "No output file"
-  else
-    echo "No director.mjs found"
-    find . -name "*.mjs" -o -name "*.js" 2>/dev/null | head -20
-  fi
+  # Check for Python
+  echo ""
+  echo "=== CHECKING PYTHON ==="
+  python3 --version 2>/dev/null || echo "Python3 not found"
 fi
 
-echo "=== PRODUCTION v5 COMPLETE ==="
-ls -laR /tmp/output/ 2>/dev/null || echo "Output dir ready"
-# task-id: 1797623203049018526
+echo ""
+echo "=== PRODUCTION v6 COMPLETE ==="
+# task-id: 1797623387246399075
