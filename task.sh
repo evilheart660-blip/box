@@ -1,78 +1,83 @@
 #!/usr/bin/env bash
-# task_mux2.sh - mux the 12 VO lines of reel 2 onto the rendered video.
-# Each line starts exactly at its scene start; DURS must match R2.html SCENES.
-# Video: out/reel2/reel2_video_only.mp4  Voice: out/voice2/L01..L12.wav
+# task_voice5.sh - IndicF5 with Bunty's voice sample at 1.1x, ONE test line first.
+# Clean fix for the empty-audio bug: instead of patching register_parameter /
+# MelSpectrogram, make transformers' init_empty_weights a no-op so the model
+# (and its vocoder) is built directly on cpu with real weights.
 set -uo pipefail
-ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo2"
-OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
-LOG="$OUT/mux2.log"; : > "$LOG"
+ROOT="$PWD"; OUT="$ROOT/out/voice5"; mkdir -p "$OUT"
+LOG="$OUT/voice5.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
-FF=$(command -v ffmpeg); FP=$(command -v ffprobe); [ -z "$FF" ] && { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; FF=$(command -v ffmpeg); FP=$(command -v ffprobe); }
+if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then . "$HOME/miniconda3/etc/profile.d/conda.sh"
+elif [ -f /usr/share/miniconda/etc/profile.d/conda.sh ]; then . /usr/share/miniconda/etc/profile.d/conda.sh; fi
+conda create -n indicf5 python=3.10 -y >>"$LOG" 2>&1 || true
+conda activate indicf5
+PY=$(command -v python)
+log "PY=$PY"
 
-[ -f "$V" ] || { log "FATAL no video $V"; exit 1; }
-VID_DUR=$($FP -v error -show_entries format=duration -of csv=p=0 "$V")
-log "VID_DUR=$VID_DUR"
+"$PY" -m pip install -q "git+https://github.com/ai4bharat/IndicF5.git" 2>&1 | tail -2
+"$PY" -m pip install -q --force-reinstall --no-deps "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
+"$PY" -m pip install -q "numpy<=1.26.4" 2>&1 | tail -1
+"$PY" -c "import torch, torchaudio; print('TORCH', torch.__version__, 'TA', torchaudio.__version__)"
 
-python3 - "$V" "$A" "$OUT" <<'PY' 2>&1 | tee -a "$LOG"
-import json, os, subprocess, sys
+# Bunty's reference at 1.1x (pitch preserved): the sample user approved.
+mkdir -p vo_bunty
+if [ ! -f vo_bunty/ref.wav ]; then
+  ffmpeg -y -loglevel error -i voice/VOICE-FINAL-1.10x.m4a -ar 24000 -ac 1 vo_bunty/ref.wav
+fi
+ffprobe -v error -show_entries format=duration -of csv=p=0 vo_bunty/ref.wav
 
-video, vdir, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
+export HF_TOKEN="${HF_TOKEN:-}"
+export TORCHDYNAMO_DISABLE=1 TORCH_COMPILE_DISABLE=1
 
-# must match R2.html SCENES exactly (s1..s12)
-DURS = [5.82, 6.46, 4.33, 6.06, 5.46, 3.57, 6.48, 2.29, 3.61, 3.13, 6.42, 1.20]
-# line -> scene index (0-based). s12 is the loop coda, no VO.
-LINEMAP = [("L%02d" % (i+1), i) for i in range(11)] + [("L12", 10)]
+"$PY" - <<'PY' 2>&1 | tee -a "$LOG"
+import os, traceback
+try:
+    from huggingface_hub import login
+    tok = os.environ.get("HF_TOKEN", "").strip()
+    print("TOKEN_SET", bool(tok))
+    if tok: login(token=tok, add_to_git_credential=False)
 
-starts, t = [], 0.0
-for d in DURS:
-    starts.append(t); t += d
+    import torch
+    torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
 
-def probe(p):
-    r = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
-                        "-of","csv=p=0",p], capture_output=True, text=True)
-    return float(r.stdout.strip())
+    # THE clean fix: stop transformers from building the model on the meta
+    # device at all. No meta context => no register_parameter patches, no
+    # MelSpectrogram device fights, and the vocoder gets its real weights.
+    import transformers.modeling_utils as mu
+    import contextlib
+    mu.init_empty_weights = lambda *a, **k: contextlib.nullcontext()
 
-viddur = probe(video)
-L11_DUR = probe(os.path.join(vdir, "L11.wav")) if os.path.exists(os.path.join(vdir, "L11.wav")) else 0.0
-inputs, filters, labels = [], [], []
-for k, (tag, si) in enumerate(LINEMAP):
-    f = os.path.join(vdir, tag + ".wav")
-    if not os.path.exists(f):
-        print("MISSING", f); continue
-    inputs += ["-i", f]
-    idx = len(inputs)//2
-    dur = probe(f)
-    scene_dur = DURS[si]
-    if tag == "L12":
-        # coda line: plays inside s11 right after L11
-        ms = int(round((starts[si] + L11_DUR + 0.45) * 1000))
-        tempo = 1.0
-    else:
-        ms = int(round(starts[si] * 1000))
-        tempo = 1.0
-    chain = f"adelay={ms}|{ms}"
-    if tempo > 1.001:
-        chain = f"atempo={tempo:.4f}," + chain
-    filters.append(f"[{idx}:a]{chain},volume=1.0[a{idx}]")
-    labels.append(f"[a{idx}]")
-    print(f"{tag} -> s{si+1} @ {ms/1000:.2f}s dur={dur:.2f} tempo={tempo:.2f}")
+    from transformers import AutoModel
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
+                                      low_cpu_mem_usage=False)
+    print("MODEL_LOADED")
 
-n = len(labels)
-if n == 0:
-    print("NO_LINES"); sys.exit(1)
-filters.append("".join(labels) + f"amix=inputs={n}:duration=longest:normalize=0[mx]")
-filters.append(f"[mx]apad=whole_dur={viddur:.3f},atrim=0:{viddur:.3f}[pd]")
-cmd = (["ffmpeg","-y","-loglevel","error","-i",video] + inputs +
-       ["-filter_complex",";".join(filters),"-map","0:v","-map","[pd]",
-        "-c:v","copy","-c:a","aac","-b:a","192k","-t",f"{viddur:.3f}",
-        os.path.join(outdir,"reel2_final.mp4")])
-print("RUN", " ".join(cmd)[:300])
-subprocess.run(cmd, check=True)
-print("MUX_DONE")
+    # health check: vocoder weights must be real, not empty/meta
+    bad = 0
+    for n, p in model.named_parameters():
+        if p.numel() and not torch.isfinite(p).all():
+            bad += 1
+    print("NONFINITE_PARAMS", bad)
+
+    import numpy as np, soundfile as sf
+    text = "एजेंट को ब्राउज़र चलाना हो, तो पहला खयाल क्या आता है? कुकीज़ एक्सपोर्ट करना?"
+    audio = model(text, ref_audio_path="vo_bunty/ref.wav",
+                  ref_text=open("ref_text.txt", encoding="utf-8").read().strip())
+    audio = np.array(audio, dtype=np.float32)
+    if audio.max() > 1.0: audio = audio / 32768.0
+    sf.write("out/voice5/L01.wav", audio, 24000)
+    uniq = len(set(np.round(audio, 6)))
+    print("GENERATED", round(len(audio)/24000, 2), "s uniq", uniq,
+          "min", round(float(audio.min()), 3), "max", round(float(audio.max()), 3))
+except Exception:
+    print("F5_FAIL")
+    traceback.print_exc()
 PY
 
-$FP -v error -show_entries format=duration,size -of default=nw=1 "$OUT/reel2_final.mp4" | tee -a "$LOG"
-$FP -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of csv=p=0 "$OUT/reel2_final.mp4" | tee -a "$LOG"
-echo MUX2_TASK_DONE
-# task-id: 1797563948434295986
+log "== verify =="
+if [ -f "$OUT/L01.wav" ]; then
+  ffmpeg -i "$OUT/L01.wav" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$LOG"
+fi
+echo VOICE5_TASK_DONE
+# task-id: 1797565464464579073
