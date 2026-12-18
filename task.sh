@@ -1,50 +1,45 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "=== ROBLOX SHORTS PRODUCTION v6 ==="
+echo "=== ROBLOX SHORTS PRODUCTION v7 ==="
 echo "Date: $(date)"
 echo "User: $(whoami)"
 echo "Node: $(node --version)"
 echo "FFmpeg: $(ffmpeg -version | head -1)"
 echo "Docker: $(docker --version 2>/dev/null || echo 'not available')"
+echo "Python: $(python3 --version)"
 
-# Step 1: Try nocodehack/roblox-engine (Blender-based, works headless)
+# Step 1: Install Blender via Docker (headless)
 echo ""
-echo "=== Downloading nocodehack/roblox-engine ==="
-cd /tmp
-rm -rf roblox_engine roblox_engine.zip
-curl -fsSL -A "Mozilla/5.0" https://github.com/nocodehack/nocodehack-roblox-engine/archive/refs/heads/main.zip -o roblox_engine.zip 2>&1 || echo "curl failed"
-echo "File size: $(wc -c < roblox_engine.zip 2>/dev/null || echo 0) bytes"
-if [ -s roblox_engine.zip ] && file roblox_engine.zip | grep -q "Zip archive"; then
-  unzip -o roblox_engine.zip -d roblox_engine
-  echo "Engine extracted:"
-  ls roblox_engine/nocodehack-roblox-engine-main/ | head -20
-else
-  echo "Zip failed, trying git..."
-  git clone https://github.com/nocodehack/nocodehack-roblox-engine.git roblox_engine 2>&1 || echo "Git clone failed"
-fi
+echo "=== Installing Blender via Docker ==="
+docker pull blender/blender:latest 2>&1 | tail -3 || echo "Docker pull attempted"
 
-# Step 2: Check what's in the engine
-if [ -d roblox_engine/nocodehack-roblox-engine-main ]; then
-  cd roblox_engine/nocodehack-roblox-engine-main
-  echo ""
-  echo "=== ENGINE CONTENTS ==="
-  ls -la
-  echo ""
-  echo "=== README ==="
-  cat README.md 2>/dev/null | head -80 || echo "No README"
+# Alternative: install Blender via apt with sudo
+echo ""
+echo "=== Trying apt-get install blender ==="
+sudo -n apt-get update -qq 2>&1 | tail -1 || true
+sudo -n apt-get install -y -qq blender 2>&1 | tail -5 || echo "apt-get blender attempted"
+echo "Blender: $(which blender 2>/dev/null && blender --version | head -1 || echo 'not installed')"
+
+# Step 2: Engine is already downloaded from v6
+echo ""
+echo "=== Checking engine ==="
+if [ -d /tmp/roblox_engine/nocodehack-roblox-engine-main ]; then
+  cd /tmp/roblox_engine/nocodehack-roblox-engine-main
+  echo "Engine found at: $(pwd)"
+  ls skills/roblox-engine/engine/ | head -20
   
-  # Check for Blender requirement
+  # Check story formats
   echo ""
-  echo "=== CHECKING BLENDER ==="
-  which blender 2>/dev/null && blender --version || echo "Blender not installed"
+  echo "=== Story formats available ==="
+  ls skills/roblox-engine/engine/stories/ | head -20
   
-  # Check for Python
+  # Check the "In this world" format (matches "In this town")
   echo ""
-  echo "=== CHECKING PYTHON ==="
-  python3 --version 2>/dev/null || echo "Python3 not found"
+  echo "=== 'In this world' format story ==="
+  cat skills/roblox-engine/engine/stories/fmt_in_this_world/story.json 2>/dev/null | head -60 || echo "No story.json"
 fi
 
 echo ""
-echo "=== PRODUCTION v6 COMPLETE ==="
-# task-id: 1797623387246399075
+echo "=== PRODUCTION v7 COMPLETE ==="
+# task-id: 1797623542389948623
