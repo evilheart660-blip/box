@@ -3,7 +3,7 @@
 # Each line starts exactly at its scene start; DURS must match R2.html SCENES.
 # Video: out/reel2/reel2_video_only.mp4  Voice: out/voice2/L01..L12.wav
 set -uo pipefail
-ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo2"
+ROOT="$PWD"; V="$ROOT/vid2/reel2_video_only.mp4"; A="$ROOT/vo9"
 OUT="$ROOT/out/reel2"; mkdir -p "$OUT"
 LOG="$OUT/mux2.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
@@ -20,7 +20,7 @@ import json, os, subprocess, sys
 video, vdir, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
 
 # must match R2.html SCENES exactly (s1..s12)
-DURS = [5.82, 6.46, 4.33, 6.06, 5.46, 3.57, 6.48, 2.29, 3.61, 3.13, 6.42, 1.20]
+DURS = [6.4, 7.03, 3.44, 6.59, 6.28, 4.47, 5.81, 2.75, 4.5, 4.07, 7.34, 1.2]
 # line -> scene index (0-based). s12 is the loop coda, no VO.
 LINEMAP = [("L%02d" % (i+1), i) for i in range(11)] + [("L12", 10)]
 
