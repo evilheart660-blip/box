@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# task_voice7.sh - IndicF5 with Bunty's voice at 1.1x, ONE test line.
-# Root-cause fix v2: torch's meta device is a DeviceContext TorchFunctionMode
-# that injects device='meta' into tensor constructors. Neutralize the context
-# itself: entering 'meta' does nothing, so the vocoder builds on cpu with real
-# weights (the NaN/-32768 audio came from empty meta weights).
+# task_voice8.sh - IndicF5 + Bunty 1.1x, ONE test line, DIRECT constructor.
+# from_pretrained's meta-device context was the root cause of empty weights.
+# Build INF5Model directly from its config (no transformers init machinery at
+# all) and print vocoder weight stats to prove they are real.
 set -uo pipefail
-ROOT="$PWD"; OUT="$ROOT/out/voice7"; mkdir -p "$OUT"
-LOG="$OUT/voice7.log"; : > "$LOG"
+ROOT="$PWD"; OUT="$ROOT/out/voice8"; mkdir -p "$OUT"
+LOG="$OUT/voice8.log"; : > "$LOG"
 log(){ echo "$@" | tee -a "$LOG"; }
 
 if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then . "$HOME/miniconda3/etc/profile.d/conda.sh"
@@ -35,45 +34,39 @@ try:
     import torch
     torch.compile = lambda m=None, *a, **k: m if m is not None else (lambda f: f)
 
-    # --- root fix: the meta device context becomes a no-op ---
-    import torch.utils._device as _dev
-    class _NoopDeviceContext(torch.overrides.TorchFunctionMode):
-        def __init__(self, device):
-            self.device = torch.device(device)
-        def __enter__(self):
-            return self
-        def __exit__(self, *a):
-            return False
-        def __torch_function__(self, func, types, args=(), kwargs=None):
-            return func(*args, **(kwargs or {}))
-    _dev.DeviceContext = _NoopDeviceContext
-    # torch.device('meta') as a context manager resolves DeviceContext at call
-    # time from this module, so the swap is enough.
-    print("DEVICE_CONTEXT_NEUTRALIZED")
-
-    from transformers import PreTrainedModel as _PTM
+    from transformers import AutoConfig, PreTrainedModel as _PTM
     if not hasattr(_PTM, "all_tied_weights_keys"):
         _PTM.all_tied_weights_keys = {}
 
-    from transformers import AutoModel
-    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
-                                      low_cpu_mem_usage=False)
-    print("MODEL_LOADED")
+    cfg = AutoConfig.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    print("CONFIG_OK", type(cfg).__name__)
 
-    tot = bad = 0
-    for n, p in model.named_parameters():
-        tot += p.numel()
-        if p.numel() and not torch.isfinite(p).all():
-            bad += 1
-    print("PARAMS", tot, "NONFINITE_TENSORS", bad)
+    # import the remote model class without from_pretrained
+    from transformers.dynamic_module_utils import get_class_from_dynamic_module
+    INF5Model = get_class_from_dynamic_module("model.INF5Model", "ai4bharat/IndicF5")
+    print("CLASS_OK", INF5Model.__name__)
 
+    model = INF5Model(cfg)   # direct constructor: no meta context, no init hooks
+    print("MODEL_BUILT")
+
+    for name in ("vocoder", "ema_model"):
+        m = getattr(model, name, None)
+        if m is None: print(name, "MISSING"); continue
+        tot = nz = 0; mx = 0.0
+        for p in m.parameters():
+            tot += p.numel()
+            nz += int((p != 0).sum())
+            mx = max(mx, float(p.abs().max()))
+        print(f"{name}: params={tot} nonzero={nz} maxabs={mx:.4f}")
+
+    model = model.to(torch.device("cpu"))
     import numpy as np, soundfile as sf
     text = "एजेंट को ब्राउज़र चलाना हो, तो पहला खयाल क्या आता है? कुकीज़ एक्सपोर्ट करना?"
     audio = model(text, ref_audio_path="vo_bunty/ref.wav",
                   ref_text=open("ref_text.txt", encoding="utf-8").read().strip())
     audio = np.array(audio, dtype=np.float32)
     if np.abs(audio).max() > 1.0: audio = audio / 32768.0
-    sf.write("out/voice7/L01.wav", audio, 24000)
+    sf.write("out/voice8/L01.wav", audio, 24000)
     print("GENERATED", round(len(audio)/24000, 2), "s uniq", len(set(np.round(audio, 6))),
           "min", round(float(audio.min()), 3), "max", round(float(audio.max()), 3),
           "rms", round(float(np.sqrt((audio**2).mean())), 4))
@@ -86,5 +79,5 @@ log "== verify =="
 if [ -f "$OUT/L01.wav" ]; then
   ffmpeg -i "$OUT/L01.wav" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | tee -a "$LOG"
 fi
-echo VOICE7_TASK_DONE
-# task-id: 1797580516960333170
+echo VOICE8_TASK_DONE
+# task-id: 1797581124679822975
