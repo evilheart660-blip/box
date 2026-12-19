@@ -56,7 +56,7 @@ jobs:
         run: |
           set -o pipefail
           cd "$GITHUB_WORKSPACE/work/engine"
-          node scripts/render_preview.mjs --spec ../ep/episode.json --out-dir ../ep/out --quality ${{ inputs.quality }} 2>&1 | tee ../ep/render.log
+          node scripts/render_preview.mjs --spec ../ep/episode.json --out-dir ../ep/out --quality ${{ inputs.quality }} --no-publish-kit --no-gif 2>&1 | tee ../ep/render.log
           ls -la ../ep/out
 
       - name: frames for inspection
