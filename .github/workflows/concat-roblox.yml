@@ -1,0 +1,85 @@
+name: concat-roblox
+on:
+  workflow_dispatch:
+    inputs:
+      timeout_min:
+        description: "Job timeout minutes"
+        required: false
+        default: "30"
+        type: string
+
+jobs:
+  concat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(github.event.inputs.timeout_min) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work
+
+      - name: download roblox assets
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "$GITHUB_WORKSPACE/work/assets"
+          cd "$GITHUB_WORKSPACE/work/assets"
+          # We'll copy from the roblox-style-video repo
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/yuzhang-zhong/roblox-style-video.git
+          cd roblox-style-video
+          git sparse-checkout set examples/*/assets/*.mp4
+          git checkout
+          find . -name "*.mp4" -type f | head -20
+
+      - name: concat
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/logs"
+          cd "$GITHUB_WORKSPACE/work"
+          export BOX_ROOT="$GITHUB_WORKSPACE/work"
+          
+          # Create concat list
+          cat > concat_list.txt << 'EOF'
+          file 'assets/roblox-style-video/examples/brookhaven-police-chase/assets/brookhaven_police_chase.mp4'
+          file 'assets/roblox-style-video/examples/burnt-pizza-slapstick/assets/burnt_pizza_slapstick.mp4'
+          file 'assets/roblox-style-video/examples/classroom-exam-panic/assets/classroom_exam_panic.mp4'
+          file 'assets/roblox-style-video/examples/cozy-cafe-tycoon/assets/cozy_cafe_tycoon.mp4'
+          file 'assets/roblox-style-video/examples/crossroads-sword-duel/assets/crossroads_sword_duel.mp4'
+          file 'assets/roblox-style-video/examples/director-last-cake/assets/the_last_cake.mp4'
+          file 'assets/roblox-style-video/examples/director-subway-seat-war/assets/the_last_subway_seat.mp4'
+          file 'assets/roblox-style-video/examples/disaster-tower-tornado/assets/disaster_tower_tornado.mp4'
+          file 'assets/roblox-style-video/examples/doors-flashlight-hallway/assets/doors_flashlight_hallway.mp4'
+          file 'assets/roblox-style-video/examples/duo-bestie-contrast/assets/duo_bestie_contrast.mp4'
+          file 'assets/roblox-style-video/examples/monday-alarm-meltdown/assets/monday_alarm_meltdown.mp4'
+          file 'assets/roblox-style-video/examples/obby-sky-run/assets/obby_sky_run.mp4'
+          file 'assets/roblox-style-video/examples/promo-quality-select/assets/pick_your_quality.mp4'
+          file 'assets/roblox-style-video/examples/red-light-freeze/assets/red_light_freeze.mp4'
+          file 'assets/roblox-style-video/examples/runway-outfit-drop/assets/runway_outfit_drop.mp4'
+          EOF
+          
+          ffmpeg -f concat -safe 0 -i concat_list.txt -c:v libx264 -c:a aac -b:a 64k -t 40 -pix_fmt yuv420p -y combined_roblox_short.mp4 2>&1 | tee "$GITHUB_WORKSPACE/logs/stdout.txt"
+          
+          if [ -f combined_roblox_short.mp4 ]; then
+            echo "SUCCESS: combined_roblox_short.mp4 created"
+            ls -la combined_roblox_short.mp4
+            ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -of default=noprint_wrappers=1 combined_roblox_short.mp4
+          else
+            echo "FAILED: output not created"
+            exit 1
+          fi
+
+      - name: upload-mp4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concat-mp4
+          path: work/combined_roblox_short.mp4
+          if-no-files-found: warn
+
+      - name: upload-log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concat-log
+          path: logs/stdout.txt
+          if-no-files-found: warn
