@@ -6,11 +6,11 @@ MUSIC: mystery
 STYLE: cinematic  PLATFORM: tiktok, youtube_shorts
 LOGLINE: A new kid moves into a town where sleep is illegal.
 HASHTAGS: roblox, storytime, intown
-CAST: riley=commuter:Riley:tired, mo=chef_pro:Mo:grin, noob=noob:Noob:deadpan
+CAST: riley=commuter:Riley:sleepy, mo=chef_pro:Mo:grin, noob=noob:Noob:deadpan
 
 ## SCENE street | 11:58 PM | riley:center
 [establish]
-riley: New town. New start. Bed by midnight. (tired)
+riley: New town. New start. Bed by midnight. (sleepy)
 [realize riley shocked]
 riley: Wait... every single window is lit?! (shocked)
 riley: It's midnight. Why is nobody asleep? (panic)
@@ -18,11 +18,13 @@ riley: It's midnight. Why is nobody asleep? (panic)
 ## SCENE cafe | midnight | riley:left mo:right
 [enter mo]
 mo: Welcome, new kid. Coffee? (grin)
-riley: No thanks. I just need a bed. (tired)
+riley: No thanks. I just need a bed. (sleepy)
 mo: A bed? In this town? (smug)
 mo: Rule number one: nobody sleeps here. Ever. (grin)
 riley: ...You're joking. (deadpan)
 mo: Try it. Set an alarm for 8 AM. (smug)
+riley: Fine. Tonight I sleep. Watch me. (smug)
+[reaction mo grin]
 
 ## SCENE bedroom | 3:00 AM | riley:center
 [establish]
@@ -32,6 +34,7 @@ riley: Why is my phone ringing at 3 AM?! (shocked)
 riley: "Congrats! You are tonight's town alarm." (shocked)
 [realize riley panic]
 riley: I'm the alarm clock?! (panic)
+[reaction riley panic]
 [gag riley faceplant sfx=bonk]
 
 ## SCENE street | dawn | riley:center mo:left noob:right
@@ -39,5 +42,6 @@ riley: I'm the alarm clock?! (panic)
 noob: That's the job. Every night, one of us keeps the town awake. (deadpan)
 mo: Tonight, it's you. Good luck. (grin)
 riley: I just wanted one good night's sleep... (tears)
+[reaction riley tears]
 [button riley tears]
 [cta Would you survive in this town? Comment below]

@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg espeak-ng
 
       - name: clone engine
         shell: bash
@@ -43,6 +43,19 @@ jobs:
           node scripts/director.mjs --script ../roblox-story/script.txt --target ${{ inputs.target_min }} --out ../ep/episode.json --notes ../ep/shotlist.md 2>&1 | tee ../ep/direct.log
           echo "--- shotlist head ---"
           head -60 ../ep/shotlist.md
+
+      - name: kokoro voice-over
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m pip install --quiet --break-system-packages kokoro-onnx soundfile "misaki[en]"
+          curl -sL -o /tmp/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sL -o /tmp/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -la /tmp/kokoro-v1.0.onnx /tmp/voices-v1.0.bin
+          cd "$GITHUB_WORKSPACE/work"
+          KOKORO_MODEL=/tmp/kokoro-v1.0.onnx KOKORO_VOICES=/tmp/voices-v1.0.bin \
+            python3 ../roblox-story/make_vo.py ep/episode.json am_fenrir 1.05 2>&1 | tee ep/vo.log
+          ls -la ep/vo | head -40
 
       - name: audit
         shell: bash
@@ -95,6 +108,8 @@ jobs:
             work/ep/shotlist.md
             work/ep/drift_report.md
             work/ep/episode.json
+            work/ep/vo/*
+            work/ep/vo.log
             work/ep/direct.log
             work/ep/audit.log
             work/ep/render.log
