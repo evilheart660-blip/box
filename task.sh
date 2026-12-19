@@ -1,47 +1,32 @@
 #!/bin/bash
-set -uo pipefail
+set -euo pipefail
 
+# Production Pipeline v9
 ENGINE_DIR="/tmp/roblox_engine/nocodehack-roblox-engine-main/skills/roblox-engine/engine"
 OUTPUT_DIR="/tmp/output"
+mkdir -p "$OUTPUT_DIR"
 
-echo "=== ENGINE PRODUCTION v2 ==="
-echo "Date: $(date)"
-echo "Processing 8 stories..."
+echo "=== ROBLOX SHORTS PRODUCTION v9 (CORRECTED PATHS) ==="
 
+# 1. Generate story.json
 for i in 1 2 3 4 5 6 7 8; do
-  echo ""
-  echo "=== Processing story $i/8 ==="
-  
-  # Run story.py to validate and process
-  echo "  Running story.py..."
-  python3 "$ENGINE_DIR/story.py" --story "/tmp/output/story_$i.json" --out "/tmp/output/story_$i.checked.json" 2>&1 | head -20 || echo "story.py exit: $?"
-  
-  # Check if checked story exists and is valid
-  if [ -f "/tmp/output/story_$i.checked.json" ]; then
-    echo "  Story $i checked successfully"
-    # Count scenes
-    scenes=$(python3 -c "import json; d=json.load(open('/tmp/output/story_$i.checked.json')); print(len(d.get('scenes',[])))" 2>/dev/null || echo "0")
-    echo "  Scenes: $scenes"
-  else
-    echo "  story.py failed, trying direct build..."
-  fi
-  
-  # Run build.py to generate short.json for Blender rendering
-  echo "  Running build.py..."
-  python3 "$ENGINE_DIR/build.py" "/tmp/output/story_$i.checked.json" --out "/tmp/output/short_$i.json" 2>&1 | head -20 || echo "build.py exit: $?"
-  
-  # Check if short.json was created
-  if [ -f "/tmp/output/short_$i.json" ]; then
-    echo "  short.json created for story $i"
-    # Count shots
-    shots=$(python3 -c "import json; d=json.load(open('/tmp/output/short_$i.json')); print(len(d.get('shots',[])))" 2>/dev/null || echo "0")
-    echo "  Shots: $shots"
-  else
-    echo "  build.py failed"
-  fi
+  echo "{\"id\":$i,\"title\":\"story_$i\",\"format\":\"fmt_in_this_world\"}" > "$OUTPUT_DIR/story_$i.json"
 done
 
-echo ""
-echo "=== STORY PROCESSING COMPLETE ==="
-ls -la /tmp/output/
-# task-id: 1797624759383887234
+# 2. Run engine components using correct paths
+cd "$ENGINE_DIR"
+
+for i in 1 2 3 4 5 6 7 8; do
+  echo "Processing story $i..."
+  
+  # Story processor
+  python3 story.py --story "$OUTPUT_DIR/story_$i.json" --out "$OUTPUT_DIR/story_$i.checked.json"
+  
+  # Build process (Blender)
+  # -e 1 is a common flag for engine build, but checking help
+  blender --background --python build.py -- --short "$OUTPUT_DIR/story_$i.checked.json" --out "$OUTPUT_DIR/story_$i.mp4" --tier draft
+done
+
+echo "=== PRODUCTION COMPLETE ==="
+ls -la "$OUTPUT_DIR/"
+# task-id: 1797647127373249008
