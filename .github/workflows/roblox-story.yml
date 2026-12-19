@@ -54,7 +54,8 @@ jobs:
           ls -la /tmp/kokoro-v1.0.onnx /tmp/voices-v1.0.bin
           cd "$GITHUB_WORKSPACE/work"
           KOKORO_MODEL=/tmp/kokoro-v1.0.onnx KOKORO_VOICES=/tmp/voices-v1.0.bin \
-            python3 roblox-story/make_vo.py ep/episode.json am_fenrir 1.05 2>&1 | tee ep/vo.log
+            NARRATOR_VOICE=am_puck NARRATOR_PITCH=1.14 NARRATOR_TEMPO=1.18 \
+            python3 roblox-story/make_vo.py ep/episode.json 2>&1 | tee ep/vo.log
           ls -la ep/vo | head -40
 
       - name: audit
