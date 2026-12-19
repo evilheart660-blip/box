@@ -1,0 +1,43 @@
+# Screenplay for scripts/director.mjs
+TITLE: In This Town, Nobody Sleeps
+TONE: comedy  TARGET: 90  HOOK: cold_open  QUALITY: standard
+HOOKTEXT: In this town, nobody is allowed to sleep.
+MUSIC: mystery
+STYLE: cinematic  PLATFORM: tiktok, youtube_shorts
+LOGLINE: A new kid moves into a town where sleep is illegal.
+HASHTAGS: roblox, storytime, intown
+CAST: riley=commuter:Riley:tired, mo=chef_pro:Mo:grin, noob=noob:Noob:deadpan
+
+## SCENE street | 11:58 PM | riley:center
+[establish]
+riley: New town. New start. Bed by midnight. (tired)
+[realize riley shocked]
+riley: Wait... every single window is lit?! (shocked)
+riley: It's midnight. Why is nobody asleep? (panic)
+
+## SCENE cafe | midnight | riley:left mo:right
+[enter mo]
+mo: Welcome, new kid. Coffee? (grin)
+riley: No thanks. I just need a bed. (tired)
+mo: A bed? In this town? (smug)
+mo: Rule number one: nobody sleeps here. Ever. (grin)
+riley: ...You're joking. (deadpan)
+mo: Try it. Set an alarm for 8 AM. (smug)
+
+## SCENE bedroom | 3:00 AM | riley:center
+[establish]
+riley: Lights off. Eyes closed. Easy. (grin)
+[time_skip 3:00 AM]
+riley: Why is my phone ringing at 3 AM?! (shocked)
+riley: "Congrats! You are tonight's town alarm." (shocked)
+[realize riley panic]
+riley: I'm the alarm clock?! (panic)
+[gag riley faceplant sfx=bonk]
+
+## SCENE street | dawn | riley:center mo:left noob:right
+[enter noob]
+noob: That's the job. Every night, one of us keeps the town awake. (deadpan)
+mo: Tonight, it's you. Good luck. (grin)
+riley: I just wanted one good night's sleep... (tears)
+[button riley tears]
+[cta Would you survive in this town? Comment below]

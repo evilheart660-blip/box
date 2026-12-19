@@ -1,0 +1,101 @@
+name: roblox-story
+on:
+  workflow_dispatch:
+    inputs:
+      target_min:
+        description: "Story target duration in seconds"
+        required: false
+        default: "90"
+        type: string
+      quality:
+        description: "draft | standard | high"
+        required: false
+        default: "standard"
+        type: string
+
+jobs:
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work
+
+      - name: install ffmpeg
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: clone engine
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE/work"
+          git clone --depth 1 --branch v1.15.0 https://github.com/yuzhang-zhong/roblox-style-video.git engine
+
+      - name: direct story
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/work/ep"
+          cd "$GITHUB_WORKSPACE/work/engine"
+          node scripts/director.mjs --script ../roblox-story/script.txt --target ${{ inputs.target_min }} --out ../ep/episode.json --notes ../ep/shotlist.md 2>&1 | tee ../ep/direct.log
+          echo "--- shotlist head ---"
+          head -60 ../ep/shotlist.md
+
+      - name: audit
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$GITHUB_WORKSPACE/work/engine"
+          node scripts/drift_check.mjs --pack ../ep/episode.json --out ../ep/drift_report.md 2>&1 | tee ../ep/audit.log
+
+      - name: render
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$GITHUB_WORKSPACE/work/engine"
+          node scripts/render_preview.mjs --spec ../ep/episode.json --out-dir ../ep/out --quality ${{ inputs.quality }} 2>&1 | tee ../ep/render.log
+          ls -la ../ep/out
+
+      - name: frames for inspection
+        if: always()
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE/work/ep/out" || exit 0
+          MP4=$(ls *.mp4 2>/dev/null | head -1)
+          if [ -n "$MP4" ]; then
+            ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration -of default=noprint_wrappers=1 "$MP4" | tee ../probe.txt
+            mkdir -p ../inspect
+            DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MP4")
+            for f in 0.5 3 9 20 35 50 65 80 88; do
+              ffmpeg -v error -ss $f -i "$MP4" -frames:v 1 -y "../inspect/f_${f}.png" 2>/dev/null || true
+            done
+          fi
+
+      - name: upload-video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-story-video
+          path: |
+            work/ep/out/*.mp4
+            work/ep/inspect/*.png
+            work/ep/out/publish/*
+            work/ep/probe.txt
+          if-no-files-found: warn
+
+      - name: upload-docs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-story-docs
+          path: |
+            work/ep/shotlist.md
+            work/ep/drift_report.md
+            work/ep/episode.json
+            work/ep/direct.log
+            work/ep/audit.log
+            work/ep/render.log
+          if-no-files-found: warn
