@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <title>REA Cloud Analysis</title>
+  <style>
+    :root{color-scheme:dark;font:16px system-ui;background:#10131a;color:#eef2f8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(720px,100%);background:#191f2a;border:1px solid #303a4b;border-radius:22px;padding:28px;box-shadow:0 18px 60px #0005}
+    h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px)}p{color:#aeb9c9;line-height:1.55}
+    label{display:block;font-weight:650;margin:18px 0 8px}input,select{width:100%;padding:14px;border:1px solid #3a4659;border-radius:12px;background:#0f141d;color:#fff;font:inherit}
+    button{margin-top:20px;width:100%;padding:15px;border:0;border-radius:12px;background:#a8d5ff;color:#10131a;font-weight:750;font-size:16px}
+    button:disabled{opacity:.5}.row{display:flex;gap:12px;align-items:flex-start;margin-top:18px}.row input{width:auto;margin-top:5px}
+    #status{white-space:pre-wrap;margin-top:18px;padding:14px;border-radius:12px;background:#111722;color:#c9d7e8;min-height:48px}
+    .note{font-size:13px}.tag{display:inline-block;border:1px solid #3a4659;padding:4px 9px;border-radius:20px;font-size:12px;color:#b9d6ef}
+  </style>
+</head>
+<body>
+<main>
+  <span class="tag">REA · isolated cloud worker</span>
+  <h1>Inspect a file or website</h1>
+  <p>Submit a public HTTPS URL. The worker downloads a temporary copy, fingerprints it and performs bounded static inspection. Targets are not launched or executed.</p>
+  <form id="job">
+    <label for="source">Public source URL</label>
+    <input id="source" type="url" placeholder="https://example.com/app.apk or https://example.com/" required>
+    <label for="kind">Target type</label>
+    <select id="kind">
+      <option value="website">Website snapshot</option>
+      <option value="javascript">JavaScript / Electron project archive</option>
+      <option value="apk">Android APK (static metadata)</option>
+      <option value="file">Other file (fingerprint and archive inventory)</option>
+    </select>
+    <label for="access">Dashboard access code</label>
+    <input id="access" type="password" autocomplete="current-password" placeholder="Set DASHBOARD_API_KEY in Vercel" required>
+    <div class="row"><input id="consent" type="checkbox" required><label for="consent" style="margin:0;font-weight:500">I own this target or have permission to analyze it, and I understand that only public URL content will be fetched.</label></div>
+    <button id="submit" type="submit">Start isolated analysis</button>
+  </form>
+  <div id="status" role="status">Ready. Jobs run on a temporary GitHub Actions runner.</div>
+  <p class="note">The first version accepts public URLs, not direct browser file uploads. Private login-only pages and private server-side source code are not copied. Reports are retained as workflow artifacts according to GitHub's artifact retention settings.</p>
+</main>
+<script>
+const form=document.querySelector("#job"),statusBox=document.querySelector("#status"),button=document.querySelector("#submit");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();button.disabled=true;statusBox.textContent="Submitting job…";
+ try{
+  const response=await fetch("/api/jobs",{method:"POST",headers:{"content-type":"application/json","x-dashboard-key":document.querySelector("#access").value},body:JSON.stringify({sourceUrl:document.querySelector("#source").value,targetKind:document.querySelector("#kind").value,authorized:document.querySelector("#consent").checked})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Request failed");
+  statusBox.textContent="Job queued. Open the workflow run: "+data.runUrl;
+ }catch(error){statusBox.textContent="Could not queue job: "+error.message}
+ finally{button.disabled=false}
+});
+</script>
+</body>
+</html>
