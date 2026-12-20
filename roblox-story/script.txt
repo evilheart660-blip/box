@@ -1,6 +1,6 @@
 # Screenplay for scripts/director.mjs
 TITLE: In This Town, Nobody Sleeps
-TONE: comedy  FPS: 30  HOOK: cold_open
+TONE: comedy  FPS: 30  HOOK: none  CAPTIONS: en
 HOOKTEXT: In this town, nobody is allowed to sleep.
 MUSIC: mystery
 STYLE: cinematic  PLATFORM: tiktok, youtube_shorts
@@ -67,6 +67,7 @@ PLACE wardrobe @1.58,0,-1.22 set=bedroom
 PLACE poster @-1.62,1.5,-1.05 set=bedroom
 
 ## SCENE street | 11:58 PM | riley:center
+riley: In this town, nobody sleeps. (deadpan)
 [establish sfx=wind]
 riley: New town. New start. (sleepy)
 [action riley walk -> center sfx=footstep]
