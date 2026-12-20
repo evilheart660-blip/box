@@ -1,0 +1,78 @@
+name: v6story
+on:
+  workflow_dispatch:
+
+jobs:
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: python deps
+        run: |
+          pip install -q kokoro-onnx soundfile numpy openai-whisper
+          python -c "import kokoro_onnx, soundfile, numpy; print('py ok')"
+
+      - name: kokoro model
+        run: |
+          mkdir -p v6kit/models
+          curl -sL -o v6kit/models/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sL -o v6kit/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -la v6kit/models
+
+      - name: write VO
+        working-directory: v6kit/models
+        run: |
+          cp ../make_vo.py .
+          sed -i 's|kokoro-v1.0.onnx|./kokoro-v1.0.onnx|; s|voices-v1.0.bin|./voices-v1.0.bin|' make_vo.py
+          python make_vo.py ../../roblox-story/sleeps_vo.json ../code/public/sleeps 2>&1 | tail -30
+
+      - name: roblox voice trick
+        run: |
+          bash v6kit/code/src/engine/tools/voice_roblox.sh v6kit/code/public/sleeps/narrator_raw.wav v6kit/code/public/sleeps/voice.wav 1.36 1.25
+          ls -la v6kit/code/public/sleeps/voice.wav
+
+      - name: whisper word timings
+        run: |
+          cd v6kit/code/public/sleeps
+          whisper voice.wav --model base.en --word_timestamps True --output_format json --output_dir . 2>&1 | tail -5
+          python - <<'PY'
+          import json
+          d = json.load(open("voice.json"))
+          words = []
+          for seg in d["segments"]:
+              for w in seg.get("words", []):
+                  words.append({"w": w["word"].strip(), "s": round(w["start"], 3), "e": round(w["end"], 3)})
+          json.dump(words, open("words.json", "w"))
+          print("words", len(words), "last", words[-1] if words else None)
+          PY
+
+      - name: captions + lip sync
+        run: |
+          python v6kit/code/src/engine/tools/timeline.py roblox-story/sleeps_script.txt v6kit/code/public/sleeps/words.json v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/timeline.ts
+          python v6kit/code/src/engine/tools/mouth.py v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/mouth.ts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-story-audio
+          path: |
+            v6kit/code/public/sleeps/**
+            v6kit/code/src/videos/05_sleeps/timeline.ts
+            v6kit/code/src/videos/05_sleeps/mouth.ts
+          if-no-files-found: warn
+          retention-days: 5
