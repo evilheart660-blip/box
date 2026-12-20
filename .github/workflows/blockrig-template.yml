@@ -1,0 +1,67 @@
+name: blockrig-template
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "command to run inside examples/template"
+        required: false
+        default: "npm run stills"
+
+jobs:
+  template:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          path: br
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: br/package-lock.json
+
+      - name: system deps
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libasound2t64 || true
+          sudo apt-get install -y -qq libasound2 || true
+
+      - name: install library
+        shell: bash
+        working-directory: br
+        run: npm ci --no-audit --no-fund
+
+      - name: install template
+        shell: bash
+        working-directory: br/examples/template
+        run: npm install --no-audit --no-fund
+
+      - name: fetch CC0 assets
+        shell: bash
+        working-directory: br/examples/template
+        continue-on-error: true
+        run: npm run assets 2>&1 | tail -40
+
+      - name: run command
+        shell: bash
+        working-directory: br/examples/template
+        env:
+          ROBLOX: "0"
+          CI: "1"
+        run: |
+          echo "RUN: ${{ github.event.inputs.cmd }}"
+          ${{ github.event.inputs.cmd }} 2>&1 | tail -80
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: template-out
+          path: |
+            br/examples/template/out/**
+            br/examples/template/assets/credits.json
+          if-no-files-found: warn
+          retention-days: 5
