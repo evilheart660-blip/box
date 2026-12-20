@@ -6,6 +6,8 @@ jobs:
   story:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      VIDEO: 05_sleeps
     steps:
       - uses: actions/checkout@v4
 
