@@ -77,7 +77,7 @@ jobs:
         working-directory: v6kit/code
         run: |
           mkdir -p out
-          npx remotion render src/index.ts Video out/story.mp4 --gl=swangle --concurrency=2 2>&1 | tail -40
+          npx remotion render src/index.ts Video out/story.mp4 --gl=swangle --concurrency=2 --timeout=180000 2>&1 | tail -40
           ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,codec_name -of default=nw=1 out/story.mp4
           ls -la out
 
