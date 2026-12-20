@@ -61,6 +61,28 @@ jobs:
         continue-on-error: true
         run: npm run assets 2>&1 | tail -40
 
+      - name: drop poly.pizza models (403 in CI)
+        shell: bash
+        working-directory: br/examples/template
+        run: |
+          python3 - <<'PY'
+          import re
+          p = "src/world/assets.ts"
+          s = open(p).read()
+          s = s.replace(', bird: "polypizza/bird.glb", dog: "polypizza/shiba.glb",', ',')
+          open(p, "w").write(s)
+
+          p = "src/world/World.ts"
+          s = open(p).read()
+          s = re.sub(r"\n *const birds = .*?root\.add\(b\); return b; \}\);", "", s, flags=re.S)
+          s = re.sub(r"\n *const dog = lib\.model\(\"dog\".*?root\.add\(dog\);.*", "", s)
+          s = re.sub(r"\n *birds\.forEach\(\(b, i\) => \{.*?\}\);", "", s, flags=re.S)
+          s = s.replace("dog, sidewalkY: 0.35", "sidewalkY: 0.35")
+          open(p, "w").write(s)
+          print("bird" in s, "dog" in s)
+          PY
+          grep -n "bird\|dog" src/world/assets.ts src/world/World.ts | head
+
       - name: run command
         shell: bash
         working-directory: br/examples/template
