@@ -91,7 +91,14 @@ jobs:
           CI: "1"
         run: |
           echo "RUN: ${{ github.event.inputs.cmd }}"
-          ${{ github.event.inputs.cmd }} 2>&1 | tail -80
+          set +e
+          ${{ github.event.inputs.cmd }} > /tmp/run.log 2>&1
+          code=$?
+          echo "exit=$code"
+          grep -nE "Error|error:|missing|not found|cannot|No such" /tmp/run.log | head -40
+          echo "----- last 60 -----"
+          tail -60 /tmp/run.log
+          exit $code
 
       - uses: actions/upload-artifact@v4
         if: always()
