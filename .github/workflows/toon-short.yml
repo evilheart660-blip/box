@@ -1,0 +1,81 @@
+name: toon-short
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "board | shots | all"
+        default: "board"
+      times:
+        description: "space separated times (still mode)"
+        default: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: restore kit
+        run: |
+          mkdir -p toon
+          cp -r kit/* toon/ || true
+          ls -la toon
+
+      - name: install node deps
+        working-directory: toon
+        run: npm install --no-audit --no-fund
+
+      - name: install chromium
+        working-directory: toon
+        run: npx playwright install --with-deps chromium
+
+      - name: python deps for alignment
+        run: pip install --break-system-packages -q numpy scipy pocketsphinx || true
+
+      - name: build film.js
+        working-directory: toon
+        run: |
+          cat engine.js shots.js > film.js
+          ls -la film.js data.js mix.wav 2>&1 || true
+
+      - name: render ${{ github.event.inputs.mode }}
+        working-directory: toon
+        env:
+          CPU: "1"
+          WORKERS: "2"
+        run: |
+          set +e
+          if [ "${{ github.event.inputs.mode }}" = "still" ]; then
+            node film-render.js still ${{ github.event.inputs.times }} > /tmp/run.log 2>&1
+          else
+            node film-render.js ${{ github.event.inputs.mode }} > /tmp/run.log 2>&1
+          fi
+          code=$?
+          echo "exit=$code"
+          grep -nE "\[err\]|Error|error:|missing|cannot" /tmp/run.log | head -30
+          echo "----- tail -----"
+          tail -40 /tmp/run.log
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toon-out
+          path: |
+            toon/board/**
+            toon/checks/**
+            toon/stills/**
+            toon/parts/*.mp4
+            toon/final.mp4
+          if-no-files-found: warn
+          retention-days: 5

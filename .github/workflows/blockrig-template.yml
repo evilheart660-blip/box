@@ -107,7 +107,9 @@ jobs:
         run: |
           echo "RUN: ${{ github.event.inputs.cmd }}"
           set +e
-          ${{ github.event.inputs.cmd }} > /tmp/run.log 2>&1
+          # parentheses: the redirect must cover the whole && chain, else a failing
+          # first command leaves no log at all
+          ( ${{ github.event.inputs.cmd }} ) > /tmp/run.log 2>&1
           code=$?
           echo "exit=$code"
           grep -nE "Error|error:|missing|not found|cannot|No such" /tmp/run.log | head -40
