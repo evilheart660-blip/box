@@ -1,20 +1,34 @@
 [rule] In this town, nobody is allowed to sleep.
-[price] Fall asleep, and you turn into a street lamp.
+[price] If you fall asleep, you turn into a street lamp.
 [teacher] My teacher fell asleep in class. Now she lights the hallway.
 [library] The library has forty lamps. All of them used to be kids.
+[mayor] The mayor has a chandelier in his office. Eight kids.
 [coins] They pay us five coins for staying awake. Nobody ever spends them.
+[nothing] There is nothing to buy at night. Everything is closed. Except the lamps.
 [brother] The principal keeps one small lamp on his desk. It was his brother.
-[onerule] There's only one rule. Never let your eyes close.
+[count] Every morning we count the lamps. Every morning there is one more.
+[onerule] There is only one rule. Never let your eyes close. Not even for a second.
 [me] Me? I fall asleep in four seconds. Standing up. In the middle of a sentence.
-[momsays] Mom says, don't fight it with your eyes. Fight it with your ears.
-[talking] If you keep talking, you can't sleep.
-[oneday] Then one day, my little brother Leo got sick.
-[leo] He couldn't talk. He couldn't keep his eyes open.
+[momsays] Mom says, do not fight it with your eyes. Fight it with your ears.
+[talking] If you keep talking, you cannot sleep.
+[italk] So I talk. In class. At dinner. In the shower.
+[leo] My little brother Leo never talks. He just listens.
+[oneday] Then one day, Leo got sick.
+[sick] He could not talk. He could not keep his eyes open.
+[doctor] The doctor said, keep him awake. Or he joins the street.
 [bed] I sat on his bed and talked. About school. About the dog. About the lamp in the hallway.
+[bed2] I talked about the coin jar. About the mayor's chandelier. About our teacher.
+[smile] Leo smiled once. Then he closed his eyes.
+[louder] I talked louder. I sang the lamp song.
 [quiet] I talked until my own voice went quiet.
 [lamp] I woke up as a lamp. In Leo's room.
 [stilltalk] And I could still talk.
 [nobody] Nobody knew lamps could talk.
-[night] Nobody talks at night.
+[night] Nobody talks at night. That is the rule.
+[flicker] My light flickered. Leo opened his eyes.
+[myname] He said my name. First word in a year.
 [awake] Now the whole town stays awake. Because I never stop talking.
-[hum] So if you hear a lamp humming at three A M, that's me. Don't turn me off.
+[listen] They listen. Even the mayor. Even the lamps.
+[hum] So if you hear a lamp humming at three A M, that is me.
+[off] Do not turn me off.
+[last] And whatever you do, do not fall asleep.
