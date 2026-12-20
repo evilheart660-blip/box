@@ -40,6 +40,21 @@ jobs:
         working-directory: br/examples/template
         run: npm install --no-audit --no-fund
 
+      - name: drop hosts that 403 in CI (poly.pizza, music)
+        shell: bash
+        working-directory: br/examples/template
+        run: |
+          python3 - <<'PY'
+          import json
+          p = "assets/manifest.json"
+          m = json.load(open(p))
+          for k in ("polypizza", "music"):
+              m.pop(k, None)
+          m.pop("$autoFetch", None)
+          json.dump(m, open(p, "w"), indent=1)
+          print("manifest keys:", list(m))
+          PY
+
       - name: fetch CC0 assets
         shell: bash
         working-directory: br/examples/template
