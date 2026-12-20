@@ -2,21 +2,16 @@ name: roblox-story
 on:
   workflow_dispatch:
     inputs:
-      target_min:
-        description: "Story target duration in seconds"
-        required: false
-        default: "90"
-        type: string
       quality:
-        description: "draft | standard | high"
+        description: "draft | standard | high | ultra"
         required: false
-        default: "standard"
+        default: "high"
         type: string
 
 jobs:
   story:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,23 +35,23 @@ jobs:
           set -o pipefail
           mkdir -p "$GITHUB_WORKSPACE/work/ep"
           cd "$GITHUB_WORKSPACE/work/engine"
-          node scripts/director.mjs --script ../roblox-story/script.txt --target ${{ inputs.target_min }} --out ../ep/episode.json --notes ../ep/shotlist.md 2>&1 | tee ../ep/direct.log
+          node scripts/director.mjs --script ../roblox-story/script.txt --out ../ep/episode.json --notes ../ep/shotlist.md 2>&1 | tee ../ep/direct.log
           echo "--- shotlist head ---"
-          head -60 ../ep/shotlist.md
+          head -30 ../ep/shotlist.md
 
       - name: kokoro voice-over
         shell: bash
         run: |
           set -o pipefail
-          python3 -m pip install --quiet --break-system-packages kokoro-onnx soundfile "misaki[en]"
+          python3 -m pip install --quiet --break-system-packages kokoro-onnx soundfile "misaki[en]" pillow
           curl -sL -o /tmp/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
           curl -sL -o /tmp/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
           ls -la /tmp/kokoro-v1.0.onnx /tmp/voices-v1.0.bin
           cd "$GITHUB_WORKSPACE/work"
           KOKORO_MODEL=/tmp/kokoro-v1.0.onnx KOKORO_VOICES=/tmp/voices-v1.0.bin \
-            NARRATOR_VOICE=am_puck NARRATOR_PITCH=1.16 NARRATOR_TEMPO=1.30 \
+            NARRATOR_VOICE=am_puck NARRATOR_PITCH=1.16 NARRATOR_TEMPO=1.10 \
             python3 roblox-story/make_vo.py ep/episode.json 2>&1 | tee ep/vo.log
-          ls -la ep/vo | head -40
+          python3 roblox-story/qc.py ep/episode.json 2>&1 | tee ep/qc.log
 
       - name: audit
         shell: bash
@@ -73,7 +68,7 @@ jobs:
           node scripts/render_preview.mjs --spec ../ep/episode.json --out-dir ../ep/out --quality ${{ inputs.quality }} --no-publish-kit --no-gif 2>&1 | tee ../ep/render.log
           ls -la ../ep/out
 
-      - name: frames for inspection
+      - name: inspect (frames + audio QC)
         if: always()
         shell: bash
         run: |
@@ -82,10 +77,10 @@ jobs:
           if [ -n "$MP4" ]; then
             ffprobe -v error -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration -of default=noprint_wrappers=1 "$MP4" | tee ../probe.txt
             mkdir -p ../inspect
-            DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MP4")
-            for f in 0.5 3 9 20 35 50 65 80 88; do
-              ffmpeg -v error -ss $f -i "$MP4" -frames:v 1 -y "../inspect/f_${f}.png" 2>/dev/null || true
-            done
+            ffmpeg -v error -i "$MP4" -vf "fps=1/4,scale=270:480" -q:v 2 "../inspect/g_%03d.jpg" 2>/dev/null || true
+            ffmpeg -v error -i "$MP4" -vf "fps=1/4,scale=216:384,tile=5x6" -frames:v 1 "../inspect/contact.jpg" 2>/dev/null || true
+            ffmpeg -hide_banner -nostats -i "$MP4" -af silencedetect=noise=-35dB:d=0.7 -f null - 2>&1 | grep -E "silence_(start|end)" > ../inspect/audio_qc.log || true
+            echo "silence events: $(wc -l < ../inspect/audio_qc.log)"
           fi
 
       - name: upload-video
@@ -95,7 +90,8 @@ jobs:
           name: roblox-story-video
           path: |
             work/ep/out/*.mp4
-            work/ep/inspect/*.png
+            work/ep/inspect/*.jpg
+            work/ep/inspect/*.log
             work/ep/out/publish/*
             work/ep/probe.txt
           if-no-files-found: warn
@@ -109,8 +105,9 @@ jobs:
             work/ep/shotlist.md
             work/ep/drift_report.md
             work/ep/episode.json
-            work/ep/vo/*
+            work/ep/vo/*.wav
             work/ep/vo.log
+            work/ep/qc.log
             work/ep/direct.log
             work/ep/audit.log
             work/ep/render.log
