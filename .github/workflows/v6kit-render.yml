@@ -1,0 +1,72 @@
+name: v6kit-render
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "03_roblox_10s | 04_roblox_day_house | 02_roblox_midnight"
+        default: "03_roblox_10s"
+      kind:
+        description: "stills | preview"
+        default: "stills"
+      frames:
+        description: "frames for stills (space separated)"
+        default: "30 90 150"
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu
+
+      - name: install
+        working-directory: v6kit/code
+        run: npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -5
+
+      - name: engine sanity
+        working-directory: v6kit/code
+        run: |
+          ls src/engine
+          cat src/videos/${{ github.event.inputs.video }}/ENGINE 2>/dev/null | head -5
+          npx tsc --version
+
+      - name: stills
+        if: github.event.inputs.kind == 'stills'
+        working-directory: v6kit/code
+        env:
+          VIDEO: ${{ github.event.inputs.video }}
+        run: |
+          mkdir -p out
+          set +e
+          for f in ${{ github.event.inputs.frames }}; do
+            echo "== frame $f"
+            npx remotion still src/index.ts Preview out/s_$f.png --frame=$f --gl=swangle 2>&1 | tail -20
+          done
+          ls -la out
+
+      - name: preview
+        if: github.event.inputs.kind == 'preview'
+        working-directory: v6kit/code
+        env:
+          VIDEO: ${{ github.event.inputs.video }}
+        run: |
+          npx remotion render src/index.ts Preview out/preview.mp4 --gl=swangle --concurrency=2 2>&1 | tail -40
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-out
+          path: |
+            v6kit/code/out/**
+          if-no-files-found: warn
+          retention-days: 5
