@@ -83,6 +83,14 @@ jobs:
           PY
           grep -n "bird\|dog" src/world/assets.ts src/world/World.ts | head
 
+      - name: software GL (swangle) for headless CI
+        shell: bash
+        working-directory: br/examples/template
+        run: |
+          sed -i 's/gl: "angle"/gl: "swangle"/g' ../../src/cli/stills.mjs ../../src/cli/render.mjs
+          sed -i 's/setChromiumOpenGlRenderer("angle")/setChromiumOpenGlRenderer("swangle")/' remotion.config.ts
+          grep -rn "swangle" ../../src/cli/stills.mjs ../../src/cli/render.mjs remotion.config.ts
+
       - name: run command
         shell: bash
         working-directory: br/examples/template
