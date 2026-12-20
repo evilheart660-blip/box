@@ -66,6 +66,14 @@ jobs:
         working-directory: br/examples/template
         run: |
           python3 - <<'PY'
+          # the loader walks ASSETS.models, so the entries must go too
+          p = "src/world/assets.ts"
+          s = open(p).read()
+          s = s.replace(', bird: "polypizza/bird.glb", dog: "polypizza/shiba.glb",', ',')
+          s = s.replace('bird: "polypizza/bird.glb", ', '').replace('dog: "polypizza/shiba.glb",', '')
+          open(p, "w").write(s)
+          print("assets.ts cleaned:", "polypizza" not in s)
+
           p = "src/world/World.ts"
           s = open(p).read()
           # birds + dog came from poly.pizza (403 in CI). Empty groups keep every
