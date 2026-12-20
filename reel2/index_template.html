@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi"><head>
 <meta charset="utf-8">
-<title>PROMPT VS TASK</title>
+<title>LIMIT KHATAM</title>
 <style>
 @font-face{font-family:'Inter';src:url('fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:block}
 @font-face{font-family:'NotoDev';src:url('fonts/NotoSansDevanagari.ttf') format('truetype');font-weight:100 900;font-display:block}
@@ -64,7 +64,7 @@ body{font-family:'Inter','NotoDev',system-ui,sans-serif;-webkit-font-smoothing:a
 </style></head><body>
 <div id="stage"></div>
 <div id="vig"></div><div id="brd"></div><div class="grain" id="gr"></div>
-<div id="hdr">PROMPT VS TASK</div>
+<div id="hdr">LIMIT KHATAM</div>
 <div id="pbar"><i id="pfill"></i></div>
 <script>
 const DUR = __DUR__;
@@ -83,9 +83,9 @@ function mk(cls,html){const d=document.createElement('div');d.className='shot '+
 const S1=mk('s1',`
   <div class="s1-wrap">
     <div class="s1-kick in" data-d="0.04">2026 &middot; AI AGENTS</div>
-    <div class="s1-h in dev" data-d="0.14">प्रॉम्प्ट लिखना <span class="g">छोड़ो।</span></div>
+    <div class="s1-h in dev" data-d="0.14">लिमिट <span class="g">खत्म?</span></div>
     <div class="s1-rule in" data-d="0.34"></div>
-    <div class="s1-sub in dev" data-d="0.46">टास्क लिखो।</div>
+    <div class="s1-sub in dev" data-d="0.46">दूसरा मॉडल आगे ले लो।</div>
   </div>`);
 
 /* ---------- S2 ---------- */
@@ -93,15 +93,15 @@ const S2=mk('s2',`
   <div class="stg">
     <div class="stg-n in" data-d="0.04">01</div>
     <div class="stg-l in dev" data-d="0.14">पहला।</div>
-    <div class="stg-s in dev" data-d="0.30">प्रॉम्प्ट कहता है क्या चाहिए।</div>
+    <div class="stg-s in dev" data-d="0.30">एक मॉडल, एक लिमिट।</div>
   </div>`);
 
 /* ---------- S3 ---------- */
 const S3=mk('s3',`
   <div class="stg">
     <div class="stg-n in" data-d="0.04">01</div>
-    <div class="stg-l in dev" data-d="0.14">टास्क कहता है</div>
-    <div class="stg-s hot in dev" data-d="0.30">क्या करना है।</div>
+    <div class="stg-l in dev" data-d="0.14">लिमिट खत्म</div>
+    <div class="stg-s hot in dev" data-d="0.30">काम अटका।</div>
   </div>`);
 
 /* ---------- S4 ---------- */
@@ -109,15 +109,15 @@ const S4=mk('s4',`
   <div class="stg">
     <div class="stg-n in" data-d="0.04">02</div>
     <div class="stg-l in dev" data-d="0.14">दूसरा।</div>
-    <div class="stg-s in dev" data-d="0.30">प्रॉम्प्ट एक बार का जवाब देता है।</div>
+    <div class="stg-s in dev" data-d="0.30">दूसरा मॉडल, वही काम।</div>
   </div>`);
 
 /* ---------- S5 ---------- */
 const S5=mk('s5',`
   <div class="stg">
     <div class="stg-n in" data-d="0.04">02</div>
-    <div class="stg-l in dev" data-d="0.14">टास्क एक</div>
-    <div class="stg-s hot in dev" data-d="0.30">रिज़ल्ट देता है।</div>
+    <div class="stg-l in dev" data-d="0.14">वहीं से आगे</div>
+    <div class="stg-s hot in dev" data-d="0.30">बिना दोहराए।</div>
   </div>`);
 
 /* ---------- S6 ---------- */
@@ -125,32 +125,32 @@ const S6=mk('s6',`
   <div class="stg">
     <div class="stg-n in" data-d="0.04">03</div>
     <div class="stg-l in dev" data-d="0.14">तीसरा।</div>
-    <div class="stg-s in dev" data-d="0.30">प्रॉम्प्ट में तुम सोचते हो।</div>
+    <div class="stg-s in dev" data-d="0.30">काम बाँटो, समय बचाओ।</div>
   </div>`);
 
 /* ---------- S7 ---------- */
 const S7=mk('s7',`
   <div class="s7-wrap">
-    <div class="s7-a in dev" data-d="0.04">टास्क में</div>
-    <div class="s7-b in dev" data-d="0.26">एजेंट सोचता है।</div>
+    <div class="s7-a in dev" data-d="0.04">एक लिखे,</div>
+    <div class="s7-b in dev" data-d="0.26">दूसरा जाँचे।</div>
     <div class="s7-rule in" data-d="0.52"></div>
   </div>`);
 
 /* ---------- S8 ---------- */
 const S8=mk('s8',`
   <div class="s8-wrap">
-    <div class="s8-a in dev" data-d="0.04">इसलिए अगली बार</div>
-    <div class="s8-b in dev" data-d="0.24">प्रॉम्प्ट नहीं। टास्क लिखो।</div>
+    <div class="s8-a in dev" data-d="0.04">इसलिए एक मॉडल पर</div>
+    <div class="s8-b in dev" data-d="0.24">मत अटको।</div>
     <div class="s8-steps in" data-d="0.46"><i></i><i></i><i></i><i></i><i></i></div>
   </div>`);
 
 /* ---------- S9 ---------- */
 const S9=mk('s9',`
   <div class="s9-wrap">
-    <div class="s9-word in" data-d="0.04"><span>T</span><span>A</span><span>S</span><span>K</span></div>
+    <div class="s9-word in" data-d="0.04"><span>L</span><span>I</span><span>M</span><span>I</span><span>T</span></div>
     <div class="s9-rule in" data-d="0.30"></div>
-    <div class="s9-a in dev" data-d="0.40">कमेंट करो टास्क।</div>
-    <div class="s9-b in dev" data-d="0.56">अपना टास्क नीचे लिखो।</div>
+    <div class="s9-a in dev" data-d="0.40">कमेंट करो लिमिट।</div>
+    <div class="s9-b in dev" data-d="0.56">अपना सेटअप नीचे लिखो।</div>
   </div>`);
 
 const SCENES=[S1,S2,S3,S4,S5,S6,S7,S8,S9];
