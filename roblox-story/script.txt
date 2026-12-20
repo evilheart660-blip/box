@@ -7,43 +7,100 @@ STYLE: cinematic  PLATFORM: tiktok, youtube_shorts
 LOGLINE: A new kid moves into a town where sleep is illegal.
 HASHTAGS: roblox, storytime, intown
 CAST: riley=commuter:Riley:sleepy, mo=chef_pro:Mo:grin, noob=noob:Noob:deadpan
+
+# ---------- set dressing built from primitives ----------
+PROP bench "street bench": box 1.3x0.1x0.45 wood #b07a4a @0,0.46,0 | box 1.3x0.42x0.09 wood #b07a4a @0,0.74,-0.19 | box 0.09x0.46x0.4 metal #64748b @-0.56,0.23,0 | box 0.09x0.46x0.4 metal #64748b @0.56,0.23,0
+PROP street_lamp "street lamp": cylinder 0.07x2.5 metal #475569 @0,1.25,0 | sphere 0.24 neon #ffe9a8 @0,2.6,0.06 | box 0.34x0.05x0.06 metal #475569 @0.14,2.78,0
+PROP trash_bin "trash bin": cylinder 0.27x0.68 metal #64748b @0,0.34,0 | cylinder 0.29x0.05 #334155 @0,0.71,0
+PROP hydrant "fire hydrant": cylinder 0.14x0.46 red @0,0.23,0 | sphere 0.15 red @0,0.5,0 | box 0.44x0.09x0.09 red @0,0.33,0
+PROP shop_sign "pizza shop sign": box 1.3x0.44x0.07 #fef3c7 @0,0,0 | box 0.9x0.1x0.02 neon #ef4444 @0,0.08,0.05 | box 0.62x0.07x0.02 neon #f97316 @0,-0.08,0.05
+PROP planter "street planter": box 0.7x0.3x0.35 #78716c @0,0.15,0 | sphere 0.34 green @0,0.5,0 | sphere 0.24 darkgreen @0.18,0.66,0.03
+PROP plant "potted plant": cylinder 0.24x0.32 #c2410c @0,0.16,0 | sphere 0.4 green @0,0.6,0 | sphere 0.26 darkgreen @0.1,0.84,0.04
+PROP menu_board "menu chalkboard": box 0.85x0.62x0.04 #1f2937 @0,0,0 | box 0.66x0.04x0.01 #fef3c7 @0,0.2,0.025 | box 0.5x0.04x0.01 #fef3c7 @0,0.07,0.025 | box 0.58x0.04x0.01 #fef3c7 @0,-0.07,0.025
+PROP neon_sign "cafe neon sign": box 1.15x0.24x0.04 neon #f472b6 @0,0,0 | box 1.26x0.34x0.02 #3b0764 @0,0.12,-0.02
+PROP stool "bar stool": cylinder 0.32x0.06 #ef4444 @0,0.5,0 | cylinder 0.045x0.46 metal #94a3b8 @0,0.25,0 | cylinder 0.26x0.03 metal #94a3b8 @0,0.015,0
+PROP coffee_mug "coffee mug": cylinder 0.09x0.13 white @0,0.07,0 | cylinder 0.08x0.01 #6b3f1d @0,0.135,0
+PROP bed "bed": box 1.34x0.12x1.9 wood #b07a4a @0,0.45,0 | box 1.24x0.2x1.78 #f8fafc @0,0.61,0 | box 0.54x0.11x0.3 #e2e8f0 @-0.3,0.77,-0.72 | box 1.24x0.06x1.02 #60a5fa @0,0.74,0.36 | box 1.34x0.52x0.08 wood #b07a4a @0,0.76,-0.95
+PROP nightstand "nightstand": box 0.52x0.52x0.4 wood #b07a4a @0,0.26,0 | box 0.48x0.05x0.36 #8b5a2b @0,0.545,0
+PROP table_lamp "table lamp": cylinder 0.1x0.04 metal #475569 @0,0.02,0 | cylinder 0.025x0.22 metal #475569 @0,0.15,0 | cylinder 0.16x0.2 neon #ffe9a8 @0,0.36,0
+PROP alarm_clock "alarm clock": box 0.24x0.16x0.09 #ef4444 @0,0.08,0 | cylinder 0.06x0.02 #fef3c7 @0,0.09,0.05 | sphere 0.035 #fde68a @-0.1,0.19,0 | sphere 0.035 #fde68a @0.1,0.19,0
+PROP phone "phone": box 0.13x0.02x0.26 #0f172a @0,0.01,0 | box 0.11x0.005x0.22 #38bdf8 @0,0.022,0
+PROP rug "rug": box 1.8x0.02x1.2 #6d28d9 @0,0.01,0
+PROP wardrobe "wardrobe": box 1.1x1.9x0.45 wood #b07a4a @0,0.95,0 | box 0.48x1.7x0.03 #8b5a2b @-0.27,0.95,0.24 | box 0.48x1.7x0.03 #8b5a2b @0.27,0.95,0.24
+PROP poster "wall poster": box 0.62x0.8x0.02 #1e293b @0,0,0 | box 0.5x0.14x0.01 neon #38bdf8 @0,0.2,0.02 | box 0.4x0.08x0.01 #f8fafc @0,0.0,0.02 | box 0.46x0.06x0.01 neon #f472b6 @0,-0.18,0.02
+
+# ---------- sets ----------
 SET street: base=street world=street:night
 SET street_dawn: base=street world=street:golden
+SET cafe: base=cafe
 SET bedroom: base=bedroom sky=#0f172a,#312e81 floor=wood_planks:#c69260,#b6824f
 
+PLACE bench @-1.42,0,-0.72 id=bench seat=true set=street
+PLACE street_lamp @1.55,0,-1.02 set=street
+PLACE trash_bin @1.12,0,-0.88 set=street
+PLACE hydrant @-1.55,0,-0.32 set=street
+PLACE shop_sign @0.92,1.9,-1.16 id=shop_sign set=street
+PLACE planter @-1.5,0,-1.02 set=street
+PLACE bench @-1.42,0,-0.72 id=bench seat=true set=street_dawn
+PLACE street_lamp @1.55,0,-1.02 set=street_dawn
+PLACE trash_bin @1.12,0,-0.88 set=street_dawn
+PLACE hydrant @-1.55,0,-0.32 set=street_dawn
+PLACE shop_sign @0.92,1.9,-1.16 id=shop_sign set=street_dawn
+PLACE planter @-1.5,0,-1.02 set=street_dawn
+PLACE plant @-1.45,0,-0.9 set=cafe
+PLACE menu_board @0.95,1.35,-1.06 id=menu_board set=cafe
+PLACE neon_sign @-0.25,2.0,-1.06 set=cafe
+PLACE stool @1.42,0,0.18 id=stool1 seat=true set=cafe
+PLACE coffee_mug @0.30,-0.28,0.46 set=cafe
+PLACE bed @-1.28,0,-0.55 id=bed seat=true set=bedroom
+PLACE nightstand @1.12,0,-0.72 id=nightstand set=bedroom
+PLACE table_lamp @1.12,0.57,-0.72 set=bedroom
+PLACE alarm_clock @1.12,0.57,-0.64 set=bedroom
+PLACE phone @1.02,0.57,-0.78 id=phone set=bedroom
+PLACE rug @0,0.02,0.2 set=bedroom
+PLACE wardrobe @1.58,0,-1.22 set=bedroom
+PLACE poster @-1.62,1.5,-1.05 set=bedroom
+
 ## SCENE street | 11:58 PM | riley:center
-[establish]
+[establish sfx=wind]
 riley: New town. New start. (sleepy)
-[action riley walk -> center]
+[action riley walk -> center sfx=footstep]
 riley: Bed by midnight. Easy. (sleepy)
 riley: Wait. Every window is lit? (shocked)
 [reaction riley shocked]
 riley: It's midnight. Nobody is asleep? (panic)
 riley: Did the whole town forget bedtime? (confused)
+[insert bench]
+[action riley sit -> bench sfx=clack]
 
 ## SCENE cafe | midnight | riley:left mo:right
-[enter mo]
+[establish sfx=crickets]
+[enter mo sfx=door_slam]
 mo: Welcome, new kid. Coffee? (grin)
 riley: No thanks. I need a bed. (sleepy)
+[insert menu_board]
 mo: A bed? In this town? (smug)
 riley: Just one night. Please? (sleepy)
 mo: Rule one: nobody sleeps here. (grin)
 [reaction riley deadpan]
 riley: ...You're joking. (deadpan)
 mo: Try it. Set an alarm. (smug)
+[action mo pour sfx=pour]
 riley: Fine. Tonight I sleep. Watch me. (smug)
 [reaction mo smirk]
 mo: Eight AM. Don't be late. (grin)
-[action mo pour]
 riley: Deal. Eight AM. (smug)
 [exit riley offscreen_left walk]
 
 ## SCENE bedroom | 3:00 AM | riley:center
-[establish]
+[establish sfx=clock]
+[action riley sit -> bed sfx=clack]
 riley: Lights off. Eyes closed. Easy. (grin)
 [time_skip 3:00 AM / 3:00 AM]
-[action riley sit]
+[insert phone]
+[action riley recoil sfx=phone_ring]
 riley: Why is my phone ringing? (shocked)
+[insert alarm_clock]
 riley: "Congrats! You're tonight's town alarm." (shocked)
 [realize riley panic]
 riley: I'm the alarm clock?! (panic)
@@ -52,8 +109,8 @@ riley: I have to wake everyone up? (panic)
 riley: One night. That's all I wanted. (tears)
 
 ## SCENE street | 3:10 AM | riley:center mo:left noob:right
-[establish]
-[enter noob]
+[establish sfx=wind]
+[enter noob sfx=swoosh]
 noob: That's the job. Every night, (deadpan)
 noob: one of us keeps the town awake. (deadpan)
 riley: I didn't sign up for this! (panic)
@@ -62,10 +119,10 @@ mo: Nobody does. Welcome home. (smug)
 riley: I just wanted one good night's sleep. (tears)
 
 ## SCENE street_dawn | dawn | riley:center mo:left noob:right
-[establish]
+[establish sfx=bell]
 riley: I'm leaving. Where's the bus? (panic)
 mo: Town's a circle. Try the bus. (smug)
-[chase riley mo]
+[chase riley mo sfx=whoosh]
 [reaction noob deadpan]
 noob: Every road comes back here. (deadpan)
 riley: Of course it does. (deadpan)
@@ -73,5 +130,6 @@ riley: Fine. I'll be the alarm. (smug)
 riley: Wait. Who wakes me up? (confused)
 mo: You do. You're the alarm. (grin)
 [reaction riley dizzy]
+[standoff riley mo]
 [celebrate riley]
 [cta Would you survive in this town? Comment below]
