@@ -43,7 +43,7 @@ jobs:
 
       - name: roblox voice trick
         run: |
-          bash v6kit/code/src/engine/tools/voice_roblox.sh v6kit/code/public/sleeps/narrator_raw.wav v6kit/code/public/sleeps/voice.wav 1.36 1.25
+          bash v6kit/code/src/engine/tools/voice_roblox.sh v6kit/code/public/sleeps/narrator_raw.wav v6kit/code/public/sleeps/voice.wav 1.16 1.30
           ls -la v6kit/code/public/sleeps/voice.wav
 
       - name: whisper word timings
@@ -65,6 +65,28 @@ jobs:
         run: |
           python v6kit/code/src/engine/tools/timeline.py roblox-story/sleeps_script.txt v6kit/code/public/sleeps/words.json v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/timeline.ts
           python v6kit/code/src/engine/tools/mouth.py v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/mouth.ts
+
+      - name: install renderer
+        working-directory: v6kit/code
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -5
+
+      - name: render 1080x1920
+        working-directory: v6kit/code
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Video out/story.mp4 --gl=swangle --concurrency=2 2>&1 | tail -40
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,codec_name -of default=nw=1 out/story.mp4
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-story-final
+          path: |
+            v6kit/code/out/*.mp4
+          if-no-files-found: warn
+          retention-days: 5
 
       - uses: actions/upload-artifact@v4
         if: always()
