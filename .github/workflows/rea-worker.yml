@@ -1,0 +1,62 @@
+name: REA isolated analysis
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: Public HTTPS URL for a target you own or are authorized to inspect
+        required: true
+        type: string
+      target_kind:
+        description: Static inspection profile
+        required: true
+        type: choice
+        options: [website, javascript, apk, file]
+      authorized:
+        description: Confirm authorization to inspect this target
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: inputs.authorized == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare isolated workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work reports
+          chmod 700 work reports
+      - name: Fetch and statically inspect target
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+          TARGET_KIND: ${{ inputs.target_kind }}
+        run: python3 scripts/rea/inspect_target.py "$SOURCE_URL" "$TARGET_KIND"
+      - name: Run REA on JavaScript application archive
+        if: inputs.target_kind == 'javascript'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes rea-agents@7.1.0 analyze-javascript-application work/target --json > reports/rea-javascript.json
+      - name: Package report
+        if: always()
+        run: |
+          printf 'REA worker completed at %s\n' "$(date -u +%FT%TZ)" > reports/worker-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rea-analysis-${{ github.run_id }}
+          path: reports/
+          retention-days: 3
+          if-no-files-found: warn
