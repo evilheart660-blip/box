@@ -61,16 +61,26 @@ jobs:
         continue-on-error: true
         run: npm run assets 2>&1 | tail -40
 
-      - name: stub poly.pizza models (host 403s in CI)
+      - name: neutralise poly.pizza models (host 403s in CI)
         shell: bash
         working-directory: br/examples/template
         run: |
-          mkdir -p assets/polypizza
-          SRC=$(find assets/kenney -name "*.glb" -print -quit)
-          echo "stubbing from $SRC"
-          cp "$SRC" assets/polypizza/bird.glb
-          cp "$SRC" assets/polypizza/shiba.glb
-          ls -la assets/polypizza
+          python3 - <<'PY'
+          p = "src/world/World.ts"
+          s = open(p).read()
+          # birds + dog came from poly.pizza (403 in CI). Empty groups keep every
+          # downstream reference (bird animation loop, dog pose calls) valid.
+          s = s.replace(
+              'const birds = Array.from({ length: 5 }, (_, i) => { const b = lib.model("bird", { width: 2.6, shadows: false }); b.userData.phase = i * 1.3; b.userData.noCollide = true; root.add(b); return b; });',
+              'const birds: THREE.Object3D[] = [];')
+          s = s.replace(
+              'const dog = lib.model("dog", { height: 2.6 }); dog.userData.noCollide = true; root.add(dog); // moving things: not colliders',
+              'const dog = new THREE.Group(); dog.userData.noCollide = true; root.add(dog); // placeholder: poly.pizza dog is unreachable in CI')
+          open(p, "w").write(s)
+          print("birds stub:", "const birds: THREE.Object3D[] = [];" in s)
+          print("dog stub:", "placeholder: poly.pizza dog" in s)
+          PY
+          grep -n "const birds\|const dog" src/world/World.ts
 
       - name: software GL (swangle) for headless CI
         shell: bash
