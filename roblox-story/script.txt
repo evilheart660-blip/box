@@ -7,6 +7,7 @@ STYLE: cinematic  PLATFORM: tiktok, youtube_shorts
 LOGLINE: A new kid moves into a town where sleep is illegal.
 HASHTAGS: roblox, storytime, intown
 CAST: riley=commuter:Riley:sleepy, mo=chef_pro:Mo:grin, noob=noob:Noob:deadpan
+LOOK riley: spiky black hair, black hoodie, black cargo pants, black sneakers
 
 # ---------- set dressing built from primitives ----------
 PROP bench "street bench": box 1.3x0.1x0.45 wood #b07a4a @0,0.46,0 | box 1.3x0.42x0.09 wood #b07a4a @0,0.74,-0.19 | box 0.09x0.46x0.4 metal #64748b @-0.56,0.23,0 | box 0.09x0.46x0.4 metal #64748b @0.56,0.23,0
@@ -20,6 +21,7 @@ PROP menu_board "menu chalkboard": box 0.85x0.62x0.04 #1f2937 @0,0,0 | box 0.66x
 PROP neon_sign "cafe neon sign": box 1.15x0.24x0.04 neon #f472b6 @0,0,0 | box 1.26x0.34x0.02 #3b0764 @0,0.12,-0.02
 PROP stool "bar stool": cylinder 0.32x0.06 #ef4444 @0,0.5,0 | cylinder 0.045x0.46 metal #94a3b8 @0,0.25,0 | cylinder 0.26x0.03 metal #94a3b8 @0,0.015,0
 PROP coffee_mug "coffee mug": cylinder 0.09x0.13 white @0,0.07,0 | cylinder 0.08x0.01 #6b3f1d @0,0.135,0
+PROP cafe_counter "cafe counter": box 1.9x0.94x0.55 wood #8b5a2b @0,0.47,0 | box 2.0x0.07x0.62 #fef3c7 @0,0.985,0 | box 1.92x0.1x0.05 #6b3f1d @0,0.55,0.28
 PROP bed "bed": box 1.34x0.12x1.9 wood #b07a4a @0,0.45,0 | box 1.24x0.2x1.78 #f8fafc @0,0.61,0 | box 0.54x0.11x0.3 #e2e8f0 @-0.3,0.77,-0.72 | box 1.24x0.06x1.02 #60a5fa @0,0.74,0.36 | box 1.34x0.52x0.08 wood #b07a4a @0,0.76,-0.95
 PROP nightstand "nightstand": box 0.52x0.52x0.4 wood #b07a4a @0,0.26,0 | box 0.48x0.05x0.36 #8b5a2b @0,0.545,0
 PROP table_lamp "table lamp": cylinder 0.1x0.04 metal #475569 @0,0.02,0 | cylinder 0.025x0.22 metal #475569 @0,0.15,0 | cylinder 0.16x0.2 neon #ffe9a8 @0,0.36,0
@@ -30,9 +32,10 @@ PROP wardrobe "wardrobe": box 1.1x1.9x0.45 wood #b07a4a @0,0.95,0 | box 0.48x1.7
 PROP poster "wall poster": box 0.62x0.8x0.02 #1e293b @0,0,0 | box 0.5x0.14x0.01 neon #38bdf8 @0,0.2,0.02 | box 0.4x0.08x0.01 #f8fafc @0,0.0,0.02 | box 0.46x0.06x0.01 neon #f472b6 @0,-0.18,0.02
 
 # ---------- sets ----------
-SET street: base=street world=street:night
-SET street_dawn: base=street world=street:golden
-SET cafe: base=cafe
+SET street: base=street world=suburb:night
+SET suburb_day: base=street world=suburb:day
+SET street_dawn: base=street world=suburb:golden
+SET cafe: base=none world=room:home floor=wood_planks:#c69260,#b6824f
 SET bedroom: base=bedroom sky=#0f172a,#312e81 floor=wood_planks:#c69260,#b6824f
 
 PLACE bench @-1.42,0,-0.72 id=bench seat=true set=street
@@ -47,11 +50,13 @@ PLACE trash_bin @1.12,0,-0.88 set=street_dawn
 PLACE hydrant @-1.55,0,-0.32 set=street_dawn
 PLACE shop_sign @0.92,1.9,-1.16 id=shop_sign set=street_dawn
 PLACE planter @-1.5,0,-1.02 set=street_dawn
-PLACE plant @-1.45,0,-0.9 set=cafe
-PLACE menu_board @0.95,1.35,-1.06 id=menu_board set=cafe
-PLACE neon_sign @-0.25,2.0,-1.06 set=cafe
-PLACE stool @1.42,0,0.18 id=stool1 seat=true set=cafe
-PLACE coffee_mug @0.30,-0.28,0.46 set=cafe
+PLACE plant @-1.5,0,-0.86 set=cafe
+PLACE cafe_counter @0,0,-0.9 id=counter set=cafe
+PLACE menu_board @-0.62,1.5,-0.9 id=menu_board set=cafe
+PLACE neon_sign @0.55,1.85,-0.92 set=cafe
+PLACE stool @1.3,0,-0.35 id=stool1 seat=true set=cafe
+PLACE stool @-1.15,0,-0.35 id=stool2 seat=true set=cafe
+PLACE coffee_mug @0.25,0.98,-0.86 set=cafe
 PLACE bed @-1.28,0,-0.55 id=bed seat=true set=bedroom
 PLACE nightstand @1.12,0,-0.72 id=nightstand set=bedroom
 PLACE table_lamp @1.12,0.57,-0.72 set=bedroom
@@ -75,6 +80,7 @@ riley: Did the whole town forget bedtime? (confused)
 
 ## SCENE cafe | midnight | riley:left mo:right
 [establish sfx=crickets]
+[action riley sit -> stool1 sfx=clack]
 [enter mo sfx=door_slam]
 mo: Welcome, new kid. Coffee? (grin)
 riley: No thanks. I need a bed. (sleepy)
