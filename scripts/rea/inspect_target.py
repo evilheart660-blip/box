@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Download and inspect an authorized public target without executing it."""
-import hashlib, ipaddress, json, os, pathlib, socket, sys, urllib.parse, urllib.request, zipfile
+import hashlib, ipaddress, json, pathlib, re, socket, sys, urllib.parse, urllib.request, zipfile
 
 MAX_BYTES = 50 * 1024 * 1024
 OUT = pathlib.Path("reports")
@@ -9,11 +9,10 @@ OUT.mkdir(exist_ok=True)
 WORK.mkdir(exist_ok=True)
 
 def public_host(host):
-    if not host or host.lower() in {"localhost"} or host.lower().endswith(".local"):
+    if not host or host.lower() == "localhost" or host.lower().endswith(".local"):
         raise ValueError("Local hostnames are not allowed")
     for info in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM):
-        ip = ipaddress.ip_address(info[4][0])
-        if not ip.is_global:
+        if not ipaddress.ip_address(info[4][0]).is_global:
             raise ValueError("Target resolves to a non-public address")
 
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
@@ -39,38 +38,62 @@ def main():
     if len(data) > MAX_BYTES:
         raise ValueError("Target exceeds 50 MiB limit")
     digest = hashlib.sha256(data).hexdigest()
-    suffix = pathlib.Path(urllib.parse.urlparse(final_url).path).suffix[:12]
-    target = WORK / ("target" + suffix)
+    target = WORK / "target.bin"
     target.write_bytes(data)
     report = {"requested_url": url, "final_url": final_url, "content_type": content_type,
               "size_bytes": len(data), "sha256": digest, "target_kind": kind,
               "executed": False, "analysis": []}
     if kind == "website":
-        text = data.decode("utf-8", "replace")
-        import re
+        page = data.decode("utf-8", "replace")
+        title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
         report["analysis"] = [
-          {"type":"title","value":(re.search(r"<title[^>]*>(.*?)</title>",text,re.I|re.S).group(1).strip()[:300] if re.search(r"<title[^>]*>(.*?)</title>",text,re.I|re.S) else "")},
-          {"type":"scripts","value":re.findall(r"<script[^>]+src=[\"']([^\"']+)",text,re.I)[:100]},
-          {"type":"links","value":re.findall(r"<a[^>]+href=[\"']([^\"']+)",text,re.I)[:100]},
-          {"type":"forms_count","value":len(re.findall(r"<form\\b",text,re.I))}
+            {"type": "title", "value": title.group(1).strip()[:300] if title else ""},
+            {"type": "scripts", "value": re.findall(r"<script[^>]+src=[\"']([^\"']+)", page, re.I)[:100]},
+            {"type": "links", "value": re.findall(r"<a[^>]+href=[\"']([^\"']+)", page, re.I)[:100]},
+            {"type": "forms_count", "value": len(re.findall(r"<form\b", page, re.I))}
         ]
     elif kind == "apk" or zipfile.is_zipfile(target):
         if zipfile.is_zipfile(target):
-            with zipfile.ZipFile(target) as z:
-                names = z.namelist()
+            with zipfile.ZipFile(target) as archive:
+                names = archive.namelist()
                 report["archive_entries"] = names[:500]
                 report["entry_count"] = len(names)
-                report["apk_indicators"] = {"android_manifest": "AndroidManifest.xml" in names,
-                    "dex_files": [n for n in names if re.fullmatch(r"classes(?:[2-9][0-9]*)?\\.dex", n)][:30],
-                    "native_libraries": [n for n in names if n.startswith("lib/") and n.endswith(".so")][:100]}
+                report["apk_indicators"] = {
+                    "android_manifest": "AndroidManifest.xml" in names,
+                    "dex_files": [n for n in names if re.fullmatch(r"classes(?:[2-9][0-9]*)?\.dex", n)][:30],
+                    "native_libraries": [n for n in names if n.startswith("lib/") and n.endswith(".so")][:100]
+                }
+                if kind == "javascript":
+                    extracted = WORK / "javascript-app"
+                    extracted.mkdir(exist_ok=True)
+                    total = 0
+                    for info in archive.infolist()[:5000]:
+                        if info.is_dir():
+                            continue
+                        total += info.file_size
+                        if total > 200 * 1024 * 1024:
+                            raise ValueError("Archive expands beyond 200 MiB")
+                        destination = (extracted / info.filename).resolve()
+                        if extracted.resolve() not in destination.parents:
+                            raise ValueError("Archive contains an unsafe path")
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        with archive.open(info) as src, destination.open("wb") as dst:
+                            while True:
+                                chunk = src.read(1024 * 1024)
+                                if not chunk:
+                                    break
+                                dst.write(chunk)
+                    report["javascript_project_dir"] = str(extracted)
         else:
-            report["analysis"].append({"type":"note","value":"File is not a ZIP-compatible APK"})
+            report["analysis"].append({"type": "note", "value": "File is not a ZIP-compatible APK"})
     else:
         report["file_signature_hex"] = data[:32].hex()
     (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({"report":"reports/report.json","sha256":digest,"size_bytes":len(data),"kind":kind}))
+    print(json.dumps({"report": "reports/report.json", "sha256": digest, "size_bytes": len(data), "kind": kind}))
+
 if __name__ == "__main__":
-    try: main()
+    try:
+        main()
     except Exception as exc:
-        print(json.dumps({"error":str(exc)}), file=sys.stderr)
+        print(json.dumps({"error": str(exc)}), file=sys.stderr)
         sys.exit(2)
