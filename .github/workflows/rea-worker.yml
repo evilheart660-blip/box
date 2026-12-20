@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes rea-agents@7.1.0 analyze-javascript-application work/target --json > reports/rea-javascript.json
+          npx --yes rea-agents@7.1.0 analyze-javascript-application work/javascript-app --json > reports/rea-javascript.json
       - name: Package report
         if: always()
         run: |
