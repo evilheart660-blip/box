@@ -27,4 +27,4 @@ echo "== main scene boot (3s) =="
 timeout 15 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|^\s*$" | tail -20
 echo "boot exit: $?"
 exit $RC
-# task-id: 1797855359445582797
+# task-id: 1797863515096696161
