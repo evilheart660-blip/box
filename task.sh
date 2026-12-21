@@ -148,5 +148,5 @@ echo "export=$?"
 grep -iE "error|fail|missing" /tmp/e2.log | head -8
 ls -la /tmp/game/build/web/ 2>/dev/null
 du -sh /tmp/game/build/web 2>/dev/null
-mkdir -p "$GITHUB_WORKSPACE/gameout" && cp -r /tmp/game/build/web/* "$GITHUB_WORKSPACE/gameout/" 2>/dev/null && echo COPIED
-# task-id: 1797840449309395855
+rm -rf ./gameout && mkdir -p ./gameout && cp -r /tmp/game/build/web/* ./gameout/ && echo COPIED && ls -la ./gameout | head
+# task-id: 1797840701657292793
