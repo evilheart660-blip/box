@@ -1,6 +1,17 @@
 name: v6story
 on:
   workflow_dispatch:
+    inputs:
+      stills:
+        description: "space separated frames for the stills job"
+        required: false
+        default: "10 120 260 400 560 700 860 1000 1130 1250 1420 1600 1750 1900 2050 2200"
+        type: string
+      only_stills:
+        description: "1 = only 1 still (smoke test), skip the long render"
+        required: false
+        default: "0"
+        type: string
 
 env:
   VIDEO: 05_sleeps
@@ -102,9 +113,11 @@ jobs:
       - working-directory: v6kit/code
         run: npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -3
       - working-directory: v6kit/code
+        env:
+          STILL_FRAMES: ${{ github.event.inputs.stills }}
         run: |
           mkdir -p out
-          for f in 10 120 260 400 560 700 860 1000 1130 1250 1420 1600 1750 1900 2050 2200; do
+          for f in ${STILL_FRAMES:-10 120 260 400 560 700 860 1000 1130 1250 1420 1600 1750 1900 2050 2200}; do
             echo "== $f"
             npx remotion still src/index.ts Video out/s_$f.png --frame=$f --gl=swangle --timeout=180000 2>&1 | tail -4
           done
@@ -118,6 +131,7 @@ jobs:
 
   # ---------- 3. four parallel render shards ----------
   render:
+    if: ${{ github.event.inputs.only_stills != '1' }}
     needs: voice
     runs-on: ubuntu-24.04
     timeout-minutes: 170
