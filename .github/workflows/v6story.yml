@@ -2,18 +2,16 @@ name: v6story
 on:
   workflow_dispatch:
 
+env:
+  VIDEO: 05_sleeps
+
 jobs:
-  story:
+  # ---------- 1. voice + word timings + captions + lip sync ----------
+  voice:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    env:
-      VIDEO: 05_sleeps
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
 
       - uses: actions/setup-python@v5
         with:
@@ -41,12 +39,13 @@ jobs:
         run: |
           cp ../make_vo.py .
           sed -i 's|kokoro-v1.0.onnx|./kokoro-v1.0.onnx|; s|voices-v1.0.bin|./voices-v1.0.bin|' make_vo.py
-          python make_vo.py ../../roblox-story/sleeps_vo.json ../code/public/sleeps 2>&1 | tail -30
+          python make_vo.py ../../roblox-story/sleeps_vo.json ../code/public/sleeps 2>&1 | tail -60
 
+      # Harsh's fixed narrator: fast kid — am_puck, pitch 1.16, tempo 1.30
       - name: roblox voice trick
         run: |
           bash v6kit/code/src/engine/tools/voice_roblox.sh v6kit/code/public/sleeps/narrator_raw.wav v6kit/code/public/sleeps/voice.wav 1.16 1.30
-          ls -la v6kit/code/public/sleeps/voice.wav
+          ffprobe -v error -show_entries format=duration -of csv=p=0 v6kit/code/public/sleeps/voice.wav
 
       - name: whisper word timings
         run: |
@@ -67,36 +66,113 @@ jobs:
         run: |
           python v6kit/code/src/engine/tools/timeline.py roblox-story/sleeps_script.txt v6kit/code/public/sleeps/words.json v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/timeline.ts
           python v6kit/code/src/engine/tools/mouth.py v6kit/code/public/sleeps/voice.wav v6kit/code/src/videos/05_sleeps/mouth.ts
-
-      - name: install renderer
-        working-directory: v6kit/code
-        run: |
-          npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -5
-
-      - name: render 1080x1920
-        working-directory: v6kit/code
-        run: |
-          mkdir -p out
-          npx remotion render src/index.ts Video out/story.mp4 --gl=swangle --concurrency=2 --timeout=180000 2>&1 | tail -40
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,codec_name -of default=nw=1 out/story.mp4
-          ls -la out
+          grep -oE "VOICE_END = [0-9.]+" v6kit/code/src/videos/05_sleeps/timeline.ts
 
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: v6-story-final
+          name: story-audio
           path: |
-            v6kit/code/out/*.mp4
-          if-no-files-found: warn
+            v6kit/code/public/sleeps/voice.wav
+            v6kit/code/public/sleeps/voice.json
+            v6kit/code/public/sleeps/words.json
           retention-days: 5
 
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: v6-story-audio
+          name: story-timeline
           path: |
-            v6kit/code/public/sleeps/**
             v6kit/code/src/videos/05_sleeps/timeline.ts
             v6kit/code/src/videos/05_sleeps/mouth.ts
-          if-no-files-found: warn
+          retention-days: 5
+
+  # ---------- 2. stills across the film, so the look can be judged before the long render ----------
+  stills:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: story-audio, path: v6kit/code/public/sleeps}
+      - uses: actions/download-artifact@v4
+        with: {name: story-timeline, path: v6kit/code/src/videos/05_sleeps}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - working-directory: v6kit/code
+        run: npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -3
+      - working-directory: v6kit/code
+        run: |
+          mkdir -p out
+          for f in 10 120 260 400 560 700 860 1000 1130 1250 1420 1600 1750 1900 2050 2200; do
+            echo "== $f"
+            npx remotion still src/index.ts Video out/s_$f.png --frame=$f --gl=swangle --timeout=180000 2>&1 | tail -4
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-stills
+          path: v6kit/code/out/*.png
+          retention-days: 5
+
+  # ---------- 3. four parallel render shards ----------
+  render:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: story-audio, path: v6kit/code/public/sleeps}
+      - uses: actions/download-artifact@v4
+        with: {name: story-timeline, path: v6kit/code/src/videos/05_sleeps}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - working-directory: v6kit/code
+        run: npm install --no-audit --no-fund --legacy-peer-deps 2>&1 | tail -3
+      - name: render shard
+        working-directory: v6kit/code
+        run: |
+          mkdir -p out
+          S=$(( ${{ matrix.shard }} * 574 ))
+          E=$(( S + 573 ))
+          if [ "${{ matrix.shard }}" = "3" ]; then E=2295; fi
+          echo "shard ${{ matrix.shard }}: frames $S-$E"
+          npx remotion render src/index.ts Video out/part.mp4 --gl=swangle \
+            --concurrency=4 --timeout=180000 --frames=$S-$E 2>&1 | tail -25
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-part-${{ matrix.shard }}
+          path: v6kit/code/out/part.mp4
+          retention-days: 5
+
+  # ---------- 4. join the shards ----------
+  merge:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {pattern: story-part-*, path: parts}
+      - name: concat
+        run: |
+          ls -la parts
+          : > list.txt
+          for i in 0 1 2 3; do echo "file '$(pwd)/parts/story-part-$i/part.mp4'" >> list.txt; done
+          cat list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,codec_name,sample_rate -of default=nw=1 out.mp4
+          ls -la out.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-final
+          path: out.mp4
           retention-days: 5
