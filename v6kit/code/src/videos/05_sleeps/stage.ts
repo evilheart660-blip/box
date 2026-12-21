@@ -65,16 +65,16 @@ export function ROBLOX(f: number): RobloxP[] {
     if (isLamp(n)) { leoInBed(); return out; }                     // he is the light now: only Leo in frame
     if (n === 'myname') { leoInBed({ry: Math.PI * 0.6, expr: 'wow', sit: 1, sitFix: true, p: [BED.leoX, BED.top, BED.z]}); return out; }
     if (n === 'leo') {                                             // Leo listens, the brother stands by the bed
-      out.push({who: 'kid' as RWho, p: [RX - 0.2, 0, RZ + 1.0] as [number, number, number], ry: -Math.PI * 0.45, expr: 'neutral', t, blink: true});
+      out.push({who: 'kid' as RWho, p: [RX - 0.15, 0, RZ - 1.5] as [number, number, number], ry: -Math.PI * 0.42, expr: 'neutral', t, blink: true});
       leoInBed(); return out;
     }
     if (n === 'oneday' || n === 'sick') {
-      out.push({who: 'kid' as RWho, p: [RX + 0.9, 0, RZ + 0.6] as [number, number, number], ry: -Math.PI * 0.55, expr: 'worried', t, blink: true});
+      out.push({who: 'kid' as RWho, p: [RX - 0.10, 0, RZ - 1.30] as [number, number, number], ry: -Math.PI * 0.55, expr: 'worried', t, blink: true});
       leoInBed(); return out;
     }
     if (n === 'doctor') {
-      out.push({who: 'mrsgreen' as RWho, p: [RX + 1.6, 0, RZ + 0.3] as [number, number, number], ry: -Math.PI * 0.7, expr: 'worried', t});
-      out.push({who: 'kid' as RWho, p: [RX - 0.4, 0, RZ + 0.8] as [number, number, number], ry: -Math.PI * 0.35, expr: 'scared', t, blink: true});
+      out.push({who: 'mrsgreen' as RWho, p: [RX + 0.40, 0, RZ - 1.15] as [number, number, number], ry: -Math.PI * 0.62, expr: 'worried', t});
+      out.push({who: 'kid' as RWho, p: [RX - 0.20, 0, RZ - 1.55] as [number, number, number], ry: -Math.PI * 0.35, expr: 'scared', t, blink: true});
       leoInBed(); return out;
     }
     // bed .. quiet: he sits on the mattress and talks

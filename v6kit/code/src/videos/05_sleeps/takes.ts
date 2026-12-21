@@ -60,13 +60,13 @@ export const TAKES: Take[] = [
     K(R.italk, [hb(X.italk, 0.85)], 'MS', -14, 2, 30, {push: 1.03})]},
   // ---------------- act 3: Leo
   {name: 'leo', why: 'Leo never talks, he listens: wide two-shot in the room', keys: [
-    K(R.leo, [roomBox(0.0, 8.35, 1.35)], 'MS', -26, 8, 54, {push: 1.03})]},
+    K(R.leo, [roomBox(-0.55, 7.55, 1.05)], 'MS', -24, 7, 68, {push: 1.03})]},
   {name: 'oneday', why: 'Leo got sick: he stands over the bed', keys: [
-    K(R.oneday, [roomBox(-0.2, 8.30, 1.30)], 'MS', -18, 8, 54, {push: 1.04})]},
+    K(R.oneday, [roomBox(-0.50, 7.60, 1.10)], 'MS', -16, 13, 70, {push: 1.04})]},
   {name: 'sick', why: 'he cannot keep his eyes open: closer, still enough room', keys: [
     K(R.sick, [bedBox(BED.leoX, BED.z, 0.72)], 'MCU', 22, 6, 56, {push: 1.06})]},
   {name: 'doctor', why: 'the doctor in the room: three people', keys: [
-    K(R.doctor, [roomBox(0.3, 8.30, 1.55)], 'WS', 16, 8, 50, {push: 1.02})]},
+    K(R.doctor, [roomBox(0.00, 7.70, 1.12)], 'WS', 18, 9, 72, {push: 1.02})]},
   {name: 'bed', why: 'he sits on the bed and talks: both brothers', keys: [
     K(R.bed, ['pos:-0.45,0.95,7.55,1.10'], 'MS', -8, 9, 54, {push: 1.03})]},
   {name: 'bed2', why: 'he keeps talking: same setup, new angle', keys: [
