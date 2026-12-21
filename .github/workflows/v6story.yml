@@ -124,7 +124,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -140,9 +140,12 @@ jobs:
         working-directory: v6kit/code
         run: |
           mkdir -p out
-          S=$(( ${{ matrix.shard }} * 574 ))
-          E=$(( S + 573 ))
-          if [ "${{ matrix.shard }}" = "3" ]; then E=2295; fi
+          V=$(grep -oE "VOICE_END = [0-9.]+" src/videos/05_sleeps/timeline.ts | grep -oE "[0-9.]+")
+          T=$(python3 -c "import math;print(math.ceil(float('$V')*30))")
+          N=$(( (T + 4) / 5 ))
+          S=$(( ${{ matrix.shard }} * N ))
+          E=$(( S + N - 1 ))
+          if [ "$E" -gt "$T" ]; then E=$(( T - 1 )); fi
           echo "shard ${{ matrix.shard }}: frames $S-$E"
           npx remotion render src/index.ts Video out/part.mp4 --gl=swangle \
             --concurrency=4 --timeout=180000 --frames=$S-$E 2>&1 | tail -25
@@ -166,7 +169,7 @@ jobs:
         run: |
           ls -la parts
           : > list.txt
-          for i in 0 1 2 3; do echo "file '$(pwd)/parts/story-part-$i/part.mp4'" >> list.txt; done
+          for i in 0 1 2 3 4; do echo "file '$(pwd)/parts/story-part-$i/part.mp4'" >> list.txt; done
           cat list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out.mp4
           ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,codec_name,sample_rate -of default=nw=1 out.mp4

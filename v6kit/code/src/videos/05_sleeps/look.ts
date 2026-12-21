@@ -2,9 +2,9 @@
 import type {Tod} from '../../engine/look/look';
 export const TOD: [number, Tod][] = [
   [0, 'rbxnight'],        // rule .. italk: the town after dark
-  [36.90, 'rbxhouse'],    // Leo's room, first pass (leo .. stilltalk)
+  [36.90, 'rbxkitchen'],  // Leo's room, first pass (leo .. stilltalk)
   [60.50, 'rbxnight'],    // cut outside: nobody / night
-  [63.42, 'rbxhouse'],    // back in the room: flicker / myname
+  [63.42, 'rbxkitchen'],  // back in the room: flicker / myname
   [66.92, 'rbxnight'],    // awake .. last: the town stays awake
 ];
 export const INTERIOR = {shots: ['leo', 'oneday', 'sick', 'doctor', 'bed', 'bed2', 'smile', 'louder',

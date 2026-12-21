@@ -60,36 +60,36 @@ export const TAKES: Take[] = [
     K(R.italk, [hb(X.italk, 0.85)], 'MS', -14, 2, 30, {push: 1.03})]},
   // ---------------- act 3: Leo
   {name: 'leo', why: 'Leo never talks, he listens: wide two-shot in the room', keys: [
-    K(R.leo, [roomBox(0.0, 8.35, 1.50)], 'MS', -24, 4, 30, {push: 1.03})]},
+    K(R.leo, [roomBox(0.0, 8.35, 1.35)], 'MS', -26, 8, 2.9, {push: 1.03})]},
   {name: 'oneday', why: 'Leo got sick: he stands over the bed', keys: [
-    K(R.oneday, [roomBox(0.2, 8.30, 1.35)], 'MS', -20, 5, 30, {push: 1.04})]},
+    K(R.oneday, [roomBox(-0.2, 8.30, 1.30)], 'MS', -18, 8, 2.7, {push: 1.04})]},
   {name: 'sick', why: 'he cannot keep his eyes open: closer, still enough room', keys: [
-    K(R.sick, [bedBox(BED.leoX, BED.z, 0.95)], 'MCU', 20, -3, 30, {push: 1.06})]},
+    K(R.sick, [bedBox(BED.leoX, BED.z, 0.72)], 'MCU', 22, 6, 2.2, {push: 1.06})]},
   {name: 'doctor', why: 'the doctor in the room: three people', keys: [
-    K(R.doctor, [roomBox(0.4, 8.30, 1.70)], 'WS', 14, 4, 32, {push: 1.02})]},
+    K(R.doctor, [roomBox(0.3, 8.30, 1.55)], 'WS', 16, 8, 3.3, {push: 1.02})]},
   {name: 'bed', why: 'he sits on the bed and talks: both brothers', keys: [
-    K(R.bed, ['pos:-0.45,0.95,7.45,1.30'], 'MS', -6, 4, 32, {push: 1.03})]},
+    K(R.bed, ['pos:-0.45,0.95,7.55,1.10'], 'MS', -8, 9, 2.7, {push: 1.03})]},
   {name: 'bed2', why: 'he keeps talking: same setup, new angle', keys: [
-    K(R.bed2, ['pos:-0.45,0.90,7.55,1.25'], 'MS', 10, 3, 30, {push: 1.03})]},
+    K(R.bed2, ['pos:-0.45,0.90,7.60,1.05'], 'MS', 12, 7, 2.5, {push: 1.03})]},
   {name: 'smile', why: 'Leo smiles once', keys: [
-    K(R.smile, [bedBox(BED.leoX, BED.z, 0.80)], 'MCU', -18, -2, 30, {push: 1.06})]},
+    K(R.smile, [bedBox(BED.leoX, BED.z, 0.62)], 'MCU', -20, 6, 2.1, {push: 1.06})]},
   {name: 'louder', why: 'he talks louder: hold on the talker', keys: [
-    K(R.louder, [bedBox(BED.kidX, BED.z, 0.90)], 'MS', 8, 2, 30, {push: 1.04})]},
+    K(R.louder, [bedBox(BED.kidX, BED.z, 0.78)], 'MS', 10, 6, 2.3, {push: 1.04})]},
   {name: 'quiet', why: 'his voice goes quiet: one push, then stop', keys: [
-    K(R.quiet, [bedBox(BED.kidX, BED.z, 0.72)], 'MCU', 0, -1, 30, {push: 1.06})]},
+    K(R.quiet, [bedBox(BED.kidX, BED.z, 0.60)], 'MCU', 2, 5, 2.0, {push: 1.06})]},
   // ---------------- act 4: the twist
   {name: 'lamp', why: 'THE TWIST: he is the lamp — low, still, no zoom tricks', keys: [
-    K(R.lamp, [bedBox(BED.leoX, BED.z, 0.95, 0.75)], 'MCU', 6, -8, 32, {push: 1.04})]},
+    K(R.lamp, ['pos:-0.45,1.05,7.55,1.05'], 'MCU', 4, -4, 2.6, {push: 1.04})]},
   {name: 'stilltalk', why: 'and he can still talk: Leo reacts to the light', keys: [
-    K(R.stilltalk, [bedBox(BED.leoX, BED.z, 0.78)], 'CU', 2, -3, 32, {push: 1.04})]},
+    K(R.stilltalk, ['pos:-0.45,1.00,7.55,0.90'], 'CU', -2, -2, 2.3, {push: 1.04})]},
   {name: 'nobody', why: 'nobody knew lamps could talk: the dark town, wide', keys: [
     K(R.nobody, [hb(X.nobody, 1.55, 0.85)], 'WS', 6, 7, 34, {push: 1.02})]},
   {name: 'night', why: 'nobody talks at night: widest shot in the film', keys: [
     K(R.night, [hb(X.night, 1.85, 0.85)], 'EWS', -12, 6, 36, {push: 1.01})]},
   {name: 'flicker', why: 'the light flickers, Leo opens his eyes', keys: [
-    K(R.flicker, [bedBox(BED.leoX, BED.z, 0.85)], 'MCU', -14, -2, 30, {push: 1.04})]},
+    K(R.flicker, [bedBox(BED.leoX, BED.z, 0.68)], 'MCU', -16, 5, 2.1, {push: 1.04})]},
   {name: 'myname', why: 'he says my name: first word in a year', keys: [
-    K(R.myname, [bedBox(BED.leoX, BED.z, 0.70)], 'CU', 12, -2, 30, {push: 1.06})]},
+    K(R.myname, [bedBox(BED.leoX, BED.z, 0.55)], 'CU', 14, 5, 1.9, {push: 1.06})]},
   {name: 'heard', why: 'the lamps heard it: the street answers', keys: [
     K(R.heard, [hb(X.heard, 1.30, 0.85)], 'WS', 18, 5, 32, {push: 1.03})]},
   {name: 'mayor2', why: 'the mayor in his pyjamas', keys: [

@@ -387,32 +387,32 @@ function glasses(hb: HeadB, col: string, r: number) {
 
 const SPECS: Record<RWho, Spec> = {
   kid: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1,
-    skin: '#bf8a66', stepLen: 0.5, face: {freckles: true, brow: '#2a1a10'}, ankle: 0.3,
-    hair: {color: '#3a2416', front: 0.5, side: 0.15, back: -0.45, thick: 0.1, clumps: 26, clumpAmp: 0.07, lift: 0.12, spikes: 7},
+    skin: '#bf8a66', stepLen: 0.5, face: {freckles: true, brow: '#0b0a09'}, ankle: 0.3,
+    hair: {color: '#12100f', front: 0.52, side: 0.18, back: -0.42, thick: 0.11, clumps: 30, clumpAmp: 0.08, lift: 0.14, spikes: 9},
     head: ({head, hairM, s, Hh}) => { seed = 11;   // messy spiky top
       for (let i = 0; i < (s.hair.spikes ?? 0); i++) { const a = -0.9 + (i / 8) * 1.8 + (rnd() - 0.5) * 0.2, r = 0.22 + rnd() * 0.25;
         head.add(tuft(hairM, 0.17 + rnd() * 0.05, 0.24 + rnd() * 0.14, [Math.sin(a) * r * 1.2, Hh + 0.06, Math.cos(a) * r * 0.5 - 0.05], [Math.sin(a) * 0.6, 1, (rnd() - 0.6) * 0.8])); }
       for (let i = 0; i < 4; i++) { const x = -0.36 + i * 0.24; head.add(tuft(hairM, 0.15, 0.24 + rnd() * 0.08, [x, Hh * 0.74, s.headD / 2 - 0.04], [x * 0.5, -1, 0.55])); }   // fringe flicks
     },
     build: (b) => {
-      const {chest, hips, s} = b, hoodie = fab('#7b3fc4', 'knit', 3, 0.02), rib = fab('#6a32b0', 'rib', 3, 0.03), jeans = fab('#3f5f9a', 'denim', 2, 0.015), W = s.torsoW, D = s.depth;
+      const {chest, hips, s} = b, hoodie = fab('#17181b', 'knit', 3, 0.02), rib = fab('#0e0f11', 'rib', 3, 0.03), jeans = fab('#141518', 'denim', 2, 0.015), W = s.torsoW, D = s.depth;
       const upH = s.torsoH - s.lowH;
       chest.add(mesh(rb(W, upH + 0.1, D, 0.1), hoodie, 0, upH / 2 - 0.05, 0));
       hips.add(mesh(rb(W * 1.015, s.lowH + 0.06, D * 1.03, 0.07), rib, 0, s.lowH / 2 - 0.03, 0));   // ribbed hem (lower torso)
       hips.add(mesh(rb(W * 0.99, 0.32, D * 0.97, 0.06), jeans, 0, -0.12, 0));   // jeans waist under the hem
       // kangaroo pocket: raised panel with stitched edge
-      chest.add(mesh(rb(W * 0.62, upH * 0.3, 0.06, 0.03), fab('#7238b8', 'knit', 1, 0.02), 0, upH * 0.2, D / 2 + 0.005));
-      chest.add(decal('kidpocket', W * 0.64, upH * 0.32, (g, w, h) => { g.strokeStyle = 'rgba(40,10,70,0.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(30, 6); g.lineTo(6, h - 6); g.moveTo(w - 30, 6); g.lineTo(w - 6, h - 6); g.stroke(); dash(g, 'rgba(230,210,255,0.5)', 2, [[12, h - 12], [w - 12, h - 12]]); }, 0, upH * 0.2, D / 2 + 0.04));
+      chest.add(mesh(rb(W * 0.62, upH * 0.3, 0.06, 0.03), fab('#101114', 'knit', 1, 0.02), 0, upH * 0.2, D / 2 + 0.005));
+      chest.add(decal('kidpocket', W * 0.64, upH * 0.32, (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(30, 6); g.lineTo(6, h - 6); g.moveTo(w - 30, 6); g.lineTo(w - 6, h - 6); g.stroke(); dash(g, 'rgba(240,240,245,0.35)', 2, [[12, h - 12], [w - 12, h - 12]]); }, 0, upH * 0.2, D / 2 + 0.04));
       // hood bunched behind the neck + collar opening
       const hood = mesh(rb(W * 0.72, 0.36, 0.5, 0.16), hoodie, 0, upH - 0.02, -D * 0.33, -0.25); chest.add(hood);
-      chest.add(mesh(rb(W * 0.5, 0.12, 0.3, 0.05), fab('#6a32b0', 'knit', 1), 0, upH + 0.01, D * 0.12));
+      chest.add(mesh(rb(W * 0.5, 0.12, 0.3, 0.05), fab('#0e0f11', 'knit', 1), 0, upH + 0.01, D * 0.12));
       // drawstrings with aglets
-      for (const x of [-0.2, 0.2]) { chest.add(mesh(rb(0.06, 0.62, 0.05, 0.02), mat('#f3efe6', 0.7), x, upH * 0.72, D / 2 + 0.035, 0.05));
-        chest.add(mesh(rb(0.075, 0.1, 0.07, 0.02), mat('#cfc9bd', 0.4), x, upH * 0.72 - 0.34, D / 2 + 0.05)); }
-      dressLimbs(b, {sleeve: hoodie, cuff: rib, cuffH: 0.24, pants: jeans, hem: fab('#4a6aa6', 'denim', 1, 0.015), shoe: fab('#f2f0ec', 'leather', 1, 0.005), sole: '#ffffff', soleStripe: '#d8423a', shoeToe: '#e8e5df', laces: '#d8423a'});
+      for (const x of [-0.2, 0.2]) { chest.add(mesh(rb(0.06, 0.62, 0.05, 0.02), mat('#f7f4ec', 0.7), x, upH * 0.72, D / 2 + 0.035, 0.05));
+        chest.add(mesh(rb(0.075, 0.1, 0.07, 0.02), mat('#d8d3c6', 0.4), x, upH * 0.72 - 0.34, D / 2 + 0.05)); }
+      dressLimbs(b, {sleeve: hoodie, cuff: rib, cuffH: 0.24, pants: jeans, hem: fab('#1c1d21', 'denim', 1, 0.015), shoe: fab('#eae8e2', 'leather', 1, 0.005), sole: '#ffffff', soleStripe: '#101114', shoeToe: '#101114', laces: '#101114'});
       // jeans stitching on thighs
       for (let i = 0; i < 2; i++) b.thigh[i].add(decal('kidjeans' + i, s.torsoW / 2 - 0.04, 0.6, (g, w, h) => { const s2 = i === 0 ? 1 : -1, x0 = s2 > 0 ? w - 6 : 6;
-        dash(g, '#d89a3a', 3, [[x0, 0], [x0, h]]); dash(g, '#d89a3a', 3, s2 > 0 ? [[w * 0.45, 0], [w * 0.55, h * 0.45], [w - 6, h * 0.55]] : [[w * 0.55, 0], [w * 0.45, h * 0.45], [6, h * 0.55]]); }, 0, 0.05, s.depth * 0.48 + 0.005));
+        dash(g, '#5a5d63', 3, [[x0, 0], [x0, h]]); dash(g, '#5a5d63', 3, s2 > 0 ? [[w * 0.45, 0], [w * 0.55, h * 0.45], [w - 6, h * 0.55]] : [[w * 0.55, 0], [w * 0.45, h * 0.45], [6, h * 0.55]]); }, 0, 0.05, s.depth * 0.48 + 0.005));
     }},
   dad: {stud: 0.345, legH: 1.95, torsoH: 2.05, torsoW: 2.05, depth: 1.02, arm: 1.0, headW: 1.26, headD: 1.16, headH: 1.3, lowH: 0.26, hipSway: 0.7,
     skin: '#93624a', stepLen: 0.56, face: {mustache: '#22160f', brow: '#22160f'},

@@ -18,7 +18,7 @@ const sm = (a: number, b: number, t: number) => { const x = Math.min(1, Math.max
 
 export const Z_WALK = 6.6;
 export const RX = 0, RZ = 9;
-export const BED = {kidX: RX - 1.5, leoX: RX + 0.6, z: RZ - 1.55, top: 0.62};
+export const BED = {kidX: RX - 1.75, leoX: RX - 0.95, z: RZ - 1.60, top: 0.62};
 
 /** hero x on the sidewalk, per beat. Every street beat is different so the walk reads as travel. */
 export const X: Record<string, number> = {
