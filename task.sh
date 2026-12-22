@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 set -uo pipefail
-cd /tmp
-echo "== download Pick-n-Punch =="
-curl -sL -o pnp.zip https://github.com/Platymek/Pick-n-Punch/archive/refs/heads/master.zip
-unzip -o -q pnp.zip
-cd Pick-n-Punch-master
-echo "== key assets =="
-find . -name "*.glb" | head -10
-echo "-- animation/library files --"
-find . -iname "*anim*" -o -iname "*library*" -o -name "*.tres" | grep -iE "anim|box|combat|player|opponent" | head -30
-echo "-- scenes structure --"
-find Scenes -name "*.tscn" | head -20
-echo "-- scripts --"
-find . -name "*.gd" | xargs wc -l 2>/dev/null | sort -rn | head -12
-echo "== sizes =="
-du -sh . ; du -sh --max-depth=1 . 2>/dev/null | sort -rh | head -12
-# task-id: 1797917474901154542
+echo "== fetch Godot 4.4.1 =="
+curl -sL -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+unzip -o -q /tmp/godot.zip -d /tmp/godot
+G=$(find /tmp/godot -maxdepth 1 -name 'Godot_v*' -type f | head -1); chmod +x "$G"
+echo "godot: $("$G" --version 2>&1 | tail -1)"
+echo "== clone boxing-universe =="
+rm -rf /tmp/bu
+git clone -q https://github.com/evilheart660-blip/boxing-universe.git /tmp/bu
+cd /tmp/bu
+echo "== tests =="
+"$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -E "^TEST |SCRIPT ERROR|ERROR:" | grep -vE "ALSA|is_inside_tree|space\" is null|body_test" | head -30
+echo "test exit: ${PIPESTATUS[0]}"
+echo "== main scene =="
+timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|is_inside_tree|space\" is null" | tail -10
+# task-id: 1797919986977344532
