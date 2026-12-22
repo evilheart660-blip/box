@@ -18,4 +18,4 @@ grep -E "^TEST FAIL|^TEST SUMMARY|SCRIPT ERROR" /tmp/test_out.txt
 echo "TEST_COUNT pass=$(grep -c '^TEST PASS' /tmp/test_out.txt) fail=$(grep -c '^TEST FAIL' /tmp/test_out.txt)"
 echo "test exit: $RC"
 echo "== main scene =="
-timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|is_inside_tree|space\" is null" | tail -5# task-id: 1797940849498361160
+timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|is_inside_tree|space\" is null" | tail -5# task-id: 1797941137411982639
