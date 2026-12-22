@@ -9,9 +9,11 @@ echo "== clone boxing-universe =="
 rm -rf /tmp/bu
 git clone -q https://github.com/evilheart660-blip/boxing-universe.git /tmp/bu
 cd /tmp/bu
+echo "== import pass (rebuild class cache) =="
+"$G" --headless --path /tmp/bu --import 2>&1 | tail -3
 echo "== tests =="
 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -E "^TEST |SCRIPT ERROR|ERROR:" | grep -vE "ALSA|is_inside_tree|space\" is null|body_test" | head -30
 echo "test exit: ${PIPESTATUS[0]}"
 echo "== main scene =="
 timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|is_inside_tree|space\" is null" | tail -10
-# task-id: 1797919986977344532
+# task-id: 1797921111182262445
