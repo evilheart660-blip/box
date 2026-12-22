@@ -16,4 +16,4 @@ echo "== tests =="
 echo "test exit: ${PIPESTATUS[0]}"
 echo "== main scene =="
 timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -vE "ALSA|is_inside_tree|space\" is null" | tail -10
-# task-id: 1797954677167004070
+# task-id: 1797959241029266187
