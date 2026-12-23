@@ -27,7 +27,7 @@ countries = [
     {"name":"FRANCE","clue":"The Eiffel Tower is its famous landmark.","flag":"france","fact":"EIFFEL TOWER"},
     {"name":"PHILIPPINES","clue":"An island nation with Manila as its capital.","flag":"philippines","fact":"7,000+ ISLANDS"},
     {"name":"AUSTRALIA","clue":"Kangaroos are one of its best-known symbols.","flag":"australia","fact":"KANGAROO COUNTRY"},
-    {"name":"TURKIYE","clue":"Istanbul and Cappadocia are both here.","flag":"turkiye","fact":"ISTANBUL + CAPPADOCIA"},
+    {"name":"TURKEY","clue":"Istanbul and Cappadocia are both here.","flag":"turkiye","fact":"ISTANBUL + CAPPADOCIA"},
     {"name":"INDIA","clue":"The Taj Mahal is one of its famous landmarks.","flag":"india","fact":"TAJ MAHAL"},
 ]
 intro = "Ten countries. Ten clues. You get a quick countdown for every answer. How many can you get right? Let's go!"
@@ -121,7 +121,7 @@ def wrap_words(text, fnt, max_width, draw):
     return lines
 
 def draw_flag(im, kind, x, y, w=360, h=220):
-    d = ImageDraw.Draw(im)
+    d = ImageDraw.Draw(im, "RGBA")
     rounded(d, (x-8,y-8,x+w+8,y+h+8), 22, (255,255,255,24), (255,255,255,80), 2)
     d.rounded_rectangle((x,y,x+w,y+h), radius=14, fill=(245,245,240))
     if kind == "canada":
