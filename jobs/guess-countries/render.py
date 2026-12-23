@@ -4,6 +4,10 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
+import torch
+# Compatibility shim for newer PyTorch builds where torch.jit.script moved.
+if not hasattr(torch.jit, 'script') and hasattr(torch.jit, '_script'):
+    torch.jit.script = torch.jit._script.script
 from kokoro import KPipeline
 
 ROOT = Path(__file__).resolve().parent
