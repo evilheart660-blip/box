@@ -1,0 +1,41 @@
+name: guess-countries-kokoro
+on:
+  push:
+    paths:
+      - "jobs/guess-countries/**"
+      - ".github/workflows/guess-countries.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Box
+        uses: actions/checkout@v4
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Render on public runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash jobs/guess-countries/task.sh
+      - name: Upload MP4 and render report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guess-countries-kokoro-mp4
+          path: |
+            jobs/guess-countries/out/**
+            logs/**
+          if-no-files-found: warn
+          retention-days: 5
