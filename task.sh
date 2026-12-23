@@ -7,4 +7,4 @@ rm -rf /tmp/bu && git clone -q https://github.com/evilheart660-blip/boxing-unive
 cd /tmp/bu && echo "HEAD: $(git log -1 --oneline)"
 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
 timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/diag_anim.gd 2>&1 | grep -E "DIAG|ERROR|WARNING: Anim" | head -30
-# task-id: 1798033070357084904
+# task-id: 1798038596416381765
