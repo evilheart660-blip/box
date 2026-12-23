@@ -14,4 +14,4 @@ echo "== import =="
 echo "== run raw =="
 timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | tail -40
 echo "exit: ${PIPESTATUS[0]}"
-# task-id: 1798056713151700266
+# task-id: 1798057409446396581
