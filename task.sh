@@ -6,5 +6,5 @@ G=$(find /tmp/godot -maxdepth 1 -name 'Godot_v*' -type f | head -1); chmod +x "$
 rm -rf /tmp/bu && git clone -q https://github.com/evilheart660-blip/boxing-universe.git /tmp/bu
 cd /tmp/bu && echo "HEAD: $(git log -1 --oneline)"
 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
-timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/diag_anim2.gd 2>&1 | grep -E "DIAG|ERROR|WARNING: Anim" | head -30
-# task-id: 1798048655657709800
+timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/diag_anim2.gd 2>&1 | cat | head -30
+# task-id: 1798049447114773232
