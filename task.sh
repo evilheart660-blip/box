@@ -3,7 +3,11 @@ set -uo pipefail
 echo "== install blender =="
 if ! command -v blender >/dev/null 2>&1; then
   sudo apt-get update -qq >/dev/null 2>&1
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender >/dev/null 2>&1
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender python3-numpy >/dev/null 2>&1
+  # Ubuntu's blender package uses its own python that does not see system numpy
+  export PYTHONPATH=$(python3 -c "import numpy, os; print(os.path.dirname(os.path.dirname(numpy.__file__)))" 2>/dev/null):${PYTHONPATH:-}
+  echo "PYTHONPATH=$PYTHONPATH"
+  blender -b --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)" 2>&1 | grep -a NUMPY_OK
 fi
 blender --version 2>&1 | head -2
 
@@ -32,4 +36,4 @@ for s in j.get("skins",[]): print("skin joints", len(s.get("joints",[])))
 for m in j.get("meshes",[]): print("mesh", m.get("name"), "prims", len(m.get("primitives",[])))
 for m in j.get("materials",[]): print("mat", m.get("name"))
 PY
-# task-id: 1798130120271143289
+# task-id: 1798131681824827459
