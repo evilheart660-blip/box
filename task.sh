@@ -36,4 +36,8 @@ for s in j.get("skins",[]): print("skin joints", len(s.get("joints",[])))
 for m in j.get("meshes",[]): print("mesh", m.get("name"), "prims", len(m.get("primitives",[])))
 for m in j.get("materials",[]): print("mat", m.get("name"))
 PY
-# task-id: 1798131681824827459
+
+echo "== copy artifact for upload =="
+cp /tmp/boxer.glb ./boxer.glb && ls -la ./boxer.glb
+# also keep a render preview if blender can do it headless (optional)
+# task-id: 1798132110342882561
