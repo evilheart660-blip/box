@@ -1,26 +1,35 @@
 #!/usr/bin/env bash
 set -uo pipefail
-echo "== fetch Godot 4.4.1 =="
-curl -sL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
-unzip -o -q /tmp/godot.zip -d /tmp/godot
-G=$(find /tmp/godot -maxdepth 1 -name 'Godot_v*' -type f | head -1); chmod +x "$G"
-echo "godot: $("$G" --version 2>&1 | tail -1)"
-echo "== fetch boxing-universe tarball =="
+echo "== install blender =="
+if ! command -v blender >/dev/null 2>&1; then
+  sudo apt-get update -qq >/dev/null 2>&1
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender >/dev/null 2>&1
+fi
+blender --version 2>&1 | head -2
+
+echo "== fetch boxing-universe =="
 rm -rf /tmp/bu && mkdir -p /tmp/bu
-ok=0
-for i in 1 2 3 4 5 6 7 8; do
-  if curl -sL --retry 3 -o /tmp/bu.tar.gz https://codeload.github.com/evilheart660-blip/boxing-universe/tar.gz/refs/heads/master && tar -xzf /tmp/bu.tar.gz -C /tmp/bu --strip-components=1; then
-    ok=1; break
-  fi
-  echo "tarball attempt $i failed"; sleep 15
+for i in 1 2 3 4 5; do
+  if curl -sL --retry 3 -o /tmp/bu.tar.gz https://codeload.github.com/evilheart660-blip/boxing-universe/tar.gz/refs/heads/master && tar -xzf /tmp/bu.tar.gz -C /tmp/bu --strip-components=1; then break; fi
+  sleep 10
 done
-if [ "$ok" != 1 ]; then echo "FETCH_FAILED"; exit 1; fi
-cd /tmp/bu
-echo "== import pass (rebuild class cache) =="
-"$G" --headless --path /tmp/bu --import 2>&1 | tail -3
-echo "== tests =="
-"$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -aE "^TEST |SCRIPT ERROR|ERROR:" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | tail -25
-echo "test exit: ${PIPESTATUS[0]}"
-echo "== main scene =="
-timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -avE "ALSA|is_inside_tree|space\" is null" | tail -10
-# task-id: 1798127923883665004
+
+echo "== build boxer glb =="
+blender -b --factory-startup --python /tmp/bu/02_ASSET_PRODUCTION/asset_maker/build_boxer.py -- --out /tmp/boxer.glb --name boxer 2>&1 | grep -aE "BOXER_|Error|error|Traceback|File \"|line " | head -30
+ls -la /tmp/boxer.glb
+
+echo "== glb inspection =="
+python3 - <<'PY'
+import json, struct
+p="/tmp/boxer.glb"
+d=open(p,"rb").read()
+magic,ver,length=struct.unpack("<4sII", d[:12])
+clen,ctype=struct.unpack("<II", d[12:20])
+j=json.loads(d[20:20+clen])
+print("GLB", magic, ver, length)
+print("meshes", len(j.get("meshes",[])), "nodes", len(j.get("nodes",[])), "skins", len(j.get("skins",[])), "materials", len(j.get("materials",[])))
+for s in j.get("skins",[]): print("skin joints", len(s.get("joints",[])))
+for m in j.get("meshes",[]): print("mesh", m.get("name"), "prims", len(m.get("primitives",[])))
+for m in j.get("materials",[]): print("mat", m.get("name"))
+PY
+# task-id: 1798130120271143289
