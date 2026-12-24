@@ -19,8 +19,8 @@ cd /tmp/bu
 echo "== import pass (rebuild class cache) =="
 "$G" --headless --path /tmp/bu --import 2>&1 | tail -3
 echo "== tests =="
-"$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -aE "^TEST |SCRIPT ERROR|ERROR:" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | head -40
+"$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -aE "^TEST |SCRIPT ERROR|ERROR:" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | tail -25
 echo "test exit: ${PIPESTATUS[0]}"
 echo "== main scene =="
 timeout 10 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -avE "ALSA|is_inside_tree|space\" is null" | tail -10
-# task-id: 1798127294704048428
+# task-id: 1798127923883665004
