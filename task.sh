@@ -14,4 +14,4 @@ done
 cd /tmp/bu
 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
 timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/diag_anim5.gd 2>&1 | grep -aE "D5|SCRIPT ERROR"
-# task-id: 1798112870472690138
+# task-id: 1798122790491899792
