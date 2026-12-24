@@ -7,4 +7,4 @@ rm -rf /tmp/bu && git clone -q https://github.com/evilheart660-blip/boxing-unive
 cd /tmp/bu && echo "HEAD: $(git log -1 --oneline)"
 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
 timeout 60 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/diag_anim4.gd 2>&1 | grep -E "D4|ERROR|WARN" | head -30
-# task-id: 1798101253996098064
+# task-id: 1798101578113369391
