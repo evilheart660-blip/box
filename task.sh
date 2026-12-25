@@ -40,4 +40,4 @@ PY
 echo "== copy artifact for upload =="
 cp /tmp/boxer.glb ./boxer.glb && ls -la ./boxer.glb
 # also keep a render preview if blender can do it headless (optional)
-# task-id: 1798132110342882561
+# task-id: 1798176213174182923
