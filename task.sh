@@ -26,5 +26,5 @@ sudo apt-get install -y -qq xvfb >/dev/null 2>&1 || true
 mkdir -p /tmp/shots
 timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path /tmp/bu --rendering-driver opengl3 -s res://15_QUALITY_ASSURANCE/render_shots.gd 2>&1 | grep -aE "SHOT |SCRIPT ERROR|ERROR: |OpenGL" | head -20
 ls -la /tmp/shots/ || true
-mkdir -p /tmp/bu/shots && cp /tmp/shots/*.png /tmp/bu/shots/ 2>/dev/null || true
-# task-id: 1798190326719351099
+mkdir -p shots && cp /tmp/shots/*.png shots/ 2>/dev/null || true; ls -la shots/
+# task-id: 1798191588659491482
