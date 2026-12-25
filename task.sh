@@ -40,4 +40,4 @@ $BL -b --factory-startup --python /tmp/bu/02_ASSET_PRODUCTION/asset_maker/build_
 
 ls -la /tmp/boxer_mh.glb 2>/dev/null
 cp /tmp/boxer_mh.glb ./boxer_mh.glb 2>/dev/null || echo "NO_GLB"
-# task-id: 1798225804670394665
+# task-id: 1798226221688791997
