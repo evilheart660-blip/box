@@ -1,43 +1,30 @@
 #!/usr/bin/env bash
 set -uo pipefail
-cd "${BOX_ROOT:-.}" 2>/dev/null || true
+echo "== fetch Godot 4.4.1 =="
+curl -sL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+unzip -o -q /tmp/godot.zip -d /tmp/godot
+G=$(find /tmp/godot -maxdepth 1 -name 'Godot_v*' -type f | head -1); chmod +x "$G"
+echo "godot: $("$G" --version 2>&1 | tail -1)"
 
-echo "== blender 4.2.3 =="
-if ! command -v blender >/dev/null 2>&1 && [ ! -x /tmp/blender/blender ]; then
-  curl -sL --retry 3 -o /tmp/bl.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
-  mkdir -p /tmp/blender && tar -xJf /tmp/bl.tar.xz -C /tmp/blender --strip-components=1
-fi
-BL=/tmp/blender/blender
-[ -x "$BL" ] || BL=$(command -v blender)
-"$BL" --version 2>&1 | head -2
-echo "blender bin: $BL"
-
-echo "== download MPFB2 + CC0 skin assets =="
-[ -f /tmp/mpfb.zip ] || curl -sL --retry 3 -o /tmp/mpfb.zip https://files.makehumancommunity.org/plugins/mpfb2-latest.zip
-ls -la /tmp/mpfb.zip
-if [ ! -d /tmp/skins ]; then
-  curl -sL --retry 3 -o /tmp/skins.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
-  ls -la /tmp/skins.zip
-  mkdir -p /tmp/skins && unzip -q /tmp/skins.zip -d /tmp/skins
-fi
-find /tmp/skins -name "*.mhmat" | head -5
-find /tmp/skins -name "*.mhmat" | wc -l
-
-echo "== fetch boxing-universe =="
+echo "== fetch boxing-universe tarball =="
 rm -rf /tmp/bu && mkdir -p /tmp/bu
 ok=0
 for i in 1 2 3 4 5 6; do
   if curl -sL --retry 3 -o /tmp/bu.tar.gz https://codeload.github.com/evilheart660-blip/boxing-universe/tar.gz/refs/heads/master && tar -xzf /tmp/bu.tar.gz -C /tmp/bu --strip-components=1; then ok=1; break; fi
   sleep 10
 done
-[ "$ok" = 1 ] || { echo FETCH_FAILED; exit 1; }
+if [ "$ok" != 1 ]; then echo "FETCH_FAILED"; exit 1; fi
+cd /tmp/bu
 
-echo "== build realistic boxer (MPFB2) =="
-$BL -b --factory-startup --python /tmp/bu/02_ASSET_PRODUCTION/asset_maker/build_human_mh.py -- \
-  --mpfb /tmp/mpfb.zip --skins /tmp/skins --out /tmp/boxer_mh.glb \
-  --name boxer_mh --gender 1.0 --muscle 0.88 --weight 0.52 --height 0.58 --caucasian 1.0 --tex 1024 \
-  2>&1 | grep -aE "ARGS|MPFB_|HUMAN|BONES|BAKED|SKIN|PBR_|CLIP|CLIPS_TOTAL|EXPORTED|GLB_|Traceback|Error|error:" | head -60
+echo "== tests =="
+"$G" --headless --path /tmp/bu --import >/dev/null 2>&1
+timeout 90 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -aE "^TEST FAIL|TEST SUMMARY|SCRIPT ERROR|visual_|arena_" | head -30
+echo "test exit: ${PIPESTATUS[0]}"
 
-ls -la /tmp/boxer_mh.glb 2>/dev/null
-cp /tmp/boxer_mh.glb ./boxer_mh.glb 2>/dev/null || echo "NO_GLB"
-# task-id: 1798226221688791997
+echo "== render shots (xvfb, opengl fallback) =="
+sudo apt-get install -y -qq xvfb >/dev/null 2>&1 || true
+mkdir -p /tmp/shots
+timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path /tmp/bu --rendering-driver opengl3 -s res://15_QUALITY_ASSURANCE/render_shots.gd 2>&1 | grep -aE "SHOT |SCRIPT ERROR|ERROR: |OpenGL" | head -20
+ls -la /tmp/shots/ || true
+mkdir -p "${BOX_ROOT:-.}/shots" && cp /tmp/shots/*.png "${BOX_ROOT:-.}/shots/" 2>/dev/null || true; ls -la "${BOX_ROOT:-.}/shots/"
+# task-id: 1798227014848040044
