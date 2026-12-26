@@ -27,4 +27,4 @@ mkdir -p /tmp/shots
 timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path /tmp/bu --rendering-driver opengl3 -s res://15_QUALITY_ASSURANCE/render_shots.gd 2>&1 | grep -aE "SHOT |SCRIPT ERROR|ERROR: |OpenGL" | head -20
 ls -la /tmp/shots/ || true
 mkdir -p "${BOX_ROOT:-.}/shots" && cp /tmp/shots/*.png "${BOX_ROOT:-.}/shots/" 2>/dev/null || true; ls -la "${BOX_ROOT:-.}/shots/"
-# task-id: 1798227014848040044
+# task-id: 1798261980626313986
