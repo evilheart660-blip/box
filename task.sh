@@ -22,7 +22,9 @@ echo "== import =="
 timeout 180 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
 echo "import exit=$?"
 
+echo "== files =="
+ls -la /tmp/bu/15_QUALITY_ASSURANCE/*.gd
+
 echo "== probe =="
-timeout 120 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/probe_anim.gd 2>&1 | grep -aE "PROBE|SCRIPT ERROR|ERROR:|Traceback" | head -30
-echo "probe exit=${PIPESTATUS[0]}"
-# task-id: 1798264849646924841
+timeout 120 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/probe_tracks.gd 2>&1 | head -60
+# task-id: 1798270563449469566
