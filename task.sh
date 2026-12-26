@@ -28,4 +28,4 @@ echo "tests done"
 echo "== headless main-scene smoke (60 frames) =="
 timeout 20 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -aE "SCRIPT ERROR|ERROR:|Parse Error" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | head -10
 echo "smoke done"
-# task-id: 1798291686332276583
+# task-id: 1798295274697549182
