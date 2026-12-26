@@ -3,10 +3,9 @@ set -uo pipefail
 python3 -m venv /tmp/gv >/dev/null 2>&1
 /tmp/gv/bin/pip -q install graphifyy 2>&1 | tail -1
 SP=$(/tmp/gv/bin/python -c "import graphify, os; print(os.path.dirname(graphify.__file__))")
-echo "== DISPATCH =="
-sed -n '13568,13640p' "$SP/extract.py"
-echo "== node/edge schema from go.py =="
-sed -n '1,120p' "$SP/extractors/zig.py"
-echo "== tail of zig.py =="
-tail -80 "$SP/extractors/zig.py"
-# task-id: 1798307128553139416
+echo "== zig.py =="
+cat "$SP/extractors/zig.py"
+echo "== extract.py extract_zig usage + _file_result =="
+grep -n "def extract_zig" -A 5 "$SP/extract.py" | head -20
+grep -n "def _file_result\|def _result(\|\"nodes\": \[" "$SP/extract.py" | head -10
+# task-id: 1798307671662049602
