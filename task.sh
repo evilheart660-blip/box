@@ -19,4 +19,4 @@ timeout 180 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
 echo "== probe retarget =="
 timeout 90 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/probe_retarget2.gd 2>&1 | grep -aE "PROBE|^  track|SCRIPT ERROR|ERROR:" | grep -avE "ALSA|is_inside_tree|space\" is null" | head -40
 echo "probe done"
-# task-id: 1798286424162540581
+# task-id: 1798286713585065598
