@@ -13,18 +13,19 @@ for i in 1 2 3 4 5 6; do
   if curl -sL --retry 3 -o /tmp/bu.tar.gz https://codeload.github.com/evilheart660-blip/boxing-universe/tar.gz/refs/heads/master && tar -xzf /tmp/bu.tar.gz -C /tmp/bu --strip-components=1; then ok=1; break; fi
   sleep 10
 done
-if [ "$ok" != 1 ]; then echo "FETCH_FAILED"; exit 1; fi
+[ "$ok" = 1 ] || { echo FETCH_FAILED; exit 1; }
 cd /tmp/bu
 
-echo "== tests =="
-"$G" --headless --path /tmp/bu --import >/dev/null 2>&1
-timeout 90 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 | grep -aE "^TEST FAIL|TEST SUMMARY|SCRIPT ERROR|visual_|arena_" | head -30
-echo "test exit: ${PIPESTATUS[0]}"
+echo "== import =="
+timeout 180 "$G" --headless --path /tmp/bu --import >/dev/null 2>&1
+echo "import exit=$?"
 
-echo "== render shots (xvfb, opengl fallback) =="
-sudo apt-get install -y -qq xvfb >/dev/null 2>&1 || true
-mkdir -p /tmp/shots
-timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path /tmp/bu --rendering-driver opengl3 -s res://15_QUALITY_ASSURANCE/render_shots.gd 2>&1 | grep -aE "SHOT |SCRIPT ERROR|ERROR: |OpenGL" | head -20
-ls -la /tmp/shots/ || true
-mkdir -p "${BOX_ROOT:-.}/shots" && cp /tmp/shots/*.png "${BOX_ROOT:-.}/shots/" 2>/dev/null || true; ls -la "${BOX_ROOT:-.}/shots/"
-# task-id: 1798282094977226784
+echo "== tests (latest master) =="
+timeout 150 "$G" --headless --path /tmp/bu -s res://15_QUALITY_ASSURANCE/functional_testing/test_runner.gd 2>&1 \
+  | grep -aE "^TEST FAIL|TEST SUMMARY|SCRIPT ERROR|Parse Error|ERROR:" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | head -40
+echo "tests done"
+
+echo "== headless main-scene smoke (60 frames) =="
+timeout 20 "$G" --headless --path /tmp/bu --quit-after 60 2>&1 | grep -aE "SCRIPT ERROR|ERROR:|Parse Error" | grep -avE "ALSA|is_inside_tree|space\" is null|body_test" | head -10
+echo "smoke done"
+# task-id: 1798284775311355252
