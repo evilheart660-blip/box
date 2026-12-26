@@ -23,4 +23,4 @@ echo "== profiler xvfb opengl3 =="
 sudo apt-get install -y -qq xvfb >/dev/null 2>&1 || true
 timeout 200 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path "$PWD" --rendering-driver opengl3 -s res://16_OPTIMIZATION/profiling/profiler.gd 2>&1 | grep -aE "PERF|SCRIPT ERROR|Parse Error|ERROR: " | grep -avE "ALSA|is_inside_tree" | head -20
 echo "== done =="
-# task-id: 1798309382817626243
+# task-id: 1798309461661249324
