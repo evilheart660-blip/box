@@ -25,4 +25,4 @@ timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --path "$W" --rendering-
 mkdir -p "${BOX_ROOT:-.}/shots" && cp /tmp/shots/*.png "${BOX_ROOT:-.}/shots/" 2>/dev/null || true
 ls "${BOX_ROOT:-.}/shots/" 2>/dev/null | head
 echo "== done =="
-# task-id: 1798349491843537716
+# task-id: 1798350366416097999
