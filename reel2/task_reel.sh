@@ -40,7 +40,9 @@ rm -rf frames && mkdir -p frames
 timeout 1200 node render.mjs full 30 frames 2>&1 | tail -5
 NF=$(ls frames/*.png 2>/dev/null | wc -l)
 echo "FRAMES=$NF"
-[ "$NF" -ge 620 ] || { echo RENDER_FAIL n=$NF; exit 4; }
+EXP=$(python3 -c "import re;h=open('index.html',encoding='utf-8').read();print(int(float(re.search(r'const DUR = ([0-9.]+);',h).group(1))*30)-3)")
+echo "EXPECTED_MIN=$EXP"
+[ "$NF" -ge "$EXP" ] || { echo RENDER_FAIL n=$NF exp=$EXP; exit 4; }
 echo "=== T2 ==="; date -u +%H:%M:%S
 
 echo "=== ENCODE ==="
