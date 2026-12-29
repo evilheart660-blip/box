@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """patch_html.py - build reel2/index.html from index_template.html + voice/timeline_new.json.
 
-The repo has no index.html (only index_dark_v14.html, a different design), so the
-template is the source of truth. Writes:
-  reel2/index.html        - the render target
-  voice/timeline2.json    - what rule0_gate.py reads
+Also applies the TEEN CHECK scene set (reel2/scenes_teencheck.js) and the
+scene-time remap (mapT) so the animation timings follow the new VO.
 """
 import re, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, "index_template.html")
+SCENES = os.path.join(HERE, "scenes_teencheck.js")
 OUT = os.path.join(HERE, "index.html")
 TL_IN = os.path.join(HERE, "..", "voice", "timeline_new.json")
 TL_OUT = os.path.join(HERE, "..", "voice", "timeline2.json")
@@ -20,6 +19,36 @@ if not os.path.exists(TL_IN):
     print("FAIL: voice/timeline_new.json missing (run mkvo_new.py first)"); sys.exit(1)
 
 tpl = open(TPL, encoding="utf-8").read()
+
+# --- apply the TEEN CHECK scene set -------------------------------------
+if os.path.exists(SCENES):
+    scenes = open(SCENES, encoding="utf-8").read()
+    a = tpl.find("const S1=mk(")
+    b = tpl.find("const S=[S1")
+    if a == -1 or b == -1 or b < a:
+        print("FAIL: scene region not found in template"); sys.exit(1)
+    tpl = tpl[:a] + scenes + tpl[b:]
+    print("applied scenes_teencheck.js")
+
+# --- scene-time remap: old hardcoded timings -> new cue timings --------
+if "function mapT(" not in tpl:
+    old = "const OLD=[0,2.54,7.72,10.10,13.36,18.06,21.80,26.42,30.04,33.5];\n" \
+          "function mapT(t){\n" \
+          "  for(let i=0;i<9;i++){\n" \
+          "    const ns=CUES[i].s, ne=(i<8?CUES[i+1].s:DUR);\n" \
+          "    if(t<ne||i===8){\n" \
+          "      const od=OLD[i+1]-OLD[i], nd=Math.max(ne-ns,0.001);\n" \
+          "      return OLD[i]+(t-ns)*(od/nd);\n" \
+          "    }\n" \
+          "  }\n" \
+          "  return t;\n" \
+          "}\n"
+    tpl = tpl.replace("function seek(t){", old + "function seek(t){", 1)
+    vis = "  for(let i=0;i<9;i++){const w=WIN[i];S[i].style.opacity=(t>=w.s&&t<w.e)?1:0;S[i].style.visibility=(t>=w.s&&t<w.e)?'visible':'hidden';}\n"
+    if vis in tpl:
+        tpl = tpl.replace(vis, vis + "  t = mapT(t);\n", 1)
+    print("inserted mapT")
+
 tl = json.load(open(TL_IN, encoding="utf-8"))
 DUR = tl["total"]
 cues = tl["cues"]
