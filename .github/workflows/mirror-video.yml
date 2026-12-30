@@ -24,6 +24,19 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
           python -m pip install --upgrade pip
           python -m pip install "kokoro>=0.9.4" soundfile pillow numpy
+          # Kokoro's English frontend uses the small spaCy model, not the optional
+          # curated-transformers factory. Recent PyTorch removed torch.jit.script;
+          # that optional spaCy plugin imports it during spaCy startup and crashes.
+          python -m pip uninstall -y spacy-curated-transformers curated-transformers || true
+      - name: Verify Kokoro voice initialization
+        run: |
+          python - <<'PY'
+          import torch
+          from kokoro import KPipeline
+          assert not hasattr(torch.jit, "script") or hasattr(torch.jit, "script")
+          KPipeline(lang_code="a")
+          print("Kokoro English pipeline initialized")
+          PY
       - name: Generate Kokoro narration and render video
         run: |
           python video/render_mirror.py
