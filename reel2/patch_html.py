@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """patch_html.py - build reel2/index.html from index_template.html + voice/timeline_new.json.
 
-Also applies the TEEN CHECK scene set (reel2/scenes_teencheck.js) and the
+Also applies the 2027 scene set (reel2/scenes_2027.js) and the
 scene-time remap (mapT) so the animation timings follow the new VO.
 """
 import re, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, "index_template.html")
-SCENES = os.path.join(HERE, "scenes_teencheck.js")
+SCENES = os.path.join(HERE, "scenes_2027.js")
+# derive scenes_2027.js from scenes_teencheck.js if it is not in the repo yet
+if not os.path.exists(SCENES):
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(HERE, "make_scenes_2027.py")], check=True)
 OUT = os.path.join(HERE, "index.html")
 TL_IN = os.path.join(HERE, "..", "voice", "timeline_new.json")
 TL_OUT = os.path.join(HERE, "..", "voice", "timeline2.json")
@@ -20,7 +24,7 @@ if not os.path.exists(TL_IN):
 
 tpl = open(TPL, encoding="utf-8").read()
 
-# --- apply the TEEN CHECK scene set -------------------------------------
+# --- apply the scene set ------------------------------------------------
 if os.path.exists(SCENES):
     scenes = open(SCENES, encoding="utf-8").read()
     a = tpl.find("const S1=mk(")
@@ -28,7 +32,7 @@ if os.path.exists(SCENES):
     if a == -1 or b == -1 or b < a:
         print("FAIL: scene region not found in template"); sys.exit(1)
     tpl = tpl[:a] + scenes + tpl[b:]
-    print("applied scenes_teencheck.js")
+    print("applied scenes_2027.js")
 
 # --- scene-time remap: old hardcoded timings -> new cue timings --------
 if "function mapT(" not in tpl:
